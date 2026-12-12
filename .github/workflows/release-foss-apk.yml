@@ -1,4 +1,4 @@
-name: Build Release FOSS APK (Native Kotlin)
+name: Build Release FOSS APK
 
 on:
   push:
@@ -46,23 +46,26 @@ jobs:
       - name: Build Release FOSS APK
         run: ./gradlew assembleRelease --no-daemon
 
-      - name: Sign APK (if keystore secret provided)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      - name: Sign or prepare APK
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEYSTORE_ALIAS }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > release.keystore
-          apksigner sign \
-            --ks release.keystore \
-            --ks-key-alias "${{ secrets.ANDROID_KEYSTORE_ALIAS }}" \
-            --ks-pass "pass:${{ secrets.ANDROID_KEYSTORE_PASS }}" \
-            --key-pass "pass:${{ secrets.ANDROID_KEY_PASS }}" \
-            --out repduel-foss-release.apk \
-            app/build/outputs/apk/release/app-release-unsigned.apk
-          rm -f release.keystore
-
-      - name: Prepare unsigned APK fallback
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 == '' }}
-        run: |
-          cp app/build/outputs/apk/release/app-release-unsigned.apk repduel-foss-release-unsigned.apk
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > release.keystore
+            apksigner sign \
+              --ks release.keystore \
+              --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass "pass:$KEYSTORE_PASS" \
+              --key-pass "pass:$KEY_PASS" \
+              --out repduel-foss-release.apk \
+              app/build/outputs/apk/release/app-release-unsigned.apk
+            rm -f release.keystore
+          else
+            cp app/build/outputs/apk/release/app-release-unsigned.apk repduel-foss-release-unsigned.apk
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
