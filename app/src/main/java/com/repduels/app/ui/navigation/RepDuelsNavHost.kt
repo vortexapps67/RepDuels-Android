@@ -42,7 +42,7 @@ fun RepDuelsNavHost(
     val startDestination = if (FirebaseRepository.currentUser != null) {
         Routes.DASHBOARD
     } else {
-        Routes.LANDING
+        Routes.AUTH
     }
 
     NavHost(
