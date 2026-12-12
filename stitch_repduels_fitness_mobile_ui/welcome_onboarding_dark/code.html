@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome &amp; Onboarding (Dark) — RepDuels</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D9350B',
+        'on-primary': '#FFFFFF',
+        'primary-pressed': '#A82403',
+        'alabaster': '#F2EDE4',
+        'on-alabaster': '#171412',
+        'travertine': '#E7E2D9',
+        'espresso': '#171412',
+        'on-espresso': '#F2EDE4',
+        'espresso-surface': '#231F1C',
+        'espresso-border': '#3A342F',
+        'stone-muted': '#615E57',
+        'stone-border': '#D5CEC2',
+        'ochre': '#9A6F28',
+        'success': '#1F6B45',
+        'on-success': '#F7F3EC',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '12px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-poster': ['56px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-poster-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'mono-lg': ['18px', { lineHeight: '22px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'snap': '180ms',
+        'panel-enter': '260ms',
+      },
+      transitionDelay: {
+        'snap': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'snap': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-espresso text-on-espresso font-body antialiased">
+  <main class="min-h-[884px] max-w-md mx-auto bg-espresso flex flex-col justify-between px-page-margin py-gutter-xl border-x border-espresso-border" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Gallery Masthead -->
+    <header class="flex items-center justify-between pt-gutter-xs border-b border-espresso-border pb-gutter-md">
+      <div class="flex items-center gap-3" aria-label="RepDuels">
+        <div class="w-11 h-11 rounded-full bg-alabaster border border-espresso-border overflow-hidden shrink-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDWS-mfHj2LulK7DGXBodYHI1AYrj03VEMPIVGez4Wtbv1xeK1W03CdVEpr1wAt940wV4r4j0dpbxtXRE5RxRhHknT9RYcgoB8DqqhiyDYS-7TVyRGZ7D-DC9wCQxgjeGPZxCTzGdTiU1PR5qNZqSyXLrTEnQqAZg-rERtMBvEyBVEBxXxTt3Dfb5mqAHrjib-bCAqBgE4Y3wWybkSAuBp9JtFiAm5vUnvTidm8qopVWpj9IdXvb9MKkV_W" alt="RepDuels logo" class="w-full h-full object-cover">
+        </div>
+        <div class="flex items-baseline gap-1">
+          <span data-design-text-token="headline-lg-mobile" class="font-display text-headline-lg-mobile text-on-espresso">Rep</span>
+          <span data-design-text-token="headline-lg-mobile" class="font-display text-headline-lg-mobile italic text-primary">Duels</span>
+        </div>
+      </div>
+      <span data-component-id="badge-status-dark" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 bg-espresso-surface text-on-espresso font-mono text-mono-sm uppercase px-3.5 py-1.5 rounded-full border border-espresso-border tabular-nums">
+        <span data-design-text-token="mono-sm">EXHIBITION 01</span>
+      </span>
+    </header>
+
+    <!-- Center Artistic Hero -->
+    <section class="flex flex-col gap-gutter-lg my-auto py-gutter-lg">
+      <!-- Fine Art Chiaroscuro Sculpture Frame -->
+      <figure class="relative rounded-lg overflow-hidden border border-espresso-border bg-espresso-surface">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrD4WkU7zdOz-YNY_kOsOuEXxTCfC9N53YDrURazLXQMOcy1z7AIMUZvCNtKr1Kf11Ol5d2nyWf9dHCAAfyzf9OBFXIuMosggDjyUngtDAUJz5aJFdbIftDke3bg82VxO_3eQJ3Rm_OWFB0WMbiUY210CzWktXfXeTdiLruX1LX6JRBMo_XbQjsafl32xKBWDIefSAfTEB88AaIV6lprzLD9tZkOKlXqssJYyWn3EuwYU76hkjybyjAcey7KM5jQlfdNqknI" alt="Classical bronze and travertine sculptural athletic figure mid-pushup" class="w-full h-48 object-cover">
+        <figcaption class="px-gutter-lg py-gutter-sm bg-espresso/85 backdrop-blur-md border-t border-espresso-border flex items-center justify-between">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border">90° STRICT DEPTH</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-on-espresso tabular-nums">12,480 DUELS</span>
+        </figcaption>
+      </figure>
+
+      <!-- Expressive Serif Headline -->
+      <div class="flex flex-col gap-gutter-sm">
+        <h1 data-component-id="typography-display-dark" data-component-type="typography" data-component-variant="display" data-design-text-token="display-poster-mobile" class="font-display text-display-poster-mobile text-on-espresso text-balance">
+          No half reps. <span class="italic text-primary">Just 90 seconds.</span>
+        </h1>
+        <p data-component-id="typography-body-dark" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-stone-border text-pretty max-w-prose">
+          Head-to-head bodyweight duels judged by live 60 FPS pose tracking. Hit full elbow depth or the rep doesn&#39;t count.
+        </p>
+      </div>
+
+      <!-- 3-Metric Gallery Strip -->
+      <div class="grid grid-cols-3 gap-gutter-sm">
+        <div class="bg-espresso-surface border border-espresso-border p-gutter-md rounded-md flex flex-col gap-0.5">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-border uppercase">CLOCK</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-espresso tabular-nums">01:30</span>
+        </div>
+        <div class="bg-espresso-surface border border-espresso-border p-gutter-md rounded-md flex flex-col gap-0.5">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-border uppercase">DEPTH</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-espresso tabular-nums">90° Min</span>
+        </div>
+        <div class="bg-alabaster text-on-alabaster p-gutter-md rounded-md flex flex-col gap-0.5">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-muted uppercase">FORMAT</span>
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-alabaster tabular-nums">1v1 ELO</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Pill Action Stack -->
+    <footer class="flex flex-col gap-gutter-md pb-gutter-xs">
+      <a href="../login-signup-dark/LoginSignUpDark.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary font-label text-label-lg uppercase px-6 py-4 rounded-full hover:bg-primary-pressed transition-colors duration-snap">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bolt</span>
+        <span data-design-text-token="label-lg">CLAIM HANDLE &amp; ENTER ARENA ↗</span>
+      </a>
+
+      <a href="../login-signup-dark/LoginSignUpDark.html" data-component-id="button-tertiary-dark" data-component-type="button" data-component-variant="tertiary" class="w-full inline-flex items-center justify-center gap-2 bg-espresso-surface text-on-espresso font-label text-label-lg uppercase px-6 py-4 rounded-full border border-espresso-border hover:border-alabaster transition-colors duration-snap">
+        <span data-design-text-token="label-lg">I ALREADY HAVE AN ACCOUNT</span>
+      </a>
+    </footer>
+  </main>
+
+
+</body></html>

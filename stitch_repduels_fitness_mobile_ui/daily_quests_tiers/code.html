@@ -1,0 +1,221 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Quests &amp; Tiers — RepDuels</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D9350B',
+        'on-primary': '#FFFFFF',
+        'primary-pressed': '#A82403',
+        'alabaster': '#F2EDE4',
+        'on-alabaster': '#171412',
+        'travertine': '#E7E2D9',
+        'espresso': '#171412',
+        'on-espresso': '#F2EDE4',
+        'espresso-surface': '#231F1C',
+        'espresso-border': '#3A342F',
+        'stone-muted': '#615E57',
+        'stone-border': '#D5CEC2',
+        'ochre': '#9A6F28',
+        'success': '#1F6B45',
+        'on-success': '#F7F3EC',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '12px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-poster': ['56px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-poster-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'mono-lg': ['18px', { lineHeight: '22px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'snap': '180ms',
+        'panel-enter': '260ms',
+      },
+      transitionDelay: {
+        'snap': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'snap': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-alabaster text-on-alabaster font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-alabaster flex flex-col justify-between border-x border-stone-border" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Header -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md border-b border-stone-border flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDWS-mfHj2LulK7DGXBodYHI1AYrj03VEMPIVGez4Wtbv1xeK1W03CdVEpr1wAt940wV4r4j0dpbxtXRE5RxRhHknT9RYcgoB8DqqhiyDYS-7TVyRGZ7D-DC9wCQxgjeGPZxCTzGdTiU1PR5qNZqSyXLrTEnQqAZg-rERtMBvEyBVEBxXxTt3Dfb5mqAHrjib-bCAqBgE4Y3wWybkSAuBp9JtFiAm5vUnvTidm8qopVWpj9IdXvb9MKkV_W" alt="RepDuels logo" class="w-11 h-11 rounded-full object-cover border border-stone-border mix-blend-multiply shrink-0">
+        <div class="flex flex-col">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-muted">SEASON 01 · TIER III</span>
+          <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-alabaster">Daily <span class="italic text-primary">Quests</span></h1>
+        </div>
+      </div>
+      <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center bg-espresso text-on-espresso font-mono text-mono-sm uppercase px-3.5 py-1.5 rounded-full tabular-nums">
+        <span data-design-text-token="mono-sm">420 XP</span>
+      </span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg pb-gutter-xl">
+      <!-- Season Tier Progress Card -->
+      <article class="bg-espresso text-on-espresso rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border">CURRENT DIVISION</span>
+            <h2 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-espresso">Terracotta <span class="italic text-primary">Tier</span></h2>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase bg-primary text-on-primary px-3 py-1 rounded-full tabular-nums">1,420 ELO</span>
+        </div>
+
+        <div class="flex flex-col gap-1.5 pt-gutter-xs">
+          <div class="flex items-center justify-between font-mono text-mono-sm uppercase text-stone-border tabular-nums">
+            <span data-design-text-token="mono-sm">NEXT: OBSIDIAN</span>
+            <span data-design-text-token="mono-sm">180 ELO TO GO</span>
+          </div>
+          <div class="w-full h-2.5 bg-espresso-surface border border-espresso-border rounded-full overflow-hidden">
+            <div class="h-full bg-primary rounded-full" style="width: 78%;"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Daily Quests List -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between pb-gutter-xs">
+          <h2 data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-muted">TODAY&#39;S CHALLENGES</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-muted tabular-nums">RESETS 06:14</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <!-- Quest 1: Ready to Claim -->
+          <article class="bg-travertine border border-stone-border rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-alabaster">100 Strict-Depth Reps</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-stone-muted">Complete 100 verified 90° reps in ranked or solo duels.</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="shrink-0 font-mono text-mono-sm uppercase text-primary-pressed tabular-nums">100 / 100</span>
+            </div>
+            <button type="button" onclick="claimQuest(this)" class="w-full bg-primary text-on-primary hover:bg-primary-pressed font-label text-label-md uppercase py-2.5 rounded-full transition-colors duration-snap">
+              <span data-design-text-token="label-md">CLAIM +50 XP REWARD ↗</span>
+            </button>
+          </article>
+
+          <!-- Quest 2: In Progress -->
+          <article class="bg-travertine border border-stone-border rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-alabaster">Zero-Rejection Set</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-stone-muted">Finish a 90s duel with 100% form lock and 0 rejected reps.</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="shrink-0 font-mono text-mono-sm uppercase text-stone-muted tabular-nums">0 / 1</span>
+            </div>
+            <div class="w-full h-2 bg-alabaster border border-stone-border rounded-full overflow-hidden">
+              <div class="h-full bg-espresso rounded-full" style="width: 15%;"></div>
+            </div>
+          </article>
+
+          <!-- Quest 3: In Progress -->
+          <article class="bg-travertine border border-stone-border rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-alabaster">Beat a Top-25 Rival</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-stone-muted">Win any 1v1 ranked match against a Top 25 opponent.</span>
+              </div>
+              <span data-design-text-token="mono-sm" class="shrink-0 font-mono text-mono-sm uppercase text-primary-pressed tabular-nums">2 / 3</span>
+            </div>
+            <div class="w-full h-2 bg-alabaster border border-stone-border rounded-full overflow-hidden">
+              <div class="h-full bg-primary rounded-full" style="width: 66%;"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Frosted Glass Dock -->
+    <nav aria-label="Primary navigation" class="sticky bottom-4 mx-gutter-lg mb-gutter-lg z-20 rounded-full bg-alabaster/95 backdrop-blur-xl border border-stone-border shadow-[0_8px_28px_rgba(23,20,18,0.12)] grid grid-cols-4 p-1.5 gap-1">
+      <a href="../arena-dashboard/ArenaDashboard.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-stone-muted hover:text-on-alabaster">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bolt</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm uppercase">Arena</span>
+      </a>
+      <a href="../duel-history/DuelHistory.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-stone-muted hover:text-on-alabaster">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">videocam</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm uppercase">Duel</span>
+      </a>
+      <a href="../leaderboard-profile/LeaderboardProfile.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full bg-espresso text-on-espresso">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">leaderboard</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm uppercase">Board</span>
+      </a>
+      <a href="../leaderboard-profile/LeaderboardProfile.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-stone-muted hover:text-on-alabaster">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm uppercase">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    function claimQuest(btn) {
+      btn.querySelector('span').textContent = 'CLAIMED +50 XP ✓';
+      btn.className = 'w-full bg-espresso text-on-espresso font-label text-label-md uppercase py-2.5 rounded-full';
+    }
+  </script>
+
+
+</body></html>

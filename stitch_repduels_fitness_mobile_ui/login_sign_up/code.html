@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login &amp; Sign Up — RepDuels</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D9350B',
+        'on-primary': '#FFFFFF',
+        'primary-pressed': '#A82403',
+        'alabaster': '#F2EDE4',
+        'on-alabaster': '#171412',
+        'travertine': '#E7E2D9',
+        'espresso': '#171412',
+        'on-espresso': '#F2EDE4',
+        'espresso-surface': '#231F1C',
+        'espresso-border': '#3A342F',
+        'stone-muted': '#615E57',
+        'stone-border': '#D5CEC2',
+        'ochre': '#9A6F28',
+        'success': '#1F6B45',
+        'on-success': '#F7F3EC',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '12px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-poster': ['56px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-poster-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'mono-lg': ['18px', { lineHeight: '22px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'snap': '180ms',
+        'panel-enter': '260ms',
+      },
+      transitionDelay: {
+        'snap': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'snap': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-alabaster text-on-alabaster font-body antialiased">
+  <main class="min-h-[884px] max-w-md mx-auto bg-alabaster flex flex-col justify-between px-page-margin py-gutter-xl border-x border-stone-border" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Bar -->
+    <header class="flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Go back" onclick="window.location.href=&#39;../welcome-onboarding/WelcomeOnboarding.html&#39;" class="inline-flex items-center justify-center w-10 h-10 bg-travertine/80 backdrop-blur-md text-on-alabaster border border-stone-border rounded-full hover:border-espresso transition-colors duration-snap">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </button>
+
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDWS-mfHj2LulK7DGXBodYHI1AYrj03VEMPIVGez4Wtbv1xeK1W03CdVEpr1wAt940wV4r4j0dpbxtXRE5RxRhHknT9RYcgoB8DqqhiyDYS-7TVyRGZ7D-DC9wCQxgjeGPZxCTzGdTiU1PR5qNZqSyXLrTEnQqAZg-rERtMBvEyBVEBxXxTt3Dfb5mqAHrjib-bCAqBgE4Y3wWybkSAuBp9JtFiAm5vUnvTidm8qopVWpj9IdXvb9MKkV_W" alt="RepDuels logo" class="w-11 h-11 rounded-full object-cover border border-stone-border mix-blend-multiply shrink-0">
+
+        <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 bg-travertine text-on-alabaster font-mono text-mono-sm uppercase px-3.5 py-1.5 rounded-full border border-stone-border">
+          <span data-design-text-token="mono-sm">BETA WAVE 03</span>
+        </span>
+      </div>
+
+      <!-- Mode Switcher Pill -->
+      <div class="grid grid-cols-2 border border-stone-border rounded-full bg-travertine p-1 gap-1" role="tablist" aria-label="Authentication mode">
+        <button id="tab-signup" type="button" role="tab" aria-selected="true" onclick="setAuthMode(&#39;signup&#39;)" class="py-2.5 px-3 rounded-full font-mono text-mono-sm uppercase bg-espresso text-on-espresso transition-colors duration-snap">
+          <span data-design-text-token="mono-sm">CLAIM HANDLE</span>
+        </button>
+        <button id="tab-login" type="button" role="tab" aria-selected="false" onclick="setAuthMode(&#39;login&#39;)" class="py-2.5 px-3 rounded-full font-mono text-mono-sm uppercase text-stone-muted hover:text-on-alabaster transition-colors duration-snap">
+          <span data-design-text-token="mono-sm">ENTER ARENA</span>
+        </button>
+      </div>
+
+      <!-- Serif Heading -->
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 id="auth-heading" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-alabaster">
+          Claim your <span class="italic text-primary">handle</span>
+        </h1>
+        <p id="auth-subhead" data-design-text-token="body-md" class="font-body text-body-md text-stone-muted">
+          Inscribe your athlete tag for Season 01 ranked matchmaking.
+        </p>
+      </div>
+    </header>
+
+    <!-- Travertine Form Card -->
+    <section class="bg-travertine border border-stone-border rounded-lg p-gutter-lg flex flex-col gap-gutter-lg my-auto">
+      <div id="handle-field-wrap">
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-2">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-muted">@HANDLE</span>
+          <input type="text" value="@IRON_ATLAS" placeholder="@YOUR_HANDLE" class="w-full bg-alabaster border border-stone-border rounded-sm px-4 py-3 font-mono text-mono-md text-on-alabaster placeholder:text-stone-muted focus:border-primary focus:ring-0 focus:outline-none">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-stone-muted">Shown on live duel HUDs and Season 01 boards.</span>
+        </label>
+      </div>
+
+      <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-2">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-muted">EMAIL</span>
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="material-symbols-outlined text-title-lg text-stone-muted absolute left-3 pointer-events-none">mail</span>
+          <input type="email" placeholder="athlete@repduels.io" inputmode="email" class="w-full bg-alabaster border border-stone-border rounded-sm pl-10 pr-4 py-3 font-mono text-mono-md text-on-alabaster placeholder:text-stone-muted focus:border-primary focus:ring-0 focus:outline-none">
+        </div>
+      </label>
+
+      <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-muted">PASSWORD</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-muted">MIN 8 CHARS</span>
+        </div>
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="material-symbols-outlined text-title-lg text-stone-muted absolute left-3 pointer-events-none">lock</span>
+          <input type="password" placeholder="••••••••••••" autocomplete="current-password" class="w-full bg-alabaster border border-stone-border rounded-sm pl-10 pr-4 py-3 font-mono text-mono-md text-on-alabaster placeholder:text-stone-muted focus:border-primary focus:ring-0 focus:outline-none">
+        </div>
+      </label>
+    </section>
+
+    <!-- Bottom Pill CTAs -->
+    <footer class="flex flex-col gap-gutter-sm pt-gutter-md">
+      <button id="primary-auth-btn" onclick="window.location.href=&#39;../arena-dashboard/ArenaDashboard.html&#39;" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary font-label text-label-lg uppercase px-6 py-4 rounded-full hover:bg-primary-pressed transition-colors duration-snap">
+        <span data-design-text-token="label-lg">CLAIM YOUR HANDLE ↗</span>
+      </button>
+
+      <div class="flex items-center gap-3 py-1" aria-hidden="true">
+        <span class="flex-1 h-px bg-stone-border"></span>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-muted">OR</span>
+        <span class="flex-1 h-px bg-stone-border"></span>
+      </div>
+
+      <button id="google-auth-btn" onclick="window.location.href=&#39;../arena-dashboard/ArenaDashboard.html&#39;" type="button" class="w-full inline-flex items-center justify-center gap-2.5 bg-alabaster text-on-alabaster font-label text-label-lg uppercase px-6 py-3.5 rounded-full border border-stone-border hover:border-espresso transition-colors duration-snap">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"></path>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"></path>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"></path>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"></path>
+        </svg>
+        <span data-design-text-token="label-lg">SIGN IN WITH GOOGLE</span>
+      </button>
+
+      <button id="secondary-auth-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="setAuthMode(&#39;login&#39;)" class="w-full inline-flex items-center justify-center gap-2 bg-espresso text-on-espresso font-label text-label-lg uppercase px-6 py-3.5 rounded-full hover:bg-espresso-surface transition-colors duration-snap">
+        <span data-design-text-token="label-lg">ENTER THE ARENA</span>
+      </button>
+    </footer>
+  </main>
+
+  <script>
+    function setAuthMode(mode) {
+      const isSignup = mode === 'signup';
+      const tabSignup = document.getElementById('tab-signup');
+      const tabLogin = document.getElementById('tab-login');
+      const handleWrap = document.getElementById('handle-field-wrap');
+      const heading = document.getElementById('auth-heading');
+      const subhead = document.getElementById('auth-subhead');
+      const primaryBtn = document.getElementById('primary-auth-btn').querySelector('span');
+      const secondaryBtn = document.getElementById('secondary-auth-btn');
+
+      tabSignup.setAttribute('aria-selected', isSignup ? 'true' : 'false');
+      tabLogin.setAttribute('aria-selected', isSignup ? 'false' : 'true');
+
+      if (isSignup) {
+        tabSignup.className = 'py-2.5 px-3 rounded-full font-mono text-mono-sm uppercase bg-espresso text-on-espresso transition-colors duration-snap';
+        tabLogin.className = 'py-2.5 px-3 rounded-full font-mono text-mono-sm uppercase text-stone-muted hover:text-on-alabaster transition-colors duration-snap';
+        handleWrap.hidden = false;
+        heading.innerHTML = 'Claim your <span class="italic text-primary">handle</span>';
+        subhead.textContent = 'Inscribe your athlete tag for Season 01 ranked matchmaking.';
+        primaryBtn.textContent = 'CLAIM YOUR HANDLE ↗';
+        secondaryBtn.hidden = false;
+      } else {
+        tabLogin.className = 'py-2.5 px-3 rounded-full font-mono text-mono-sm uppercase bg-espresso text-on-espresso transition-colors duration-snap';
+        tabSignup.className = 'py-2.5 px-3 rounded-full font-mono text-mono-sm uppercase text-stone-muted hover:text-on-alabaster transition-colors duration-snap';
+        handleWrap.hidden = true;
+        heading.innerHTML = 'Enter the <span class="italic text-primary">arena</span>';
+        subhead.textContent = 'Sign in to resume your active streak and ranked 1v1 matchmaking.';
+        primaryBtn.textContent = 'ENTER THE ARENA ↗';
+        secondaryBtn.hidden = true;
+      }
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Duel History &amp; Analytics — RepDuels</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D9350B',
+        'on-primary': '#FFFFFF',
+        'primary-pressed': '#A82403',
+        'alabaster': '#F2EDE4',
+        'on-alabaster': '#171412',
+        'travertine': '#E7E2D9',
+        'espresso': '#171412',
+        'on-espresso': '#F2EDE4',
+        'espresso-surface': '#231F1C',
+        'espresso-border': '#3A342F',
+        'stone-muted': '#615E57',
+        'stone-border': '#D5CEC2',
+        'ochre': '#9A6F28',
+        'success': '#1F6B45',
+        'on-success': '#F7F3EC',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '12px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-poster': ['56px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-poster-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'mono-lg': ['18px', { lineHeight: '22px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'snap': '180ms',
+        'panel-enter': '260ms',
+      },
+      transitionDelay: {
+        'snap': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'snap': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-alabaster text-on-alabaster font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-alabaster flex flex-col justify-between border-x border-stone-border" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Header -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md border-b border-stone-border flex items-center justify-between gap-3">
+      <div class="flex flex-col">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-muted">TELEMETRY LOG · 18 DUELS</span>
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-alabaster">Duel <span class="italic text-primary">Analytics</span></h1>
+      </div>
+      <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center gap-1.5 bg-espresso text-on-espresso font-mono text-mono-sm uppercase px-3.5 py-1.5 rounded-full tabular-nums">
+        <span data-design-text-token="mono-sm">97.4% FORM</span>
+      </span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-lg pb-gutter-xl">
+      <!-- 7-Day Output Chart Card -->
+      <article class="bg-travertine border border-stone-border rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex flex-col">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-muted">7-DAY VERIFIED REPS</span>
+            <h2 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-alabaster tabular-nums">342 Reps</h2>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-primary-pressed tabular-nums">+18% VS LAST WK</span>
+        </div>
+
+        <!-- Sculptural Bar Chart -->
+        <div class="grid grid-cols-7 gap-2 items-end h-20 pt-gutter-sm border-t border-stone-border">
+          <div class="flex flex-col items-center gap-1 h-full justify-end">
+            <div class="w-full bg-stone-border rounded-sm h-8"></div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-muted">M</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 h-full justify-end">
+            <div class="w-full bg-espresso rounded-sm h-12"></div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-muted">T</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 h-full justify-end">
+            <div class="w-full bg-espresso rounded-sm h-10"></div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-muted">W</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 h-full justify-end">
+            <div class="w-full bg-primary rounded-sm h-16"></div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-muted">T</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 h-full justify-end">
+            <div class="w-full bg-espresso rounded-sm h-11"></div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-muted">F</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 h-full justify-end">
+            <div class="w-full bg-primary rounded-sm h-14"></div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-muted">S</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 h-full justify-end">
+            <div class="w-full bg-primary rounded-sm h-16"></div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary-pressed">S</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Action CTA -->
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary font-label text-label-lg uppercase px-6 py-4 rounded-full hover:bg-primary-pressed transition-colors duration-snap">
+        <span data-design-text-token="label-lg">QUEUE RANKED DUEL NOW ↗</span>
+      </button>
+
+      <!-- Match Log -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between pb-gutter-xs">
+          <h2 data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-muted">MATCH LOG</h2>
+          <button type="button" onclick="toggleHistorySync(this)" class="font-mono text-mono-sm uppercase text-primary-pressed hover:underline">
+            <span data-design-text-token="mono-sm">● ONLINE SYNCED</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="bg-travertine border border-stone-border rounded-md p-gutter-md flex items-center justify-between gap-3">
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-alabaster">VS @KAIRO_LIFTS</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-muted tabular-nums">50–44 · 44 RPM · +24 ELO</span>
+            </div>
+            <button type="button" onclick="this.querySelector(&#39;span&#39;).textContent=&#39;QUEUED ✓&#39;" class="shrink-0 bg-espresso text-on-espresso hover:bg-espresso-surface font-mono text-mono-sm uppercase px-3 py-1.5 rounded-full transition-colors duration-snap">
+              <span data-design-text-token="mono-sm">REMATCH ↻</span>
+            </button>
+          </div>
+
+          <div class="bg-travertine border border-stone-border rounded-md p-gutter-md flex items-center justify-between gap-3">
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-alabaster">VS @MAYA_REP</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-muted tabular-nums">48–41 · 41 RPM · +19 ELO</span>
+            </div>
+            <button type="button" onclick="this.querySelector(&#39;span&#39;).textContent=&#39;QUEUED ✓&#39;" class="shrink-0 bg-espresso text-on-espresso hover:bg-espresso-surface font-mono text-mono-sm uppercase px-3 py-1.5 rounded-full transition-colors duration-snap">
+              <span data-design-text-token="mono-sm">REMATCH ↻</span>
+            </button>
+          </div>
+
+          <div class="bg-travertine border border-stone-border rounded-md p-gutter-md flex items-center justify-between gap-3">
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-alabaster">VS @DANTE_90</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-muted tabular-nums">45–49 · 39 RPM · -14 ELO</span>
+            </div>
+            <button type="button" onclick="this.querySelector(&#39;span&#39;).textContent=&#39;QUEUED ✓&#39;" class="shrink-0 bg-alabaster text-on-alabaster border border-stone-border hover:border-espresso font-mono text-mono-sm uppercase px-3 py-1.5 rounded-full transition-colors duration-snap">
+              <span data-design-text-token="mono-sm">REMATCH ↻</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Frosted Glass Dock -->
+    <nav aria-label="Primary navigation" class="sticky bottom-4 mx-gutter-lg mb-gutter-lg z-20 rounded-full bg-alabaster/95 backdrop-blur-xl border border-stone-border shadow-[0_8px_28px_rgba(23,20,18,0.12)] grid grid-cols-4 p-1.5 gap-1">
+      <a href="../arena-dashboard/ArenaDashboard.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-stone-muted hover:text-on-alabaster">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bolt</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm uppercase">Arena</span>
+      </a>
+      <a href="../duel-history/DuelHistory.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full bg-espresso text-on-espresso">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">videocam</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm uppercase">Duel</span>
+      </a>
+      <a href="../leaderboard-profile/LeaderboardProfile.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-stone-muted hover:text-on-alabaster">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">leaderboard</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm uppercase">Board</span>
+      </a>
+      <a href="../leaderboard-profile/LeaderboardProfile.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-stone-muted hover:text-on-alabaster">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm uppercase">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    let synced = true;
+    function toggleHistorySync(btn) {
+      synced = !synced;
+      btn.querySelector('span').textContent = synced ? '● ONLINE SYNCED' : '○ OFFLINE CACHE';
+    }
+  </script>
+
+
+</body></html>

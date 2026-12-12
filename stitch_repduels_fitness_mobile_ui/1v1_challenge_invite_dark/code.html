@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1v1 Challenge &amp; Invite (Dark) — RepDuels</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D9350B',
+        'on-primary': '#FFFFFF',
+        'primary-pressed': '#A82403',
+        'alabaster': '#F2EDE4',
+        'on-alabaster': '#171412',
+        'travertine': '#E7E2D9',
+        'espresso': '#171412',
+        'on-espresso': '#F2EDE4',
+        'espresso-surface': '#231F1C',
+        'espresso-border': '#3A342F',
+        'stone-muted': '#615E57',
+        'stone-border': '#D5CEC2',
+        'ochre': '#9A6F28',
+        'success': '#1F6B45',
+        'on-success': '#F7F3EC',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '12px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-poster': ['56px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-poster-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'mono-lg': ['18px', { lineHeight: '22px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'snap': '180ms',
+        'panel-enter': '260ms',
+      },
+      transitionDelay: {
+        'snap': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'snap': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-espresso text-on-espresso font-body antialiased">
+  <main class="min-h-[884px] max-w-md mx-auto bg-espresso flex flex-col justify-between px-page-margin py-gutter-xl border-x border-espresso-border" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-3">
+      <button data-component-id="button-icon-dark" data-component-type="button" data-component-variant="icon" type="button" aria-label="Go back" onclick="window.location.href=&#39;../arena-dashboard-dark/ArenaDashboardDark.html&#39;" class="inline-flex items-center justify-center w-10 h-10 bg-espresso-surface text-on-espresso border border-espresso-border rounded-full hover:border-alabaster transition-colors duration-snap">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </button>
+
+      <div class="w-11 h-11 rounded-full bg-alabaster border border-espresso-border overflow-hidden shrink-0">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDWS-mfHj2LulK7DGXBodYHI1AYrj03VEMPIVGez4Wtbv1xeK1W03CdVEpr1wAt940wV4r4j0dpbxtXRE5RxRhHknT9RYcgoB8DqqhiyDYS-7TVyRGZ7D-DC9wCQxgjeGPZxCTzGdTiU1PR5qNZqSyXLrTEnQqAZg-rERtMBvEyBVEBxXxTt3Dfb5mqAHrjib-bCAqBgE4Y3wWybkSAuBp9JtFiAm5vUnvTidm8qopVWpj9IdXvb9MKkV_W" alt="RepDuels logo" class="w-full h-full object-cover">
+      </div>
+
+      <span data-component-id="badge-status-dark" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 bg-espresso-surface text-on-espresso font-mono text-mono-sm uppercase px-3.5 py-1.5 rounded-full border border-espresso-border">
+        <span data-design-text-token="mono-sm">PRIVATE LOBBY</span>
+      </span>
+    </header>
+
+    <!-- Main Challenge Config -->
+    <section class="flex flex-col gap-gutter-lg my-auto py-gutter-lg">
+      <div class="flex flex-col gap-1">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border">DIRECT 1V1 INVITATION</span>
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-espresso">Challenge a <span class="italic text-primary">rival</span></h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-stone-border text-balance">
+          Set the 90-second target and send your private room code.
+        </p>
+      </div>
+
+      <!-- Rep Target Selector -->
+      <div class="flex flex-col gap-2">
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border">SELECT REP TARGET</span>
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <button type="button" class="bg-alabaster text-on-alabaster rounded-md p-gutter-md flex flex-col items-center gap-1">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums">50</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-muted">STANDARD</span>
+          </button>
+          <button type="button" class="bg-espresso-surface border border-espresso-border text-on-espresso hover:border-alabaster rounded-md p-gutter-md flex flex-col items-center gap-1">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums">75</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-border uppercase">ELITE</span>
+          </button>
+          <button type="button" class="bg-espresso-surface border border-espresso-border text-on-espresso hover:border-alabaster rounded-md p-gutter-md flex flex-col items-center gap-1">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md italic">Max</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-border uppercase">90S CAP</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Lobby Code Card -->
+      <article class="bg-espresso-surface border border-espresso-border rounded-lg p-gutter-lg flex items-center justify-between gap-3">
+        <div class="flex flex-col gap-1">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border">DUEL ROOM CODE</span>
+          <span data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile uppercase text-on-espresso tabular-nums">RD-9042</span>
+        </div>
+        <button type="button" onclick="this.querySelector(&#39;span:last-child&#39;).textContent=&#39;COPIED&#39;" class="inline-flex items-center gap-1.5 bg-espresso text-on-espresso border border-espresso-border hover:border-alabaster px-4 py-2 rounded-full font-mono text-mono-sm uppercase transition-colors duration-snap">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+          <span data-design-text-token="mono-sm">COPY</span>
+        </button>
+      </article>
+    </section>
+
+    <!-- Bottom Pill CTAs -->
+    <footer class="flex flex-col gap-gutter-md">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary font-label text-label-lg uppercase px-6 py-4 rounded-full hover:bg-primary-pressed transition-colors duration-snap">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">send</span>
+        <span data-design-text-token="label-lg">SEND 1V1 CHALLENGE LINK ↗</span>
+      </button>
+
+      <button data-component-id="button-tertiary-dark" onclick="window.location.href=&#39;../arena-dashboard-dark/ArenaDashboardDark.html&#39;" data-component-type="button" data-component-variant="tertiary" type="button" class="w-full inline-flex items-center justify-center gap-2 bg-espresso-surface text-on-espresso font-label text-label-lg uppercase px-6 py-3.5 rounded-full border border-espresso-border hover:border-alabaster transition-colors duration-snap">
+        <span data-design-text-token="label-lg">RETURN TO ARENA</span>
+      </button>
+    </footer>
+  </main>
+
+
+</body></html>

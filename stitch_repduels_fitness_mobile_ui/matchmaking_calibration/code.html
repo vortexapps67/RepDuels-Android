@@ -1,0 +1,256 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matchmaking &amp; Calibration — RepDuels</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D9350B',
+        'on-primary': '#FFFFFF',
+        'primary-pressed': '#A82403',
+        'alabaster': '#F2EDE4',
+        'on-alabaster': '#171412',
+        'travertine': '#E7E2D9',
+        'espresso': '#171412',
+        'on-espresso': '#F2EDE4',
+        'espresso-surface': '#231F1C',
+        'espresso-border': '#3A342F',
+        'stone-muted': '#615E57',
+        'stone-border': '#D5CEC2',
+        'ochre': '#9A6F28',
+        'success': '#1F6B45',
+        'on-success': '#F7F3EC',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '12px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-poster': ['56px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-poster-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'mono-lg': ['18px', { lineHeight: '22px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'snap': '180ms',
+        'panel-enter': '260ms',
+      },
+      transitionDelay: {
+        'snap': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'snap': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .animate-live { animation: livePulse 1.6s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .animate-live { animation: none; } }
+  </style>
+</head>
+<body class="bg-alabaster text-on-alabaster font-body antialiased">
+  <main class="min-h-[884px] max-w-md mx-auto bg-alabaster flex flex-col justify-between px-page-margin py-gutter-xl border-x border-stone-border" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Header -->
+    <header class="flex items-center justify-between gap-3">
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Cancel matchmaking" onclick="window.location.href=&#39;../arena-dashboard/ArenaDashboard.html&#39;" class="inline-flex items-center justify-center w-10 h-10 bg-travertine/80 backdrop-blur-md text-on-alabaster border border-stone-border rounded-full hover:border-espresso transition-colors duration-snap">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </button>
+
+      <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 bg-travertine text-on-alabaster font-mono text-mono-sm uppercase px-3.5 py-1.5 rounded-full border border-stone-border tabular-nums">
+        <span id="mm-status-text" data-design-text-token="mono-sm">MATCH FOUND · 00:04</span>
+      </span>
+    </header>
+
+    <!-- Main Matchup & Calibration -->
+    <section class="flex flex-col gap-gutter-lg my-auto py-gutter-lg">
+      <!-- Online vs Offline Ghost Switcher -->
+      <div class="grid grid-cols-2 bg-travertine border border-stone-border rounded-full p-1 gap-1">
+        <button id="mm-online-btn" type="button" onclick="setMmMode(&#39;online&#39;)" class="py-2 px-3 rounded-full bg-espresso text-on-espresso font-mono text-mono-sm uppercase transition-colors duration-snap">
+          <span data-design-text-token="mono-sm">ONLINE 1V1</span>
+        </button>
+        <button id="mm-offline-btn" type="button" onclick="setMmMode(&#39;offline&#39;)" class="py-2 px-3 rounded-full text-stone-muted hover:text-on-alabaster font-mono text-mono-sm uppercase transition-colors duration-snap">
+          <span data-design-text-token="mono-sm">OFFLINE GHOST</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col gap-1 text-center">
+        <span id="mm-subtitle" data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-muted">RANKED 1V1 · 90 SECONDS</span>
+        <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-alabaster">Lock in your <span class="italic text-primary">duel</span></h1>
+      </div>
+
+      <!-- Versus Card -->
+      <article class="bg-travertine border border-stone-border rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-3 items-center gap-2">
+          <!-- Athlete 1 -->
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <div class="w-12 h-12 rounded-full bg-primary text-on-primary font-display text-headline-md italic flex items-center justify-center">
+              Yo
+            </div>
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-alabaster">@YOU</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary-pressed tabular-nums">1,420 ELO</span>
+          </div>
+
+          <!-- VS Divider -->
+          <div class="flex flex-col items-center justify-center gap-1">
+            <span data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile italic text-stone-muted">vs</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-muted tabular-nums">50 REPS</span>
+          </div>
+
+          <!-- Athlete 2 -->
+          <div class="flex flex-col items-center text-center gap-1.5">
+            <div id="opp-initials" class="w-12 h-12 rounded-full bg-espresso text-on-espresso font-display text-headline-md italic flex items-center justify-center">
+              Kl
+            </div>
+            <span id="opp-handle" data-design-text-token="title-md" class="font-title text-title-md text-on-alabaster">@KAIRO_LIFTS</span>
+            <span id="opp-elo" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-muted tabular-nums">1,448 ELO</span>
+          </div>
+        </div>
+
+        <div class="border-t border-stone-border pt-gutter-md flex items-center justify-between font-mono text-mono-sm uppercase tabular-nums">
+          <span data-design-text-token="mono-sm" class="text-stone-muted">RANKED STAKE</span>
+          <span id="mm-stake" data-design-text-token="mono-sm" class="text-primary-pressed">+24 WIN / -18 LOSS</span>
+        </div>
+      </article>
+
+      <!-- Optical Camera Calibration Check -->
+      <article class="bg-espresso text-on-espresso rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-primary animate-live"></span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-on-espresso">CAMERA CALIBRATED</span>
+          </div>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border tabular-nums">60 FPS</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <div class="bg-espresso-surface border border-espresso-border rounded-sm p-gutter-sm flex flex-col gap-0.5">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-border">ANGLE</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-espresso tabular-nums">90° OK</span>
+          </div>
+          <div class="bg-espresso-surface border border-espresso-border rounded-sm p-gutter-sm flex flex-col gap-0.5">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-border">LIGHT</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-espresso">94%</span>
+          </div>
+          <div class="bg-espresso-surface border border-espresso-border rounded-sm p-gutter-sm flex flex-col gap-0.5">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-stone-border">FRAME</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-espresso">LOCKED</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Bottom Pill CTAs -->
+    <footer class="flex flex-col gap-gutter-md">
+      <button data-component-id="button-primary" onclick="window.location.href=&#39;../live-duel-hud/LiveDuelHUD.html&#39;" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary font-label text-label-lg uppercase px-6 py-4 rounded-full hover:bg-primary-pressed active:scale-[0.99] transition-transform duration-snap">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">play_arrow</span>
+        <span id="mm-cta-label" data-design-text-token="label-lg">LOCK IN &amp; START 90S DUEL ↗</span>
+      </button>
+
+      <button type="button" onclick="cycleOpponent()" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" class="w-full inline-flex items-center justify-center gap-2 bg-alabaster text-on-alabaster font-label text-label-lg uppercase px-6 py-3.5 rounded-full border border-stone-border hover:border-espresso transition-colors duration-snap">
+        <span data-design-text-token="label-lg">FIND DIFFERENT OPPONENT</span>
+      </button>
+    </footer>
+  </main>
+
+  <script>
+    const opponents = [
+      { initials: 'Kl', handle: '@KAIRO_LIFTS', elo: '1,448 ELO' },
+      { initials: 'Mr', handle: '@MAYA_REP', elo: '1,410 ELO' },
+      { initials: 'Vi', handle: '@VEX_IRON', elo: '1,512 ELO' }
+    ];
+    let oppIdx = 0;
+
+    function cycleOpponent() {
+      oppIdx = (oppIdx + 1) % opponents.length;
+      const o = opponents[oppIdx];
+      document.getElementById('opp-initials').textContent = o.initials;
+      document.getElementById('opp-handle').textContent = o.handle;
+      document.getElementById('opp-elo').textContent = o.elo;
+    }
+
+    function setMmMode(mode) {
+      const isOnline = mode === 'online';
+      const onBtn = document.getElementById('mm-online-btn');
+      const offBtn = document.getElementById('mm-offline-btn');
+      if (isOnline) {
+        onBtn.className = 'py-2 px-3 rounded-full bg-espresso text-on-espresso font-mono text-mono-sm uppercase transition-colors duration-snap';
+        offBtn.className = 'py-2 px-3 rounded-full text-stone-muted hover:text-on-alabaster font-mono text-mono-sm uppercase transition-colors duration-snap';
+        document.getElementById('mm-status-text').textContent = 'MATCH FOUND · 00:04';
+        document.getElementById('mm-subtitle').textContent = 'RANKED 1V1 · 90 SECONDS';
+        document.getElementById('mm-stake').textContent = '+24 WIN / -18 LOSS';
+        document.getElementById('mm-cta-label').textContent = 'LOCK IN & START 90S DUEL ↗';
+        const o = opponents[oppIdx];
+        document.getElementById('opp-initials').textContent = o.initials;
+        document.getElementById('opp-handle').textContent = o.handle;
+        document.getElementById('opp-elo').textContent = o.elo;
+      } else {
+        offBtn.className = 'py-2 px-3 rounded-full bg-espresso text-on-espresso font-mono text-mono-sm uppercase transition-colors duration-snap';
+        onBtn.className = 'py-2 px-3 rounded-full text-stone-muted hover:text-on-alabaster font-mono text-mono-sm uppercase transition-colors duration-snap';
+        document.getElementById('mm-status-text').textContent = 'OFFLINE · LOCAL PB';
+        document.getElementById('mm-subtitle').textContent = 'SOLO GHOST PACE · NO WI-FI NEEDED';
+        document.getElementById('mm-stake').textContent = 'LOCAL CACHE · AUTO-SYNC LATER';
+        document.getElementById('mm-cta-label').textContent = 'START OFFLINE GHOST DUEL ↗';
+        document.getElementById('opp-initials').textContent = 'Pb';
+        document.getElementById('opp-handle').textContent = 'GHOST PB';
+        document.getElementById('opp-elo').textContent = '50 REPS';
+      }
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  --primary: #d9350b;
+  --on-primary: #ffffff;
+  --primary-pressed: #a82403;
+  --terracotta: #b8401f;
+
+  --alabaster: #f2ede4;
+  --on-alabaster: #171412;
+  --travertine: #e7e2d9;
+  --stone-muted: #615e57;
+  --stone-border: #d5cec2;
+
+  --espresso: #171412;
+  --on-espresso: #f2ede4;
+  --espresso-surface: #231f1c;
+  --espresso-border: #3a342f;
+
+  --ochre: #9a6f28;
+  --success: #1f6b45;
+  --on-success: #f7f3ec;
+  --error: #ba1a1a;
+  --on-error: #ffffff;
+
+  --background: var(--alabaster);
+  --foreground: var(--on-alabaster);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: var(--espresso);
+    --foreground: var(--on-espresso);
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-alabaster: var(--alabaster);
+  --color-travertine: var(--travertine);
+  --color-espresso: var(--espresso);
+  --color-ochre: var(--ochre);
+  --font-serif: var(--font-serif), Georgia, serif;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-mono: var(--font-mono), monospace;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

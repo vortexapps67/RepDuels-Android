@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Camera Duel HUD — RepDuels</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D9350B',
+        'on-primary': '#FFFFFF',
+        'primary-pressed': '#A82403',
+        'alabaster': '#F2EDE4',
+        'on-alabaster': '#171412',
+        'travertine': '#E7E2D9',
+        'espresso': '#171412',
+        'on-espresso': '#F2EDE4',
+        'espresso-surface': '#231F1C',
+        'espresso-border': '#3A342F',
+        'stone-muted': '#615E57',
+        'stone-border': '#D5CEC2',
+        'ochre': '#9A6F28',
+        'success': '#1F6B45',
+        'on-success': '#F7F3EC',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '12px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-poster': ['56px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-poster-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'mono-lg': ['18px', { lineHeight: '22px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'snap': '180ms',
+        'panel-enter': '260ms',
+      },
+      transitionDelay: {
+        'snap': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'snap': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .animate-live { animation: livePulse 1.6s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .animate-live { animation: none; } }
+  </style>
+</head>
+<body class="bg-espresso text-on-espresso font-body antialiased">
+  <main class="relative min-h-[884px] max-w-md mx-auto bg-espresso overflow-hidden flex flex-col justify-between p-page-margin border-x border-espresso-border" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Full-Bleed Camera Viewfinder Image + Warm Espresso Scrim -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrB7An0bjO6pTW-ze8Iux5vH_BZsf-JjCW_iu-NR2wQWp_lXDqEpzS1bB4wjszBabnWix_l9QYe_x26qxOsAbTE1k42CAG_QisFL6XnAW1px6Ib_7tLT7AQfJ81l6J_hpQT7QYxKgxuUp02FfshtWwISOe3jCvsy8LeqnGYRij8xwU9w75tvf7SkIjmTAHdsKAG9be85g4_eR2bI6N13_J3xXZwhNK_kUzO2z5dg9cy6d6zMc1qkQBW5pYxStA" alt="Athlete at 90-degree pushup depth inside live camera viewfinder" class="absolute inset-0 w-full h-full object-cover opacity-65 pointer-events-none">
+    <div class="absolute inset-0 bg-espresso/50 pointer-events-none"></div>
+
+    <!-- Gallery Corner Reticles -->
+    <div aria-hidden="true" class="absolute top-4 left-4 w-7 h-7 border-t-2 border-l-2 border-primary rounded-tl-sm pointer-events-none"></div>
+    <div aria-hidden="true" class="absolute top-4 right-4 w-7 h-7 border-t-2 border-r-2 border-primary rounded-tr-sm pointer-events-none"></div>
+    <div aria-hidden="true" class="absolute bottom-4 left-4 w-7 h-7 border-b-2 border-l-2 border-alabaster/70 rounded-bl-sm pointer-events-none"></div>
+    <div aria-hidden="true" class="absolute bottom-4 right-4 w-7 h-7 border-b-2 border-r-2 border-alabaster/70 rounded-br-sm pointer-events-none"></div>
+
+    <!-- Top Frosted Glass Telemetry Bar -->
+    <header class="relative z-10 flex flex-col gap-2 pt-gutter-sm">
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex items-center gap-2 bg-espresso/70 backdrop-blur-xl border border-alabaster/20 px-3.5 py-1.5 rounded-full">
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Pose locked" class="inline-block w-2.5 h-2.5 rounded-full bg-primary animate-live"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-on-espresso">POSE LOCKED</span>
+        </div>
+
+        <button id="hud-mode-toggle" type="button" onclick="toggleHudMode()" class="inline-flex items-center gap-1.5 bg-espresso/70 backdrop-blur-xl border border-alabaster/20 px-3 py-1.5 rounded-full font-mono text-mono-sm uppercase text-on-espresso hover:border-primary transition-colors duration-snap">
+          <span id="hud-mode-label" data-design-text-token="mono-sm">ONLINE 1V1</span>
+        </button>
+
+        <div class="inline-flex items-center gap-2 bg-espresso/70 backdrop-blur-xl border border-alabaster/20 px-3.5 py-1.5 rounded-full">
+          <span id="hud-timer" data-design-text-token="mono-md" class="font-mono text-mono-md uppercase text-on-espresso tabular-nums">00:42 LEFT</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Center Serif Rep Counter + Form Pill -->
+    <section class="relative z-10 flex flex-col items-center justify-center text-center gap-gutter-md my-auto py-section">
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-on-espresso tracking-widest">VERIFIED REPS · TAP TO TEST</span>
+      <button type="button" onclick="logRep()" aria-label="Log verified rep" class="bg-espresso/70 backdrop-blur-xl border border-alabaster/20 px-8 py-5 rounded-lg hover:border-primary active:scale-95 transition-transform duration-snap">
+        <h1 data-design-text-token="display-poster" class="font-display text-display-poster text-on-espresso tabular-nums">
+          <span id="you-reps">34</span><span class="italic text-primary">/50</span>
+        </h1>
+      </button>
+
+      <span data-component-id="badge-telemetry" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-2 bg-espresso/80 backdrop-blur-md text-on-espresso font-mono text-mono-sm uppercase px-4 py-1.5 rounded-full border border-primary tabular-nums">
+        <span data-design-text-token="mono-sm">✓ FULL DEPTH · 98% FORM</span>
+      </span>
+    </section>
+
+    <!-- Bottom Frosted Glass Dual Progress Card -->
+    <footer class="relative z-10 flex flex-col gap-gutter-md bg-espresso/75 backdrop-blur-xl border border-alabaster/20 rounded-lg p-gutter-lg mb-gutter-sm">
+      <!-- YOU Progress -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between font-mono text-mono-sm uppercase tabular-nums">
+          <span id="you-label" data-design-text-token="mono-sm" class="text-on-espresso">YOU: 34/50</span>
+          <span id="you-pct" data-design-text-token="mono-sm" class="text-on-espresso">68% · 44 RPM</span>
+        </div>
+        <div class="w-full h-2.5 bg-espresso-surface border border-espresso-border rounded-full overflow-hidden">
+          <div id="you-bar" class="h-full bg-primary rounded-full transition-transform duration-snap" style="width: 68%;"></div>
+        </div>
+      </div>
+
+      <!-- OPPONENT / GHOST Progress -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between font-mono text-mono-sm uppercase tabular-nums">
+          <span id="opp-label" data-design-text-token="mono-sm" class="text-stone-border">@KAIRO_LIFTS: 29/50</span>
+          <span id="opp-pct" data-design-text-token="mono-sm" class="text-stone-border">58% · 39 RPM</span>
+        </div>
+        <div class="w-full h-2.5 bg-espresso-surface border border-espresso-border rounded-full overflow-hidden">
+          <div class="h-full bg-alabaster rounded-full" style="width: 58%;"></div>
+        </div>
+      </div>
+
+      <a href="../post-duel-victory/PostDuelVictory.html" class="w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary font-label text-label-md uppercase py-3 rounded-full hover:bg-primary-pressed transition-colors duration-snap">
+        <span data-design-text-token="label-md">FINISH SET &amp; VIEW RESULT ↗</span>
+      </a>
+    </footer>
+  </main>
+
+  <script>
+    let reps = 34;
+    let seconds = 42;
+    let isOnline = true;
+
+    function logRep() {
+      if (reps < 50) {
+        reps += 1;
+        const pct = Math.round((reps / 50) * 100);
+        document.getElementById('you-reps').textContent = reps;
+        document.getElementById('you-label').textContent = 'YOU: ' + reps + '/50';
+        document.getElementById('you-pct').textContent = pct + '% · 44 RPM';
+        document.getElementById('you-bar').style.width = pct + '%';
+      }
+    }
+
+    function toggleHudMode() {
+      isOnline = !isOnline;
+      document.getElementById('hud-mode-label').textContent = isOnline ? 'ONLINE 1V1' : 'OFFLINE GHOST';
+      document.getElementById('opp-label').textContent = isOnline ? '@KAIRO_LIFTS: 29/50' : 'LOCAL GHOST PB: 29/50';
+      document.getElementById('opp-pct').textContent = isOnline ? '58% · 39 RPM' : '58% · CACHED';
+    }
+
+    setInterval(function () {
+      if (seconds > 0) {
+        seconds -= 1;
+        const mm = '00';
+        const ss = seconds < 10 ? '0' + seconds : String(seconds);
+        document.getElementById('hud-timer').textContent = mm + ':' + ss + ' LEFT';
+      }
+    }, 1000);
+  </script>
+
+
+</body></html>

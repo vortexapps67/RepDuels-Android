@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings &amp; Preferences (Dark) — RepDuels</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#D9350B',
+        'on-primary': '#FFFFFF',
+        'primary-pressed': '#A82403',
+        'alabaster': '#F2EDE4',
+        'on-alabaster': '#171412',
+        'travertine': '#E7E2D9',
+        'espresso': '#171412',
+        'on-espresso': '#F2EDE4',
+        'espresso-surface': '#231F1C',
+        'espresso-border': '#3A342F',
+        'stone-muted': '#615E57',
+        'stone-border': '#D5CEC2',
+        'ochre': '#9A6F28',
+        'success': '#1F6B45',
+        'on-success': '#F7F3EC',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '12px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-poster': ['56px', { lineHeight: '54px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-poster-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg': ['44px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'mono-lg': ['18px', { lineHeight: '22px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'snap': '180ms',
+        'panel-enter': '260ms',
+      },
+      transitionDelay: {
+        'snap': '0ms',
+        'panel-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'snap': 'ease-out',
+        'panel-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,700&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-espresso text-on-espresso font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-espresso flex flex-col justify-between border-x border-espresso-border" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Header -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md border-b border-espresso-border flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="../leaderboard-profile-dark/LeaderboardProfileDark.html" data-component-id="button-icon-dark" data-component-type="button" data-component-variant="icon" aria-label="Back to Profile" class="inline-flex items-center justify-center w-10 h-10 bg-espresso-surface text-on-espresso border border-espresso-border rounded-full hover:border-alabaster transition-colors duration-snap">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border">@YOU · PREFERENCES</span>
+          <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-espresso">Arena <span class="italic text-primary">Settings</span></h1>
+        </div>
+      </div>
+      <span data-component-id="badge-status-dark" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center bg-espresso-surface text-on-espresso font-mono text-mono-sm uppercase px-3 py-1.5 rounded-full border border-espresso-border">
+        <span data-design-text-token="mono-sm">V1.4</span>
+      </span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-xl pb-gutter-xl">
+      <!-- Subcategory 1: Pose & Camera -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between pb-gutter-xs">
+          <h2 data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border">POSE &amp; CAMERA</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border">OPTICAL AI</span>
+        </div>
+        <div class="border border-espresso-border rounded-lg divide-y divide-espresso-border bg-espresso-surface">
+          <button type="button" onclick="cycleText(this, [&#39;60 FPS&#39;, &#39;30 FPS&#39;])" class="w-full px-gutter-md py-gutter-md flex items-center justify-between text-left hover:bg-espresso/60 transition-colors duration-snap">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-on-espresso">CAMERA TRACKING RATE</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase bg-alabaster text-on-alabaster px-2.5 py-0.5 rounded-full tabular-nums">60 FPS</span>
+          </button>
+          <button type="button" onclick="cycleText(this, [&#39;90° STRICT&#39;, &#39;85° PRO&#39;])" class="w-full px-gutter-md py-gutter-md flex items-center justify-between text-left hover:bg-espresso/60 transition-colors duration-snap">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-on-espresso">ELBOW DEPTH GATE</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border tabular-nums">90° STRICT</span>
+          </button>
+          <button type="button" onclick="toggleOnOff(this)" class="w-full px-gutter-md py-gutter-md flex items-center justify-between text-left hover:bg-espresso/60 transition-colors duration-snap">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-on-espresso">AUTO-CLIP HIGHLIGHTS</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase bg-primary text-on-primary px-2.5 py-0.5 rounded-full">ON</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Subcategory 2: Connectivity & Sync -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between pb-gutter-xs">
+          <h2 data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border">CONNECTIVITY &amp; SYNC</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border">NETWORK</span>
+        </div>
+        <div class="border border-espresso-border rounded-lg divide-y divide-espresso-border bg-espresso-surface">
+          <button type="button" onclick="cycleText(this, [&#39;ONLINE&#39;, &#39;OFFLINE&#39;])" class="w-full px-gutter-md py-gutter-md flex items-center justify-between text-left hover:bg-espresso/60 transition-colors duration-snap">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-on-espresso">CONNECTION MODE</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase bg-alabaster text-on-alabaster px-2.5 py-0.5 rounded-full">ONLINE</span>
+          </button>
+          <button type="button" onclick="toggleOnOff(this)" class="w-full px-gutter-md py-gutter-md flex items-center justify-between text-left hover:bg-espresso/60 transition-colors duration-snap">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-on-espresso">AUTO-SYNC LOCAL CACHE</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase bg-primary text-on-primary px-2.5 py-0.5 rounded-full">ON</span>
+          </button>
+          <button type="button" onclick="toggleOnOff(this)" class="w-full px-gutter-md py-gutter-md flex items-center justify-between text-left hover:bg-espresso/60 transition-colors duration-snap">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-on-espresso">LOW-BANDWIDTH HUD</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase bg-espresso text-on-espresso border border-espresso-border px-2.5 py-0.5 rounded-full">OFF</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Subcategory 3: Audio & Haptics -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between pb-gutter-xs">
+          <h2 data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border">AUDIO &amp; HAPTICS</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border">FEEDBACK</span>
+        </div>
+        <div class="border border-espresso-border rounded-lg divide-y divide-espresso-border bg-espresso-surface">
+          <button type="button" onclick="toggleOnOff(this)" class="w-full px-gutter-md py-gutter-md flex items-center justify-between text-left hover:bg-espresso/60 transition-colors duration-snap">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-on-espresso">HAPTIC REP TICK</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase bg-primary text-on-primary px-2.5 py-0.5 rounded-full">ON</span>
+          </button>
+          <button type="button" onclick="toggleOnOff(this)" class="w-full px-gutter-md py-gutter-md flex items-center justify-between text-left hover:bg-espresso/60 transition-colors duration-snap">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-on-espresso">REJECTION ALERT TONE</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase bg-primary text-on-primary px-2.5 py-0.5 rounded-full">ON</span>
+          </button>
+          <button type="button" onclick="toggleOnOff(this)" class="w-full px-gutter-md py-gutter-md flex items-center justify-between text-left hover:bg-espresso/60 transition-colors duration-snap">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-on-espresso">90S COUNTDOWN VOICE</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase bg-primary text-on-primary px-2.5 py-0.5 rounded-full">ON</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Subcategory 4: Appearance & App Info -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between pb-gutter-xs">
+          <h2 data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border">APPEARANCE &amp; INFO</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-stone-border">SYSTEM</span>
+        </div>
+        <div class="border border-espresso-border rounded-lg divide-y divide-espresso-border bg-espresso-surface">
+          <a href="../settings/Settings.html" class="w-full px-gutter-md py-gutter-md flex items-center justify-between text-left hover:bg-espresso/60 transition-colors duration-snap">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-on-espresso">THEME MODE</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase bg-espresso text-on-espresso border border-espresso-border px-2.5 py-0.5 rounded-full">DARK · ESPRESSO</span>
+          </a>
+          <a href="../about-dark/AboutDark.html" class="w-full px-gutter-md py-gutter-md flex items-center justify-between text-left hover:bg-espresso/60 transition-colors duration-snap">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-on-espresso">ABOUT REPDUELS</span>
+            <span class="material-symbols-outlined text-title-md text-stone-border" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Isolated Account Action -->
+      <a href="../login-signup-dark/LoginSignUpDark.html" class="w-full inline-flex items-center justify-center gap-2 bg-espresso-surface text-on-espresso font-label text-label-md uppercase px-6 py-3.5 rounded-full border border-espresso-border hover:border-primary transition-colors duration-snap">
+        <span data-design-text-token="label-md">SIGN OUT OF @YOU</span>
+      </a>
+    </main>
+
+    <!-- Floating Frosted Glass Dock (Dark) -->
+    <nav aria-label="Primary navigation" class="sticky bottom-4 mx-gutter-lg mb-gutter-lg z-20 rounded-full bg-espresso-surface/80 backdrop-blur-xl border border-espresso-border shadow-[0_8px_28px_rgba(0,0,0,0.45)] grid grid-cols-4 p-1.5 gap-1">
+      <a href="../arena-dashboard-dark/ArenaDashboardDark.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-stone-border hover:text-on-espresso">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bolt</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm uppercase">Arena</span>
+      </a>
+      <a href="../duel-history-dark/DuelHistoryDark.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-stone-border hover:text-on-espresso">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">videocam</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm uppercase">Duel</span>
+      </a>
+      <a href="../leaderboard-profile-dark/LeaderboardProfileDark.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-stone-border hover:text-on-espresso">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">leaderboard</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm uppercase">Board</span>
+      </a>
+      <a href="../leaderboard-profile-dark/LeaderboardProfileDark.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full bg-alabaster text-on-alabaster">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm uppercase">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    function toggleOnOff(btn) {
+      const badge = btn.querySelectorAll('span')[1];
+      const isOn = badge.textContent.trim() === 'ON';
+      badge.textContent = isOn ? 'OFF' : 'ON';
+      badge.className = isOn
+        ? 'font-mono text-mono-sm uppercase bg-espresso text-on-espresso border border-espresso-border px-2.5 py-0.5 rounded-full'
+        : 'font-mono text-mono-sm uppercase bg-primary text-on-primary px-2.5 py-0.5 rounded-full';
+    }
+    function cycleText(btn, options) {
+      const badge = btn.querySelectorAll('span')[1];
+      const idx = options.indexOf(badge.textContent.trim());
+      badge.textContent = options[(idx + 1) % options.length];
+    }
+  </script>
+
+
+</body></html>
