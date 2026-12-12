@@ -41,9 +41,10 @@ jobs:
           KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           KEY_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
         run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > release.keystore
-            apksigner sign \
+            "$APKSIGNER" sign \
               --ks release.keystore \
               --ks-key-alias "$KEY_ALIAS" \
               --ks-pass "pass:$KEYSTORE_PASS" \
@@ -53,7 +54,7 @@ jobs:
             rm -f release.keystore
           else
             keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=RepDuels FOSS,O=RepDuels,C=US"
-            apksigner sign \
+            "$APKSIGNER" sign \
               --ks debug.keystore \
               --ks-key-alias androiddebugkey \
               --ks-pass "pass:android" \
