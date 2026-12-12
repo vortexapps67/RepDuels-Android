@@ -296,7 +296,8 @@ class PushupDetector(
     }
 
     private fun avgVisibility(map: Map<Int, NormalizedPoint>, vararg indices: Int): Float {
-        return indices.mapNotNull { map[it]?.visibility }.average().toFloat()
+        val values = indices.toList().mapNotNull { map[it]?.visibility }
+        return if (values.isEmpty()) 0f else values.average().toFloat()
     }
 
     private fun calculateAngle(a: NormalizedPoint, b: NormalizedPoint, c: NormalizedPoint): Float {
