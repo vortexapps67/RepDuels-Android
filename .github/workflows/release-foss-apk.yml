@@ -52,7 +52,15 @@ jobs:
               app/build/outputs/apk/release/app-release-unsigned.apk
             rm -f release.keystore
           else
-            cp app/build/outputs/apk/release/app-release-unsigned.apk repduel-foss-release-unsigned.apk
+            keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=RepDuels FOSS,O=RepDuels,C=US"
+            apksigner sign \
+              --ks debug.keystore \
+              --ks-key-alias androiddebugkey \
+              --ks-pass "pass:android" \
+              --key-pass "pass:android" \
+              --out repduel-foss-release.apk \
+              app/build/outputs/apk/release/app-release-unsigned.apk
+            rm -f debug.keystore
           fi
 
       - name: Upload APK artifact
