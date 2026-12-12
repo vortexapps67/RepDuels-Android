@@ -32,6 +32,13 @@ jobs:
           gradle-version: "8.9"
 
       - name: Build Release FOSS APK
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
+          FIREBASE_STORAGE_BUCKET: ${{ secrets.FIREBASE_STORAGE_BUCKET }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Sign or prepare APK

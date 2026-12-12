@@ -1,6 +1,7 @@
 package com.repduels.app.data
 
 import android.content.Context
+import com.repduels.app.BuildConfig
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.auth.FirebaseAuth
@@ -19,11 +20,11 @@ object FirebaseRepository {
         if (initialized) return
         if (FirebaseApp.getApps(context).isEmpty()) {
             val options = FirebaseOptions.Builder()
-                .setProjectId("repduels")
-                .setApplicationId("1:000000000000:android:repduels")
-                .setApiKey("AIzaSyRepDuelsPlaceholderKey")
-                .setDatabaseUrl("https://repduels-default-rtdb.firebaseio.com")
-                .setStorageBucket("repduels.appspot.com")
+                .setProjectId(BuildConfig.FIREBASE_PROJECT_ID)
+                .setApplicationId(BuildConfig.FIREBASE_APP_ID)
+                .setApiKey(BuildConfig.FIREBASE_API_KEY)
+                .setDatabaseUrl(BuildConfig.FIREBASE_DATABASE_URL)
+                .setStorageBucket(BuildConfig.FIREBASE_STORAGE_BUCKET)
                 .build()
             FirebaseApp.initializeApp(context, options)
         }

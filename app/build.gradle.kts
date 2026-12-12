@@ -20,6 +20,21 @@ android {
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        fun envOrEmpty(name: String): String =
+            (System.getenv(name) ?: "").replace("\"", "\\\"")
+
+        buildConfigField("String", "FIREBASE_API_KEY", "\"${envOrEmpty("FIREBASE_API_KEY")}\"")
+        buildConfigField("String", "FIREBASE_APP_ID", "\"${envOrEmpty("FIREBASE_APP_ID")}\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"${envOrEmpty("FIREBASE_PROJECT_ID")}\"")
+        buildConfigField("String", "FIREBASE_DATABASE_URL", "\"${envOrEmpty("FIREBASE_DATABASE_URL")}\"")
+        buildConfigField("String", "FIREBASE_STORAGE_BUCKET", "\"${envOrEmpty("FIREBASE_STORAGE_BUCKET")}\"")
+        buildConfigField("String", "NVIDIA_API_KEY", "\"${envOrEmpty("NVIDIA_API_KEY")}\"")
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
     }
 
     buildTypes {
