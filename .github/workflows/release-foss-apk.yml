@@ -2,6 +2,8 @@ name: Build Release FOSS APK
 
 on:
   push:
+    branches:
+      - "main"
     tags:
       - "v*"
   workflow_dispatch:
@@ -23,9 +25,6 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Cache Gradle packages
         uses: actions/cache@v4
