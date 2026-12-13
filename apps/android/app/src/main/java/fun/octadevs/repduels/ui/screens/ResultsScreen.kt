@@ -226,7 +226,7 @@ fun ResultsScreen(
                     .padding(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("NVIDIA AI COACH", style = MaterialTheme.typography.labelSmall, color = RepDuelsColors.Success)
+                Text("AI FORM COACH", style = MaterialTheme.typography.labelSmall, color = RepDuelsColors.Success)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = aiVerdict.orEmpty(),

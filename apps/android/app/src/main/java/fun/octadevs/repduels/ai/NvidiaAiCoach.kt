@@ -40,7 +40,7 @@ object NvidiaAiCoach {
         val key = resolveApiKey(userApiKey)
         if (key.isBlank()) {
             return@withContext Result.failure(
-                IllegalStateException("Add your NVIDIA NIM API key in Settings to enable AI Coach.")
+                IllegalStateException("Add your AI API key in Settings to enable AI Coach.")
             )
         }
 
@@ -63,7 +63,7 @@ object NvidiaAiCoach {
     ): Result<String> = withContext(Dispatchers.IO) {
         val key = resolveApiKey(userApiKey)
         if (key.isBlank()) {
-            return@withContext Result.failure(IllegalStateException("No NVIDIA API key configured"))
+            return@withContext Result.failure(IllegalStateException("No AI API key configured"))
         }
 
         val prompt = "Athlete doing $exerciseName: $reps reps, joint angle ${currentAngle}deg, form ${formPct}%. " +
@@ -81,11 +81,12 @@ object NvidiaAiCoach {
         targetWeightKg: Float,
         dailyCalories: Int,
         slimWeeks: Int,
-        userApiKey: String
+        userApiKey: String,
+        dietPreferenceHint: String = "100% Vegetarian Indian-friendly high-protein meals (paneer, dal, chana, sprouts, curd, soy chunks, oats, nuts) — strictly NO meat, fish, or eggs"
     ): Result<String> = withContext(Dispatchers.IO) {
         val key = resolveApiKey(userApiKey)
         if (key.isBlank()) {
-            return@withContext Result.failure(IllegalStateException("No NVIDIA API key configured"))
+            return@withContext Result.failure(IllegalStateException("No AI API key configured"))
         }
 
         val targetCal = if (slimWeeks > 0) (dailyCalories - 420).coerceAtLeast(1200) else dailyCalories
@@ -96,11 +97,12 @@ object NvidiaAiCoach {
             append("Gender=$genderLabel, Age=$age, Weight=${weightKg.toInt()}kg, Height=${heightCm.toInt()}cm, ")
             append("BMI=${String.format(java.util.Locale.US, "%.1f", bmi)}, TargetWeight=${targetWeightKg.toInt()}kg (~$slimWeeks weeks), ")
             append("DailyCalories=${targetCal}kcal, ProteinTarget=${proteinG}g. ")
+            append("Food Preference: $dietPreferenceHint. ")
             append("Format concisely with 5 short lines:\n")
             append("• Breakfast: ...\n• Lunch: ...\n• Snack: ...\n• Dinner: ...\n• Hydration & Tip: ...")
         }
 
-        callNim(prompt, key, maxTokens = 240)
+        callNim(prompt, key, maxTokens = 260)
     }
 
     suspend fun askDietCoach(
@@ -112,7 +114,7 @@ object NvidiaAiCoach {
     ): Result<String> = withContext(Dispatchers.IO) {
         val key = resolveApiKey(userApiKey)
         if (key.isBlank()) {
-            return@withContext Result.failure(IllegalStateException("No NVIDIA API key configured"))
+            return@withContext Result.failure(IllegalStateException("No AI API key configured"))
         }
 
         val systemContext = buildString {
@@ -165,17 +167,17 @@ object NvidiaAiCoach {
                 if (!resp.isSuccessful) {
                     val detail = extractErrorDetail(raw)
                     val reason = when (resp.code) {
-                        401, 403 -> "Unauthorized NVIDIA NIM API key (${resp.code})"
-                        429 -> "NVIDIA NIM rate limit reached (429)"
-                        in 500..599 -> "NVIDIA NIM service unavailable (${resp.code})"
-                        else -> "NVIDIA NIM error (${resp.code})"
+                        401, 403 -> "Unauthorized AI API key (${resp.code})"
+                        429 -> "AI rate limit reached (429)"
+                        in 500..599 -> "AI service unavailable (${resp.code})"
+                        else -> "AI service error (${resp.code})"
                     }
                     val message = if (detail.isNotBlank()) "$reason: $detail" else reason
                     return Result.failure(IllegalStateException(message))
                 }
                 val choices = JSONObject(raw).optJSONArray("choices")
                 if (choices == null || choices.length() == 0) {
-                    return Result.failure(IllegalStateException("NVIDIA NIM returned no choices"))
+                    return Result.failure(IllegalStateException("AI service returned no choices"))
                 }
                 val content = choices
                     .getJSONObject(0)
@@ -183,16 +185,16 @@ object NvidiaAiCoach {
                     .optString("content", "")
                     .trim()
                 if (content.isEmpty()) {
-                    return Result.failure(IllegalStateException("NVIDIA NIM returned an empty response"))
+                    return Result.failure(IllegalStateException("AI service returned an empty response"))
                 }
                 Result.success(content)
             }
         } catch (e: SocketTimeoutException) {
-            Result.failure(IOException("NVIDIA NIM request timed out", e))
+            Result.failure(IOException("AI request timed out", e))
         } catch (e: IOException) {
-            Result.failure(IOException("Network error contacting NVIDIA NIM: ${e.message ?: "unknown"}", e))
+            Result.failure(IOException("Network error contacting AI service: ${e.message ?: "unknown"}", e))
         } catch (e: JSONException) {
-            Result.failure(IllegalStateException("Malformed NVIDIA NIM response: ${e.message ?: "invalid JSON"}", e))
+            Result.failure(IllegalStateException("Malformed AI response: ${e.message ?: "invalid JSON"}", e))
         } catch (e: Exception) {
             Result.failure(e)
         }

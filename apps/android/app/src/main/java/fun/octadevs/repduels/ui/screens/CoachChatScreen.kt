@@ -137,7 +137,7 @@ fun CoachChatScreen(
                 messages.add(
                     ChatMessage(
                         isUser = false,
-                        text = "Coach couldn't reach NVIDIA AI (${err.message ?: "network error"}). Please try again."
+                        text = "Coach couldn't reach AI service (${err.message ?: "network error"}). Please try again."
                     )
                 )
             }

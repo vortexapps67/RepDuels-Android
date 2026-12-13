@@ -62,6 +62,7 @@ import `fun`.octadevs.repduels.cv.Sensitivity
 import `fun`.octadevs.repduels.data.AppSettings
 import `fun`.octadevs.repduels.data.AuthUser
 import `fun`.octadevs.repduels.ui.components.GalleryBadge
+import `fun`.octadevs.repduels.ui.theme.AppThemeMode
 import `fun`.octadevs.repduels.ui.theme.PillShape
 import `fun`.octadevs.repduels.ui.theme.RepDuelsColors
 
@@ -102,6 +103,54 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.labelSmall,
                         color = RepDuelsColors.AlabasterMuted
                     )
+                }
+            }
+        }
+
+        // Appearance: Dark & Light Theme
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(RepDuelsColors.EspressoSurface)
+                    .border(1.dp, RepDuelsColors.EspressoBorder, RoundedCornerShape(22.dp))
+                    .padding(18.dp)
+            ) {
+                Text("APPEARANCE · THEME", style = MaterialTheme.typography.labelSmall)
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Switch between Obsidian Dark and Classic Linen Light.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AppThemeMode.entries.forEach { mode ->
+                        val active = settings.themeMode == mode
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(PillShape)
+                                .background(
+                                    if (active) RepDuelsColors.BurntClay else RepDuelsColors.EspressoElevated
+                                )
+                                .clickable {
+                                    onUpdateSettings { it.copy(themeMode = mode) }
+                                }
+                                .padding(vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = mode.label.uppercase(),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (active) RepDuelsColors.ClassicLinen else RepDuelsColors.AlabasterMuted
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -244,8 +293,8 @@ fun SettingsScreen(
                 }
                 HorizontalDivider(color = RepDuelsColors.EspressoBorder)
                 ToggleRow(
-                    title = "NVIDIA AI Form Coach",
-                    subtitle = "Built-in encrypted NIM key enabled out of the box",
+                    title = "AI Form Coach",
+                    subtitle = "Built-in encrypted AI key enabled out of the box",
                     checked = settings.aiCoachEnabled,
                     onCheckedChange = { enabled ->
                         onUpdateSettings { it.copy(aiCoachEnabled = enabled) }
@@ -254,7 +303,7 @@ fun SettingsScreen(
                 OutlinedTextField(
                     value = nvidiaKeyInput,
                     onValueChange = { nvidiaKeyInput = it },
-                    label = { Text("Custom NVIDIA NIM Key Override (optional)") },
+                    label = { Text("Custom AI Key Override (optional)") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     colors = OutlinedTextFieldDefaults.colors(

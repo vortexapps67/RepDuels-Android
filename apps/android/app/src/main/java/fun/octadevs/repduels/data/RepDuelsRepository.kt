@@ -7,6 +7,7 @@ import `fun`.octadevs.repduels.cv.ExerciseType
 import `fun`.octadevs.repduels.cv.PushUpState
 import `fun`.octadevs.repduels.cv.PushUpType
 import `fun`.octadevs.repduels.cv.Sensitivity
+import `fun`.octadevs.repduels.ui.theme.AppThemeMode
 import io.socket.client.IO
 import io.socket.client.Socket
 import kotlinx.coroutines.Dispatchers
@@ -90,6 +91,21 @@ data class BodyProfile(
     }
 }
 
+enum class DietPreference(val label: String, val promptHint: String) {
+    VEG_ONLY(
+        label = "Veg Only",
+        promptHint = "100% Vegetarian Indian-friendly high-protein meals (paneer, dal, chana, sprouts, curd, soy chunks, oats, nuts) — strictly NO meat, fish, or eggs"
+    ),
+    NON_VEG_AND_VEG(
+        label = "Non-Veg + Veg",
+        promptHint = "Balanced mix of Veg & Non-Veg meals (eggs, chicken, fish on some days alongside dal, paneer, curd, and whole grains)"
+    ),
+    EGGETARIAN(
+        label = "Eggetarian",
+        promptHint = "Vegetarian + Eggs (eggs, paneer, dal, curd, soy, oats) — NO meat or fish"
+    )
+}
+
 data class AppSettings(
     val sensitivity: Sensitivity = Sensitivity.BALANCED,
     val soundEnabled: Boolean = true,
@@ -101,7 +117,10 @@ data class AppSettings(
     val aiCoachEnabled: Boolean = true,
     val nvidiaApiKey: String = "",
     val remindersEnabled: Boolean = true,
-    val reminderHour: Int = 18
+    val reminderHour: Int = 18,
+    val themeMode: AppThemeMode = AppThemeMode.DARK,
+    val dietPreference: DietPreference = DietPreference.VEG_ONLY,
+    val hasSeenWelcome: Boolean = false
 ) {
     companion object {
         const val DEFAULT_SERVER_URL = "https://api.repduels.octadevs.fun"
@@ -367,6 +386,9 @@ class RepDuelsRepository(context: Context) {
             .putString(KEY_NVIDIA_KEY, updated.nvidiaApiKey.trim())
             .putBoolean(KEY_REMINDERS_ENABLED, updated.remindersEnabled)
             .putInt(KEY_REMINDER_HOUR, updated.reminderHour.coerceIn(0, 23))
+            .putString(KEY_THEME_MODE, updated.themeMode.name)
+            .putString(KEY_DIET_PREFERENCE, updated.dietPreference.name)
+            .putBoolean(KEY_HAS_SEEN_WELCOME, updated.hasSeenWelcome)
             .apply()
     }
 
@@ -889,6 +911,8 @@ class RepDuelsRepository(context: Context) {
         val sensName = prefs.getString(KEY_SENSITIVITY, Sensitivity.BALANCED.name)
         val typeName = prefs.getString(KEY_PUSHUP_TYPE, PushUpType.NORMAL.name)
         val exName = prefs.getString(KEY_EXERCISE_TYPE, ExerciseType.NORMAL_PUSHUP.name)
+        val themeName = prefs.getString(KEY_THEME_MODE, AppThemeMode.DARK.name)
+        val dietName = prefs.getString(KEY_DIET_PREFERENCE, DietPreference.VEG_ONLY.name)
         return AppSettings(
             sensitivity = runCatching { Sensitivity.valueOf(sensName ?: "") }.getOrDefault(Sensitivity.BALANCED),
             soundEnabled = prefs.getBoolean(KEY_SOUND, true),
@@ -900,7 +924,10 @@ class RepDuelsRepository(context: Context) {
             aiCoachEnabled = prefs.getBoolean(KEY_AI_COACH, true),
             nvidiaApiKey = prefs.getString(KEY_NVIDIA_KEY, "") ?: "",
             remindersEnabled = prefs.getBoolean(KEY_REMINDERS_ENABLED, true),
-            reminderHour = prefs.getInt(KEY_REMINDER_HOUR, 18).coerceIn(0, 23)
+            reminderHour = prefs.getInt(KEY_REMINDER_HOUR, 18).coerceIn(0, 23),
+            themeMode = runCatching { AppThemeMode.valueOf(themeName ?: "") }.getOrDefault(AppThemeMode.DARK),
+            dietPreference = runCatching { DietPreference.valueOf(dietName ?: "") }.getOrDefault(DietPreference.VEG_ONLY),
+            hasSeenWelcome = prefs.getBoolean(KEY_HAS_SEEN_WELCOME, false)
         )
     }
 
@@ -1024,6 +1051,9 @@ class RepDuelsRepository(context: Context) {
         private const val KEY_NVIDIA_KEY = "nvidia_api_key"
         private const val KEY_REMINDERS_ENABLED = "reminders_enabled"
         private const val KEY_REMINDER_HOUR = "reminder_hour"
+        private const val KEY_THEME_MODE = "theme_mode"
+        private const val KEY_DIET_PREFERENCE = "diet_preference"
+        private const val KEY_HAS_SEEN_WELCOME = "has_seen_welcome"
         private const val KEY_AUTH_TOKEN = "auth_token"
         private const val KEY_USER_JSON = "user_json"
         private const val KEY_PRACTICE_LOGS = "practice_logs"

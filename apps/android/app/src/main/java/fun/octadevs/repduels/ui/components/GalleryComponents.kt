@@ -24,6 +24,8 @@ import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MonitorWeight
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,17 +39,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import `fun`.octadevs.repduels.ui.theme.PillShape
 import `fun`.octadevs.repduels.ui.theme.RepDuelsColors
 
-enum class NavTab(val label: String, val icon: ImageVector) {
-    HOME("Home", Icons.Outlined.Home),
-    WORKOUTS("Workouts", Icons.Outlined.FitnessCenter),
-    TRACKER("Tracker", Icons.Outlined.MonitorWeight),
-    COACH("Coach", Icons.Outlined.AutoAwesome),
-    DUELS("Duels", Icons.Outlined.Bolt)
+enum class NavTab(val label: String, val icon: ImageVector, val accent: Color) {
+    HOME("Home", Icons.Outlined.Home, RepDuelsColors.BurntClay),
+    WORKOUTS("Train", Icons.Outlined.FitnessCenter, RepDuelsColors.Ochre),
+    TRACKER("Track", Icons.Outlined.MonitorWeight, RepDuelsColors.Success),
+    COACH("Coach", Icons.Outlined.AutoAwesome, RepDuelsColors.Violet),
+    DUELS("Duels", Icons.Outlined.Bolt, RepDuelsColors.ElectricBlue),
+    PROFILE("Profile", Icons.Outlined.Person, RepDuelsColors.BurntClay),
+    SETTINGS("Settings", Icons.Outlined.Settings, RepDuelsColors.Ochre)
 }
 
 @Composable
@@ -60,7 +65,7 @@ fun FloatingNavDock(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 10.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -69,19 +74,24 @@ fun FloatingNavDock(
                 .clip(PillShape)
                 .background(RepDuelsColors.EspressoSurface.copy(alpha = 0.96f))
                 .border(1.dp, RepDuelsColors.EspressoBorder, PillShape)
-                .padding(horizontal = 8.dp, vertical = 6.dp),
+                .padding(horizontal = 6.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             NavTab.entries.forEach { tab ->
                 val isSelected = tab == selectedTab
                 val bgColor by animateColorAsState(
-                    targetValue = if (isSelected) RepDuelsColors.PrimaryVermilion else Color.Transparent,
+                    targetValue = if (isSelected) tab.accent else Color.Transparent,
                     animationSpec = tween(220),
                     label = "dock_bg"
                 )
+                val selectedTextColor = if (tab.accent == RepDuelsColors.Ochre) {
+                    RepDuelsColors.ObsidianBlack
+                } else {
+                    RepDuelsColors.ClassicLinen
+                }
                 val contentColor by animateColorAsState(
-                    targetValue = if (isSelected) RepDuelsColors.Alabaster else RepDuelsColors.AlabasterMuted,
+                    targetValue = if (isSelected) selectedTextColor else RepDuelsColors.AlabasterMuted,
                     animationSpec = tween(220),
                     label = "dock_fg"
                 )
@@ -92,7 +102,7 @@ fun FloatingNavDock(
                         .clip(PillShape)
                         .background(bgColor)
                         .clickable { onSelectTab(tab) }
-                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                        .padding(vertical = 7.dp, horizontal = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -100,18 +110,20 @@ fun FloatingNavDock(
                         imageVector = tab.icon,
                         contentDescription = tab.label,
                         tint = contentColor,
-                        modifier = Modifier.size(18.dp)
+                        modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = tab.label.uppercase(),
                         style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 9.sp,
-                            letterSpacing = 0.8.sp,
+                            fontSize = 7.5.sp,
+                            letterSpacing = 0.3.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
                         ),
                         color = contentColor,
-                        maxLines = 1
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Clip
                     )
                 }
             }

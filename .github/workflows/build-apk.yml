@@ -2,7 +2,7 @@ name: Build RepDuels Release APK
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, brandbook-redesign]
   workflow_dispatch:
 
 permissions:

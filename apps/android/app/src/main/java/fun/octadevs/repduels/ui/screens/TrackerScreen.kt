@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.MonitorWeight
 import androidx.compose.material.icons.outlined.Refresh
@@ -29,6 +30,8 @@ import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +53,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import `fun`.octadevs.repduels.ai.NvidiaAiCoach
 import `fun`.octadevs.repduels.data.BodyProfile
+import `fun`.octadevs.repduels.data.DietPreference
 import `fun`.octadevs.repduels.data.WeightEntry
 import `fun`.octadevs.repduels.ui.components.GalleryBadge
 import `fun`.octadevs.repduels.ui.theme.PillShape
@@ -65,9 +69,11 @@ fun TrackerScreen(
     bodyProfile: BodyProfile?,
     weightLogs: List<WeightEntry>,
     savedDietPlan: String?,
+    dietPreference: DietPreference = DietPreference.VEG_ONLY,
     nvidiaApiKey: String,
     onEditBodyProfile: () -> Unit,
     onUpdateAthleteName: (String) -> Unit = {},
+    onUpdateDietPreference: (DietPreference) -> Unit = {},
     onLogWeight: (Float) -> Unit,
     onSaveDietPlan: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -75,6 +81,7 @@ fun TrackerScreen(
     val scope = rememberCoroutineScope()
     var nameInput by remember(bodyProfile?.name) { mutableStateOf(bodyProfile?.name ?: "") }
     var nameSaved by remember { mutableStateOf(false) }
+    var dietMenuExpanded by remember { mutableStateOf(false) }
     var weightInput by remember(bodyProfile?.weightKg) {
         mutableStateOf(
             bodyProfile?.weightKg?.let { String.format(Locale.US, "%.1f", it) } ?: "74.0"
@@ -83,7 +90,7 @@ fun TrackerScreen(
     var isGeneratingDiet by remember { mutableStateOf(false) }
     var dietError by remember { mutableStateOf<String?>(null) }
 
-    fun generateDiet(profile: BodyProfile) {
+    fun generateDiet(profile: BodyProfile, pref: DietPreference = dietPreference) {
         scope.launch {
             isGeneratingDiet = true
             dietError = null
@@ -96,7 +103,8 @@ fun TrackerScreen(
                 targetWeightKg = profile.targetLeanWeightKg(),
                 dailyCalories = profile.dailyMaintenanceCalories(),
                 slimWeeks = profile.estimatedSlimWeeks(),
-                userApiKey = nvidiaApiKey
+                userApiKey = nvidiaApiKey,
+                dietPreferenceHint = pref.promptHint
             ).onSuccess { plan ->
                 onSaveDietPlan(plan)
             }.onFailure { err ->
@@ -175,7 +183,7 @@ fun TrackerScreen(
                         color = RepDuelsColors.Alabaster
                     )
                     Text(
-                        text = "Enter your age, weight, height, and gender to unlock your estimated slim timeline and NVIDIA AI personalized diet plan.",
+                        text = "Enter your age, weight, height, and gender to unlock your estimated slim timeline and personalized AI diet plan.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = RepDuelsColors.AlabasterMuted
                     )
@@ -300,7 +308,7 @@ fun TrackerScreen(
             }
         }
 
-        // NVIDIA AI Personalized Diet Card
+        // Personalized AI Diet Card
         item {
             Column(
                 modifier = Modifier
@@ -326,7 +334,7 @@ fun TrackerScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "NVIDIA AI DIET PLAN",
+                            text = "SMART AI DIET PLAN",
                             style = MaterialTheme.typography.labelSmall,
                             color = RepDuelsColors.PrimaryVermilion
                         )
@@ -361,6 +369,54 @@ fun TrackerScreen(
                             style = MaterialTheme.typography.labelSmall,
                             color = RepDuelsColors.Alabaster
                         )
+                    }
+                }
+
+                // Food Preference Dropdown (Veg Only / Non-Veg + Veg / Eggetarian)
+                Box(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(RepDuelsColors.EspressoElevated)
+                            .border(1.dp, RepDuelsColors.EspressoBorder, RoundedCornerShape(14.dp))
+                            .clickable { dietMenuExpanded = true }
+                            .padding(horizontal = 14.dp, vertical = 11.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text(
+                                text = "FOOD PREFERENCE",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = RepDuelsColors.AlabasterMuted
+                            )
+                            Text(
+                                text = dietPreference.label,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = RepDuelsColors.Alabaster
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Outlined.ArrowDropDown,
+                            contentDescription = "Select food preference",
+                            tint = RepDuelsColors.Alabaster
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = dietMenuExpanded,
+                        onDismissRequest = { dietMenuExpanded = false }
+                    ) {
+                        DietPreference.entries.forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(option.label) },
+                                onClick = {
+                                    dietMenuExpanded = false
+                                    onUpdateDietPreference(option)
+                                    generateDiet(bodyProfile, option)
+                                }
+                            )
+                        }
                     }
                 }
 
