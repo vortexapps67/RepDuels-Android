@@ -69,6 +69,8 @@ fun ProfileScreen(
         ?: "RepDuels Athlete"
     val initials = displayName.trim().take(2).uppercase()
     val onlineWins = recentOnlineMatches.count { it.won == true }
+    val totalReps = practiceStats.totalRepsByExercise.values.sum()
+        .coerceAtLeast(practiceStats.totalNormalReps + practiceStats.totalKneeReps)
 
     LazyColumn(
         modifier = modifier
@@ -167,7 +169,7 @@ fun ProfileScreen(
             ) {
                 ProfileStatCard(
                     label = "TOTAL REPS",
-                    value = practiceStats.totalReps.toString(),
+                    value = totalReps.toString(),
                     accent = RepDuelsColors.BurntClay,
                     modifier = Modifier.weight(1f)
                 )
