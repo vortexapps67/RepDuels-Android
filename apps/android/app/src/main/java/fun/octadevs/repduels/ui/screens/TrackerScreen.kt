@@ -345,7 +345,9 @@ fun TrackerScreen(
                             .clip(PillShape)
                             .background(RepDuelsColors.EspressoElevated)
                             .border(1.dp, RepDuelsColors.EspressoBorder, PillShape)
-                            .clickable(enabled = !isGeneratingDiet) { generateDiet(bodyProfile) }
+                            .clickable(enabled = !isGeneratingDiet) {
+                                bodyProfile?.let { generateDiet(it) }
+                            }
                             .padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -413,7 +415,7 @@ fun TrackerScreen(
                                 onClick = {
                                     dietMenuExpanded = false
                                     onUpdateDietPreference(option)
-                                    generateDiet(bodyProfile, option)
+                                    bodyProfile?.let { generateDiet(it, option) }
                                 }
                             )
                         }
