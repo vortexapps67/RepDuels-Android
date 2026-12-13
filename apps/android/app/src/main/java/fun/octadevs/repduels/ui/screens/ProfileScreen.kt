@@ -243,7 +243,7 @@ fun ProfileScreen(
                         }
                     }
                     Text(
-                        text = "BMI ${String.format(Locale.US, "%.1f", bodyProfile.bmi())} (${bodyProfile.bmiCategory()}) · Target ${bodyProfile.targetLeanWeightKg().toInt()} kg (~${bodyProfile.estimatedSlimWeeks()} wks)",
+                        text = "BMI ${String.format(Locale.US, "%.1f", bodyProfile.bmi())} · ${bodyProfile.timelineHeadline()}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = RepDuelsColors.AlabasterMuted
                     )
@@ -355,7 +355,7 @@ fun ProfileScreen(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
-                            Text(log.exerciseType.title, style = MaterialTheme.typography.titleMedium)
+                            Text(log.exerciseType.displayName, style = MaterialTheme.typography.titleMedium)
                             Text(dateText, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
