@@ -172,9 +172,9 @@ object PreferencesRepository {
 
     fun saveLocalMatch(match: MatchResult) {
         synchronized(lock) {
-            val key = match.roomId.ifBlank { match.matchId }
+            val key = match.matchId.ifBlank { match.roomId }
             if (key.isNotBlank()) {
-                memoryMatches.removeAll { it.roomId == key || (it.matchId.isNotBlank() && it.matchId == key) }
+                memoryMatches.removeAll { it.matchId.ifBlank { it.roomId } == key }
             }
             memoryMatches.add(0, match)
             if (memoryMatches.size > MAX_LOCAL_HISTORY) {

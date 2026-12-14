@@ -87,6 +87,7 @@ class PushupStateMachine(
     private var lockoutHits: Int = 0
     private var totalAttempts: Int = 0
     private var lastFeedback: String = "Ready — lower chest to 90°"
+    private var stickyUpFeedback: Boolean = false
 
     val avgBottomElbowAngle: Float
         get() = if (bottomAngles.isEmpty()) 0f else bottomAngles.average().toFloat()
@@ -105,6 +106,24 @@ class PushupStateMachine(
         framingOk: Boolean = true,
         landmarks: Map<Int, NormalizedPoint> = emptyMap()
     ): PushupTelemetry {
+        if (!rawElbowAngle.isFinite() || !rawBodyAngle.isFinite()) {
+            return PushupTelemetry(
+                repCount = repCount,
+                rejectedReps = rejectedReps,
+                state = currentState,
+                confidence = confidence,
+                framingOk = false,
+                elbowAngle = smoothedElbowAngle ?: 180f,
+                bodyAlignmentAngle = smoothedBodyAngle ?: 180f,
+                avgBottomElbowAngle = avgBottomElbowAngle,
+                lockoutPercent = lockoutPercent,
+                formScore = formScore,
+                feedback = lastFeedback,
+                landmarks = landmarks,
+                error = null
+            )
+        }
+
         val elbowAngle = ema(smoothedElbowAngle, rawElbowAngle).also { smoothedElbowAngle = it }
         val bodyAngle = ema(smoothedBodyAngle, rawBodyAngle).also { smoothedBodyAngle = it }
         val aligned = bodyAngle >= MIN_BODY_ALIGNMENT_ANGLE
@@ -210,8 +229,10 @@ class PushupStateMachine(
                     totalAttempts++
                     formScores.add(55)
                     lastFeedback = "No rep — go deeper (${depthGateAngle.toInt()}°)"
+                    stickyUpFeedback = true
                 } else {
                     lastFeedback = "Ready — lower chest"
+                    stickyUpFeedback = false
                 }
                 lowestBottomInCycle = 180f
                 peakUpInCycle = elbowAngle
@@ -220,15 +241,18 @@ class PushupStateMachine(
             PushupState.DESCENDING -> {
                 lowestBottomInCycle = minOf(lowestBottomInCycle, elbowAngle)
                 lastFeedback = "Lowering..."
+                stickyUpFeedback = false
                 currentState = PushupState.DESCENDING
             }
             PushupState.BOTTOM_POSITION -> {
                 lowestBottomInCycle = minOf(lowestBottomInCycle, elbowAngle)
                 lastFeedback = "Depth hit — press up!"
+                stickyUpFeedback = false
                 currentState = PushupState.BOTTOM_POSITION
             }
             PushupState.ASCENDING -> {
                 lastFeedback = "Lock out at the top"
+                stickyUpFeedback = false
                 currentState = PushupState.ASCENDING
             }
             PushupState.REP_COMPLETED -> {
@@ -252,6 +276,7 @@ class PushupStateMachine(
                 } else {
                     lastFeedback = "Tempo too fast — control each rep"
                 }
+                stickyUpFeedback = true
                 lowestBottomInCycle = 180f
                 peakUpInCycle = elbowAngle
                 currentState = PushupState.UP_POSITION
@@ -265,7 +290,7 @@ class PushupStateMachine(
             return
         }
         lastFeedback = when (currentState) {
-            PushupState.UP_POSITION -> "Ready — lower chest to ${depthGateAngle.toInt()}°"
+            PushupState.UP_POSITION -> if (stickyUpFeedback) lastFeedback else "Ready — lower chest to ${depthGateAngle.toInt()}°"
             PushupState.DESCENDING -> "Keep lowering to ${depthGateAngle.toInt()}°"
             PushupState.BOTTOM_POSITION -> "Depth reached — press up"
             PushupState.ASCENDING -> "Drive to full lockout"
@@ -293,5 +318,6 @@ class PushupStateMachine(
         lockoutHits = 0
         totalAttempts = 0
         lastFeedback = "Ready — lower chest to ${depthGateAngle.toInt()}°"
+        stickyUpFeedback = false
     }
 }

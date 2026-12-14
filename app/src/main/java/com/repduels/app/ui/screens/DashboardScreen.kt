@@ -115,7 +115,7 @@ fun DashboardScreen(
             val remote = runCatching { FirebaseRepository.getRecentMatches(uid, limit = 5) }
                 .getOrDefault(emptyList())
             val merged = (remote + localMatches)
-                .distinctBy { it.roomId.ifBlank { it.matchId.ifBlank { it.timestamp.toString() } } }
+                .distinctBy { it.matchId.ifBlank { it.roomId.ifBlank { it.timestamp.toString() } } }
                 .sortedByDescending { it.timestamp }
                 .take(5)
             recentMatches = merged
@@ -519,7 +519,7 @@ fun DashboardScreen(
         } else {
             items(
                 items = recentMatches,
-                key = { it.roomId.ifBlank { it.matchId.ifBlank { it.timestamp.toString() } } }
+                key = { it.matchId.ifBlank { it.roomId.ifBlank { it.timestamp.toString() } } }
             ) { match ->
                 DashboardMatchRow(match = match)
             }

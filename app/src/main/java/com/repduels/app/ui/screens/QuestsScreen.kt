@@ -24,8 +24,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -101,12 +101,14 @@ fun QuestsScreen(
             val remoteWorkouts = runCatching { FirebaseRepository.getUserWorkouts(uid, limit = 20) }
                 .getOrDefault(emptyList())
             matches = (remoteMatches + localMatches)
-                .distinctBy { it.roomId.ifBlank { it.matchId.ifBlank { it.timestamp.toString() } } }
+                .distinctBy { it.matchId.ifBlank { it.roomId.ifBlank { it.timestamp.toString() } } }
             workouts = (remoteWorkouts + localWorkouts)
                 .distinctBy { it.id.ifBlank { it.createdAt.toString() } }
         } else {
             matches = localMatches
+                .distinctBy { it.matchId.ifBlank { it.roomId.ifBlank { it.timestamp.toString() } } }
             workouts = localWorkouts
+                .distinctBy { it.id.ifBlank { it.createdAt.toString() } }
         }
     }
 

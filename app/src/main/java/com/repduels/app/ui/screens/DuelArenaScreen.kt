@@ -194,14 +194,16 @@ fun DuelArenaScreen(
     }
 
     val remoteUid = roomState?.participants?.keys?.firstOrNull { it != currentUid && it != "ghost" }.orEmpty()
-    val webRTCManager = remember(roomId, remoteUid, duelRoomManager.isOfflineOrSolo) {
+    val hostUid = roomState?.hostUid.orEmpty()
+    val webRTCManager = remember(roomId, remoteUid, duelRoomManager.isOfflineOrSolo, hostUid) {
         if (!duelRoomManager.isOfflineOrSolo && remoteUid.isNotBlank() && currentUid.isNotBlank()) {
+            val isOfferer = if (hostUid.isNotBlank()) hostUid == currentUid else currentUid < remoteUid
             WebRTCManager(
                 context = context,
                 roomId = roomId,
                 localUid = currentUid,
                 remoteUid = remoteUid,
-                isOfferer = roomState?.hostUid == currentUid || currentUid < remoteUid,
+                isOfferer = isOfferer,
                 onRemoteVideoTrack = { track ->
                     remoteVideoTrack = track
                     remoteConnected = true
@@ -318,10 +320,15 @@ fun DuelArenaScreen(
         }
     }
 
+    DisposableEffect(webRTCManager) {
+        onDispose {
+            webRTCManager?.dispose()
+        }
+    }
+
     DisposableEffect(roomId) {
         onDispose {
             pushupDetector.close()
-            webRTCManager?.dispose()
             duelRoomManager.stop()
             runCatching { remoteRenderer?.release() }
             runCatching { toneGenerator?.release() }

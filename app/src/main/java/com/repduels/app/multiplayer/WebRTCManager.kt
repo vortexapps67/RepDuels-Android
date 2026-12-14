@@ -162,6 +162,7 @@ class WebRTCManager(
             val width = imageProxy.width
             val height = imageProxy.height
             val i420Buffer = JavaI420Buffer.allocate(width, height)
+            var videoFrame: VideoFrame? = null
             try {
                 val yPlane = imageProxy.planes[0]
                 val uPlane = imageProxy.planes[1]
@@ -199,15 +200,11 @@ class WebRTCManager(
 
                 val timestampNs = TimeUnit.MICROSECONDS.toNanos(imageProxy.imageInfo.timestamp)
                     .takeIf { it > 0L } ?: System.nanoTime()
-                val videoFrame = VideoFrame(i420Buffer, imageProxy.imageInfo.rotationDegrees, timestampNs)
-                try {
-                    source.capturerObserver.onFrameCaptured(videoFrame)
-                } finally {
-                    videoFrame.release()
-                }
-            } catch (t: Throwable) {
+                videoFrame = VideoFrame(i420Buffer, imageProxy.imageInfo.rotationDegrees, timestampNs)
+                source.capturerObserver.onFrameCaptured(videoFrame)
+            } finally {
+                videoFrame?.release()
                 i420Buffer.release()
-                throw t
             }
         }
     }

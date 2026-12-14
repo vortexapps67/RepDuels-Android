@@ -20,8 +20,11 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.tasks.await
 import java.util.Collections
+import java.util.UUID
+import kotlin.coroutines.resume
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.pow
@@ -49,6 +52,12 @@ class DuelRoomManager(private val roomId: String, private val uid: String) {
     private var lastSyncedRep: Int = 0
     private var lastSyncElapsedMs: Long = 0L
     private var offsetListener: ValueEventListener? = null
+
+    @Volatile
+    private var offlinePersisted: Boolean = false
+
+    @Volatile
+    private var offlinePersistedResult: MatchResult? = null
 
     private val offlineRoomFlow = MutableStateFlow<DuelRoom?>(null)
 
@@ -383,12 +392,15 @@ class DuelRoomManager(private val roomId: String, private val uid: String) {
         val duration = room.resolvedDurationSeconds()
 
         if (isOfflineOrSolo) {
-            if (!persistedRooms.add("offline_$roomId")) {
-                return PreferencesRepository.getLocalMatches().firstOrNull { it.roomId == roomId }
+            if (offlinePersisted) {
+                return offlinePersistedResult
             }
+            offlinePersisted = true
             val now = System.currentTimeMillis()
+            val uniqueSuffix = UUID.randomUUID().toString().replace("-", "").take(6)
+            val uniqueMatchId = "offline_${roomId}_${now}_$uniqueSuffix"
             val matchResult = MatchResult(
-                matchId = roomId,
+                matchId = uniqueMatchId,
                 roomId = roomId,
                 exercise = room.exercise,
                 mode = room.mode,
@@ -409,9 +421,10 @@ class DuelRoomManager(private val roomId: String, private val uid: String) {
                 timestamp = now
             )
             PreferencesRepository.saveLocalMatch(matchResult)
+            offlinePersistedResult = matchResult
 
             val session = WorkoutSession(
-                id = "solo_${roomId}_$now",
+                id = "solo_${roomId}_${now}_$uniqueSuffix",
                 uid = me.uid,
                 exercise = room.exercise,
                 reps = me.reps,
@@ -449,25 +462,33 @@ class DuelRoomManager(private val roomId: String, private val uid: String) {
         val roomRef = db.getReference("duels").child(roomId)
         val nowServer = estimatedServerTimeMs()
         runCatching {
-            roomRef.runTransaction(object : Transaction.Handler {
-                override fun doTransaction(currentData: MutableData): Transaction.Result {
-                    val current = currentData.getValue(DuelRoom::class.java)
-                        ?: return Transaction.success(currentData)
-                    if (current.status == "finished") return Transaction.success(currentData)
-                    currentData.child("status").value = "finished"
-                    currentData.child("endedAt").value = nowServer
-                    if (winnerUid != null) {
-                        currentData.child("winnerUid").value = winnerUid
+            suspendCancellableCoroutine<Boolean> { cont ->
+                roomRef.runTransaction(object : Transaction.Handler {
+                    override fun doTransaction(currentData: MutableData): Transaction.Result {
+                        val current = currentData.getValue(DuelRoom::class.java)
+                            ?: return Transaction.abort()
+                        if (current.status == "finished") {
+                            return Transaction.abort()
+                        }
+                        currentData.child("status").value = "finished"
+                        currentData.child("endedAt").value = nowServer
+                        if (winnerUid != null) {
+                            currentData.child("winnerUid").value = winnerUid
+                        }
+                        return Transaction.success(currentData)
                     }
-                    return Transaction.success(currentData)
-                }
 
-                override fun onComplete(
-                    error: DatabaseError?,
-                    committed: Boolean,
-                    currentData: DataSnapshot?
-                ) {}
-            })
+                    override fun onComplete(
+                        error: DatabaseError?,
+                        committed: Boolean,
+                        currentData: DataSnapshot?
+                    ) {
+                        if (cont.isActive) {
+                            cont.resume(error == null && committed)
+                        }
+                    }
+                })
+            }
         }
 
         val oppElo = opponent?.elo ?: 1000
@@ -512,59 +533,75 @@ class DuelRoomManager(private val roomId: String, private val uid: String) {
         if (fs != null) {
             runCatching {
                 val matchDocRef = fs.collection("matches").document(roomId)
-                val existing = matchDocRef.get().await()
-                if (!existing.exists()) {
-                    val playersList = buildList {
+                val playersList = buildList {
+                    add(
+                        mapOf(
+                            "uid" to me.uid,
+                            "displayName" to me.resolvedName(),
+                            "reps" to me.reps,
+                            "formScore" to me.formScore,
+                            "eloBefore" to me.elo,
+                            "eloAfter" to max(100, me.elo + eloDelta),
+                            "eloDelta" to eloDelta
+                        )
+                    )
+                    if (opponent != null) {
+                        val oppScore = when {
+                            isDraw -> 0.5
+                            !won -> 1.0
+                            else -> 0.0
+                        }
+                        val oppDelta = if (room.mode.equals("ranked", ignoreCase = true)) {
+                            calculateEloDelta(opponent.elo, me.elo, oppScore)
+                        } else {
+                            0
+                        }
                         add(
                             mapOf(
-                                "uid" to me.uid,
-                                "displayName" to me.resolvedName(),
-                                "reps" to me.reps,
-                                "formScore" to me.formScore,
-                                "eloBefore" to me.elo,
-                                "eloAfter" to max(100, me.elo + eloDelta),
-                                "eloDelta" to eloDelta
+                                "uid" to opponent.uid,
+                                "displayName" to opponent.resolvedName(),
+                                "reps" to opponent.reps,
+                                "formScore" to opponent.formScore,
+                                "eloBefore" to opponent.elo,
+                                "eloAfter" to max(100, opponent.elo + oppDelta),
+                                "eloDelta" to oppDelta
                             )
                         )
-                        if (opponent != null) {
-                            val oppScore = when {
-                                isDraw -> 0.5
-                                !won -> 1.0
-                                else -> 0.0
-                            }
-                            val oppDelta = if (room.mode.equals("ranked", ignoreCase = true)) {
-                                calculateEloDelta(opponent.elo, me.elo, oppScore)
-                            } else {
-                                0
-                            }
-                            add(
-                                mapOf(
-                                    "uid" to opponent.uid,
-                                    "displayName" to opponent.resolvedName(),
-                                    "reps" to opponent.reps,
-                                    "formScore" to opponent.formScore,
-                                    "eloBefore" to opponent.elo,
-                                    "eloAfter" to max(100, opponent.elo + oppDelta),
-                                    "eloDelta" to oppDelta
-                                )
-                            )
-                        }
+                    }
+                }
+
+                val canonicalMatch = mapOf(
+                    "matchId" to roomId,
+                    "exercise" to room.exercise,
+                    "mode" to room.mode,
+                    "winnerUid" to (winnerUid ?: "draw"),
+                    "durationSeconds" to duration,
+                    "completedAt" to nowServer,
+                    "players" to playersList
+                )
+
+                val participantsToUpdate = listOfNotNull(me, opponent)
+
+                // Single atomic Firestore transaction: check matches/{roomId}, write canonical match,
+                // and update all participants' profiles + leaderboard entries without double-applying ELO.
+                fs.runTransaction { tx ->
+                    val existingMatch = tx.get(matchDocRef)
+                    if (existingMatch.exists()) {
+                        return@runTransaction false
                     }
 
-                    val canonicalMatch = mapOf(
-                        "matchId" to roomId,
-                        "exercise" to room.exercise,
-                        "mode" to room.mode,
-                        "winnerUid" to (winnerUid ?: "draw"),
-                        "durationSeconds" to duration,
-                        "completedAt" to nowServer,
-                        "players" to playersList
-                    )
-                    matchDocRef.set(canonicalMatch, SetOptions.merge()).await()
+                    // Read all user docs BEFORE any writes (Firestore transaction requirement)
+                    val userRefs = participantsToUpdate.map { p ->
+                        p to fs.collection("users").document(p.uid)
+                    }
+                    val userSnaps = userRefs.map { (p, ref) ->
+                        Triple(p, ref, tx.get(ref))
+                    }
 
-                    // Update both players' Firestore profiles + leaderboard atomically
-                    val participantsToUpdate = listOfNotNull(me, opponent)
-                    for (p in participantsToUpdate) {
+                    tx.set(matchDocRef, canonicalMatch, SetOptions.merge())
+
+                    val now = System.currentTimeMillis()
+                    for ((p, userRef, snap) in userSnaps) {
                         val pWon = winnerUid == p.uid
                         val pDrew = winnerUid == null
                         val pLost = !pWon && !pDrew
@@ -580,67 +617,61 @@ class DuelRoomManager(private val roomId: String, private val uid: String) {
                             0
                         }
 
-                        val userRef = fs.collection("users").document(p.uid)
+                        val existingProfile = if (snap.exists()) {
+                            snap.toObject(UserProfile::class.java)
+                        } else {
+                            null
+                        }
+                        val oldElo = existingProfile?.elo ?: p.elo
+                        val newElo = max(100, oldElo + pDelta)
+                        val newWins = (existingProfile?.wins ?: 0) + (if (pWon) 1 else 0)
+                        val newLosses = (existingProfile?.losses ?: 0) + (if (pLost) 1 else 0)
+                        val newDraws = (existingProfile?.draws ?: 0) + (if (pDrew) 1 else 0)
+                        val newTotalReps = (existingProfile?.totalReps ?: 0) + p.reps
+                        val newBestSet = max(existingProfile?.bestSet ?: 0, p.reps)
+                        val newStreak = if (pWon) (existingProfile?.streak ?: 0) + 1 else 0
+                        val newBestStreak = max(existingProfile?.bestStreak ?: 0, newStreak)
+                        val rankTitle = FirebaseRepository.calculateRankTitle(newElo)
+                        val name = existingProfile?.displayName?.ifBlank { p.resolvedName() } ?: p.resolvedName()
+                        val photo = existingProfile?.resolvedPhotoUrl()?.ifBlank { p.resolvedPhotoUrl() }
+                            ?: p.resolvedPhotoUrl()
+
+                        val userUpdate = hashMapOf<String, Any>(
+                            "uid" to p.uid,
+                            "displayName" to name,
+                            "photoURL" to photo,
+                            "photoUrl" to photo,
+                            "elo" to newElo,
+                            "wins" to newWins,
+                            "losses" to newLosses,
+                            "draws" to newDraws,
+                            "totalReps" to newTotalReps,
+                            "bestSet" to newBestSet,
+                            "streak" to newStreak,
+                            "bestStreak" to newBestStreak,
+                            "rankTitle" to rankTitle,
+                            "createdAt" to (existingProfile?.createdAt ?: now),
+                            "updatedAt" to now
+                        )
+                        tx.set(userRef, userUpdate, SetOptions.merge())
+
                         val lbRef = fs.collection("leaderboard").document(p.uid)
-
-                        fs.runTransaction { tx ->
-                            val snap = tx.get(userRef)
-                            val existingProfile = if (snap.exists()) {
-                                snap.toObject(UserProfile::class.java)
-                            } else {
-                                null
-                            }
-                            val oldElo = existingProfile?.elo ?: p.elo
-                            val newElo = max(100, oldElo + pDelta)
-                            val newWins = (existingProfile?.wins ?: 0) + (if (pWon) 1 else 0)
-                            val newLosses = (existingProfile?.losses ?: 0) + (if (pLost) 1 else 0)
-                            val newDraws = (existingProfile?.draws ?: 0) + (if (pDrew) 1 else 0)
-                            val newTotalReps = (existingProfile?.totalReps ?: 0) + p.reps
-                            val newBestSet = max(existingProfile?.bestSet ?: 0, p.reps)
-                            val newStreak = if (pWon) (existingProfile?.streak ?: 0) + 1 else 0
-                            val newBestStreak = max(existingProfile?.bestStreak ?: 0, newStreak)
-                            val rankTitle = FirebaseRepository.calculateRankTitle(newElo)
-                            val name = existingProfile?.displayName?.ifBlank { p.resolvedName() } ?: p.resolvedName()
-                            val photo = existingProfile?.resolvedPhotoUrl()?.ifBlank { p.resolvedPhotoUrl() }
-                                ?: p.resolvedPhotoUrl()
-                            val now = System.currentTimeMillis()
-
-                            val userUpdate = hashMapOf<String, Any>(
-                                "uid" to p.uid,
-                                "displayName" to name,
-                                "photoURL" to photo,
-                                "photoUrl" to photo,
-                                "elo" to newElo,
-                                "wins" to newWins,
-                                "losses" to newLosses,
-                                "draws" to newDraws,
-                                "totalReps" to newTotalReps,
-                                "bestSet" to newBestSet,
-                                "streak" to newStreak,
-                                "bestStreak" to newBestStreak,
-                                "rankTitle" to rankTitle,
-                                "createdAt" to (existingProfile?.createdAt ?: now),
-                                "updatedAt" to now
-                            )
-                            tx.set(userRef, userUpdate, SetOptions.merge())
-
-                            val lbUpdate = hashMapOf<String, Any>(
-                                "uid" to p.uid,
-                                "displayName" to name,
-                                "photoURL" to photo,
-                                "photoUrl" to photo,
-                                "elo" to newElo,
-                                "wins" to newWins,
-                                "losses" to newLosses,
-                                "draws" to newDraws,
-                                "totalReps" to newTotalReps,
-                                "rankTitle" to rankTitle
-                            )
-                            tx.set(lbRef, lbUpdate, SetOptions.merge())
-                            Unit
-                        }.await()
+                        val lbUpdate = hashMapOf<String, Any>(
+                            "uid" to p.uid,
+                            "displayName" to name,
+                            "photoURL" to photo,
+                            "photoUrl" to photo,
+                            "elo" to newElo,
+                            "wins" to newWins,
+                            "losses" to newLosses,
+                            "draws" to newDraws,
+                            "totalReps" to newTotalReps,
+                            "rankTitle" to rankTitle
+                        )
+                        tx.set(lbRef, lbUpdate, SetOptions.merge())
                     }
-                }
+                    true
+                }.await()
             }
             FirebaseRepository.recordMatchResult(localResult)
         }

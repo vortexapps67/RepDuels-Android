@@ -100,14 +100,18 @@ fun DuelHistoryScreen(
             val remoteWorkouts = runCatching { FirebaseRepository.getUserWorkouts(uid, limit = 30) }
                 .getOrDefault(emptyList())
             matches = (remoteMatches + localMatches)
-                .distinctBy { it.roomId.ifBlank { it.matchId.ifBlank { it.timestamp.toString() } } }
+                .distinctBy { it.matchId.ifBlank { it.roomId.ifBlank { it.timestamp.toString() } } }
                 .sortedByDescending { it.timestamp }
             workouts = (remoteWorkouts + localWorkouts)
                 .distinctBy { it.id.ifBlank { it.createdAt.toString() } }
                 .sortedByDescending { it.createdAt }
         } else {
-            matches = localMatches.sortedByDescending { it.timestamp }
-            workouts = localWorkouts.sortedByDescending { it.createdAt }
+            matches = localMatches
+                .distinctBy { it.matchId.ifBlank { it.roomId.ifBlank { it.timestamp.toString() } } }
+                .sortedByDescending { it.timestamp }
+            workouts = localWorkouts
+                .distinctBy { it.id.ifBlank { it.createdAt.toString() } }
+                .sortedByDescending { it.createdAt }
         }
     }
 
@@ -347,7 +351,7 @@ fun DuelHistoryScreen(
             } else {
                 items(
                     items = matches,
-                    key = { "m_${it.roomId.ifBlank { it.matchId.ifBlank { it.timestamp.toString() } }}" }
+                    key = { "m_${it.matchId.ifBlank { it.roomId.ifBlank { it.timestamp.toString() } }}" }
                 ) { match ->
                     DuelLogRow(
                         match = match,

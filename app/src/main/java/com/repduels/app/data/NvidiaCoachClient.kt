@@ -185,7 +185,7 @@ object NvidiaCoachClient {
         val first = choices.getJSONObject(0)
         val messageObj = first.optJSONObject("message")
             ?: error("Malformed NVIDIA response: missing message")
-        return messageObj.optString("content", "")
+        return messageObj.optStringSafe("content", "")
     }
 
     private fun parseCoachFeedback(content: String, fallbackExercise: String): CoachFeedback {
@@ -200,14 +200,14 @@ object NvidiaCoachClient {
                 val tipsJson = parsed.optJSONArray("coachingTips") ?: JSONArray()
                 val tips = buildList {
                     for (i in 0 until minOf(tipsJson.length(), 3)) {
-                        val tip = tipsJson.optString(i, "").trim()
+                        val tip = if (tipsJson.isNull(i)) "" else tipsJson.optString(i, "").trim()
                         if (tip.isNotEmpty()) add(tip)
                     }
                 }
                 return CoachFeedback(
-                    exerciseRecognized = parsed.optString("exerciseRecognized", fallbackExercise)
+                    exerciseRecognized = parsed.optStringSafe("exerciseRecognized", fallbackExercise)
                         .ifBlank { fallbackExercise },
-                    formVerdict = parsed.optString("formVerdict", "")
+                    formVerdict = parsed.optStringSafe("formVerdict", "")
                         .ifBlank { "Solid effort — keep core braced." },
                     coachingTips = tips.ifEmpty {
                         listOf("Maintain a straight plank line from shoulders to ankles.")
@@ -225,4 +225,7 @@ object NvidiaCoachClient {
             coachingTips = listOf("Lower until elbows reach ~90 degrees before pressing up.")
         )
     }
+
+    private fun JSONObject.optStringSafe(key: String, fallback: String = ""): String =
+        if (isNull(key)) fallback else optString(key, fallback)
 }

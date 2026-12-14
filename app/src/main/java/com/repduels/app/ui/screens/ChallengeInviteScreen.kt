@@ -356,7 +356,7 @@ fun ChallengeInviteScreen(
                                     option.sublabel
                                 },
                                 style = MonoSmall,
-                                color = if (selected) colors.onSurfaceVariant.copy(alpha = 0.85f) else colors.onSurfaceVariant
+                                color = if (selected) colors.inverseOnSurface.copy(alpha = 0.72f) else colors.onSurfaceVariant
                             )
                         }
                     }

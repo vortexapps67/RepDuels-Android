@@ -153,14 +153,18 @@ fun ProfileScreen(
             val remoteWorkouts = runCatching { FirebaseRepository.getUserWorkouts(uid, limit = 20) }
                 .getOrDefault(emptyList())
             matches = (remoteMatches + localMatches)
-                .distinctBy { it.roomId.ifBlank { it.matchId.ifBlank { it.timestamp.toString() } } }
+                .distinctBy { it.matchId.ifBlank { it.roomId.ifBlank { it.timestamp.toString() } } }
                 .sortedByDescending { it.timestamp }
             workouts = (remoteWorkouts + localWorkouts)
                 .distinctBy { it.id.ifBlank { it.createdAt.toString() } }
                 .sortedByDescending { it.createdAt }
         } else {
-            matches = localMatches.sortedByDescending { it.timestamp }
-            workouts = localWorkouts.sortedByDescending { it.createdAt }
+            matches = localMatches
+                .distinctBy { it.matchId.ifBlank { it.roomId.ifBlank { it.timestamp.toString() } } }
+                .sortedByDescending { it.timestamp }
+            workouts = localWorkouts
+                .distinctBy { it.id.ifBlank { it.createdAt.toString() } }
+                .sortedByDescending { it.createdAt }
         }
     }
 
@@ -497,7 +501,7 @@ fun ProfileScreen(
             } else {
                 items(
                     items = matches,
-                    key = { it.roomId.ifBlank { it.matchId.ifBlank { it.timestamp.toString() } } }
+                    key = { it.matchId.ifBlank { it.roomId.ifBlank { it.timestamp.toString() } } }
                 ) { match ->
                     ProfileMatchRow(match = match)
                 }

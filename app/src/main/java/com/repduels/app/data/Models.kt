@@ -103,8 +103,8 @@ data class DuelRoom(
     val exercise: String = "pushups",
     val mode: String = "ranked",
     val status: String = "waiting", // waiting, countdown, active, finished
-    val durationSeconds: Int = 90,
-    val duration: Int = 90,
+    val durationSeconds: Int = 0,
+    val duration: Int = 0,
     val targetReps: Int = 50,
     val createdAt: Long = System.currentTimeMillis(),
     val startedAt: Long? = null,
