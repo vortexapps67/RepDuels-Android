@@ -1,0 +1,78 @@
+com.repduels.app-animation-release-0 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\03676d73484be1728c5c59f4656739cb\transformed\animation-release\res
+com.repduels.app-activity-ktx-1.9.3-1 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\042ec9a307e6b4f14c46c77ea797e595\transformed\activity-ktx-1.9.3\res
+com.repduels.app-startup-runtime-1.1.1-2 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\044ef87ba4c401f660da542a83125a19\transformed\startup-runtime-1.1.1\res
+com.repduels.app-lifecycle-runtime-ktx-release-3 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\07e46c17327e7ac3d7f9a78857e469cc\transformed\lifecycle-runtime-ktx-release\res
+com.repduels.app-firebase-common-21.0.0-4 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\098b4c32f524b10c70c05ac4b7e083da\transformed\firebase-common-21.0.0\res
+com.repduels.app-annotation-experimental-1.4.1-5 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\0b006e09236387694391960918e7b8c1\transformed\annotation-experimental-1.4.1\res
+com.repduels.app-foundation-layout-release-6 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\0d31de758cccd252f15c09be4456edd3\transformed\foundation-layout-release\res
+com.repduels.app-ui-release-7 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\121a98f4e64669ce4d7b43767e405d25\transformed\ui-release\res
+com.repduels.app-material-icons-extended-release-8 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\14d6b963205970b56e9a22912f662063\transformed\material-icons-extended-release\res
+com.repduels.app-ui-unit-release-9 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\16c38e01c7015e3f912a0a6adc64285d\transformed\ui-unit-release\res
+com.repduels.app-lifecycle-livedata-core-ktx-2.8.7-10 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\195a7cd0921c88d4deaaa4ce329fb41b\transformed\lifecycle-livedata-core-ktx-2.8.7\res
+com.repduels.app-core-ktx-1.15.0-11 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\1a843d832ce67e510f2767e6fa742e47\transformed\core-ktx-1.15.0\res
+com.repduels.app-camera-video-1.4.0-12 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\1e83a5907a031523e8ef23bd8320732f\transformed\camera-video-1.4.0\res
+com.repduels.app-ui-tooling-release-13 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\20b51e7e87289552cb81e9dcf8354b4a\transformed\ui-tooling-release\res
+com.repduels.app-credentials-play-services-auth-1.2.0-rc01-14 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\228a2ccb868abc77a42b8d2bf9e0ae3e\transformed\credentials-play-services-auth-1.2.0-rc01\res
+com.repduels.app-profileinstaller-1.3.1-15 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\26f5eae940e20dc0b5045cf2301e4e8a\transformed\profileinstaller-1.3.1\res
+com.repduels.app-ui-tooling-data-release-16 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\29796166c83cca91807fc0d2a0f4aaa2\transformed\ui-tooling-data-release\res
+com.repduels.app-lifecycle-viewmodel-ktx-2.8.7-17 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\2ac413c40fc3c14d5b740f7c3057a240\transformed\lifecycle-viewmodel-ktx-2.8.7\res
+com.repduels.app-play-services-basement-18.4.0-18 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\2ef5d5cf806aae53ed356b114f8b0b95\transformed\play-services-basement-18.4.0\res
+com.repduels.app-foundation-release-19 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\2f877ab709f7d4a903a1a5d9ac1b42d2\transformed\foundation-release\res
+com.repduels.app-lifecycle-livedata-2.8.7-20 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\306369206d19fa5679bd5c98bfdea224\transformed\lifecycle-livedata-2.8.7\res
+com.repduels.app-animation-core-release-21 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\34783cc0603f9b2c91b5311cae23c3e2\transformed\animation-core-release\res
+com.repduels.app-material3-release-22 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\369139283363bbb4060bbe7e3475f1f9\transformed\material3-release\res
+com.repduels.app-graphics-path-1.0.1-23 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\383ed2e3ca3f1d9fb263f89dc1a0cb75\transformed\graphics-path-1.0.1\res
+com.repduels.app-ui-tooling-preview-release-24 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\3975e257012fd65b8f7b17906541b461\transformed\ui-tooling-preview-release\res
+com.repduels.app-navigation-common-2.8.4-25 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\41b784764d25ead7b196ea9185246c3f\transformed\navigation-common-2.8.4\res
+com.repduels.app-navigation-compose-2.8.4-26 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\445d8292d89e80f8ebdddacc5d361d06\transformed\navigation-compose-2.8.4\res
+com.repduels.app-material-ripple-release-27 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\44fedb63a05243e0e1030e9581396886\transformed\material-ripple-release\res
+com.repduels.app-camera-camera2-1.4.0-28 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\45b791e0098f825b4e1ef20767bb7d0d\transformed\camera-camera2-1.4.0\res
+com.repduels.app-lifecycle-viewmodel-release-29 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\460042ba28440b5db040f5c76f6b8037\transformed\lifecycle-viewmodel-release\res
+com.repduels.app-coil-base-2.7.0-30 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\4630a3bc05afeba2fba0dd1d5f452172\transformed\coil-base-2.7.0\res
+com.repduels.app-lifecycle-livedata-core-2.8.7-31 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\46e88c427fbeccf0435480b665f1958d\transformed\lifecycle-livedata-core-2.8.7\res
+com.repduels.app-ui-text-release-32 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\54e7d3c587204cd99c8b03d5622bd3e7\transformed\ui-text-release\res
+com.repduels.app-appcompat-1.6.1-33 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\59f8b78332305cfef31225f27506175b\transformed\appcompat-1.6.1\res
+com.repduels.app-tracing-ktx-1.2.0-34 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\67534ee6178f3114db2938a84d79b8eb\transformed\tracing-ktx-1.2.0\res
+com.repduels.app-navigation-common-ktx-2.8.4-35 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\6c03340c3383d8c78b8343ecc1607fad\transformed\navigation-common-ktx-2.8.4\res
+com.repduels.app-appcompat-resources-1.6.1-36 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\6c8f67477edf4be6eb5b23c6da8a649b\transformed\appcompat-resources-1.6.1\res
+com.repduels.app-navigation-runtime-ktx-2.8.4-37 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\6d48a15664abb0316e01f537304a9999\transformed\navigation-runtime-ktx-2.8.4\res
+com.repduels.app-lifecycle-viewmodel-savedstate-2.8.7-38 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\6d8fda4c8a3a2bae58359b3c922f5c2b\transformed\lifecycle-viewmodel-savedstate-2.8.7\res
+com.repduels.app-play-services-auth-20.7.0-39 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\6fe1e8e5bc560f86c2c9c1b8e16644b3\transformed\play-services-auth-20.7.0\res
+com.repduels.app-camera-lifecycle-1.4.0-40 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\73e6a06a6cb5d1b8774687edf379354d\transformed\camera-lifecycle-1.4.0\res
+com.repduels.app-ui-geometry-release-41 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\77bf74f0c316e746bc0b505bec143000\transformed\ui-geometry-release\res
+com.repduels.app-ui-graphics-release-42 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\7ad033e70e50342ba24429fe4723f6af\transformed\ui-graphics-release\res
+com.repduels.app-activity-1.9.3-43 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\7c5e9a31baaea7f198777571625db5f6\transformed\activity-1.9.3\res
+com.repduels.app-material-icons-core-release-44 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\84e08f2f3ec5341f0b7dee4f1f67a15a\transformed\material-icons-core-release\res
+com.repduels.app-lifecycle-process-2.8.7-45 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\863304ee0671e7dcc177f551c890bf77\transformed\lifecycle-process-2.8.7\res
+com.repduels.app-emoji2-1.3.0-46 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\8b86c77a20e11b7f958aefaa04f82ad9\transformed\emoji2-1.3.0\res
+com.repduels.app-play-services-base-18.1.0-47 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\9468defe665e454ee9eb6b5cffd41006\transformed\play-services-base-18.1.0\res
+com.repduels.app-activity-compose-1.9.3-48 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\9ade0ddf29f23da02a447c50bc3c751c\transformed\activity-compose-1.9.3\res
+com.repduels.app-fragment-1.3.6-49 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\9d5ddeef04bd237b8450bc7a5d869981\transformed\fragment-1.3.6\res
+com.repduels.app-core-1.15.0-50 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\9e1119e30427f47379c2c842ef442edc\transformed\core-1.15.0\res
+com.repduels.app-emoji2-views-helper-1.3.0-51 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\b0a140d7cd76ad9b7792a220452a7588\transformed\emoji2-views-helper-1.3.0\res
+com.repduels.app-tracing-1.2.0-52 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\b7e9c4e5e58a14656a40df3373b954b3\transformed\tracing-1.2.0\res
+com.repduels.app-runtime-release-53 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\c141191fa02fad75f531be745b4a7904\transformed\runtime-release\res
+com.repduels.app-savedstate-1.2.1-54 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\c20446245e536d8ccad2b9758870ae76\transformed\savedstate-1.2.1\res
+com.repduels.app-customview-poolingcontainer-1.0.0-55 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\c2289a8291819911bc08438c3cf45f68\transformed\customview-poolingcontainer-1.0.0\res
+com.repduels.app-camera-view-1.4.0-56 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\c84d7aff8b27532cfcb0f8909b1a3e23\transformed\camera-view-1.4.0\res
+com.repduels.app-core-common-2.0.3-57 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\ca493fcf8fd2aa9e7cf981f41e2be53b\transformed\core-common-2.0.3\res
+com.repduels.app-ui-util-release-58 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\cee2e386ed8ca7a6570cb7ac037eccfd\transformed\ui-util-release\res
+com.repduels.app-navigation-runtime-2.8.4-59 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\d63755873ebd6b0eabfc20f992c0fb79\transformed\navigation-runtime-2.8.4\res
+com.repduels.app-ui-test-manifest-1.7.6-60 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\d978cc0689dc5a629a020a46d89a999a\transformed\ui-test-manifest-1.7.6\res
+com.repduels.app-lifecycle-runtime-compose-release-61 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\dc4f373a231391722266366cc5dc774e\transformed\lifecycle-runtime-compose-release\res
+com.repduels.app-core-runtime-2.2.0-62 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\e9606bdf54f5640d4589f3a3566b43a6\transformed\core-runtime-2.2.0\res
+com.repduels.app-savedstate-ktx-1.2.1-63 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\f512a8ff706c92cbde13ed770b72c9dd\transformed\savedstate-ktx-1.2.1\res
+com.repduels.app-material-release-64 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\f7a907d5710237ca360b05401479aa5d\transformed\material-release\res
+com.repduels.app-camera-core-1.4.0-65 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\fa19d7d28a3815a883591286bfaf3ab2\transformed\camera-core-1.4.0\res
+com.repduels.app-credentials-1.2.0-rc01-66 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\fab1f43e7056ca3b4df03232bfa12dc7\transformed\credentials-1.2.0-rc01\res
+com.repduels.app-browser-1.4.0-67 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\fab24c701a44fc31224d6fc90e3506bc\transformed\browser-1.4.0\res
+com.repduels.app-runtime-saveable-release-68 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\fab8fc7e0f63fa2226dab6a8b6232782\transformed\runtime-saveable-release\res
+com.repduels.app-lifecycle-runtime-release-69 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\fc7989767162b95c02857b1a9d77f57a\transformed\lifecycle-runtime-release\res
+com.repduels.app-lifecycle-viewmodel-compose-release-70 C:\Users\AKSHANSH\.gradle\caches\8.14\transforms\fccc04b4f2059fd937b337e6b82befb5\transformed\lifecycle-viewmodel-compose-release\res
+com.repduels.app-pngs-71 D:\PROJECTS [GITHUB]\REPDUELS\android-app\app\build\generated\res\pngs\debug
+com.repduels.app-resValues-72 D:\PROJECTS [GITHUB]\REPDUELS\android-app\app\build\generated\res\resValues\debug
+com.repduels.app-packageDebugResources-73 D:\PROJECTS [GITHUB]\REPDUELS\android-app\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.repduels.app-packageDebugResources-74 D:\PROJECTS [GITHUB]\REPDUELS\android-app\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.repduels.app-debug-75 D:\PROJECTS [GITHUB]\REPDUELS\android-app\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.repduels.app-debug-76 D:\PROJECTS [GITHUB]\REPDUELS\android-app\app\src\debug\res
+com.repduels.app-main-77 D:\PROJECTS [GITHUB]\REPDUELS\android-app\app\src\main\res

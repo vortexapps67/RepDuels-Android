@@ -4,6 +4,32 @@ import com.google.firebase.database.IgnoreExtraProperties
 import com.google.firebase.firestore.PropertyName
 import java.util.UUID
 
+enum class ExerciseType(val label: String, val shortLabel: String) {
+    PUSH_UPS("Push-Ups", "Push-Ups"),
+    KNEE_PUSH_UPS("Knee Push-Ups", "Knee Push"),
+    SQUATS("Squats", "Squats"),
+    LUNGES("Lunges", "Lunges"),
+    JUMPING_JACKS("Jumping Jacks", "Jacks");
+
+    companion object {
+        fun fromName(value: String?): ExerciseType {
+            if (value.isNullOrBlank()) return PUSH_UPS
+            val normalized = value.trim().uppercase().replace("-", "_").replace(" ", "_")
+            return entries.firstOrNull {
+                it.name == normalized ||
+                    it.label.uppercase().replace("-", "_").replace(" ", "_") == normalized
+            } ?: when (normalized) {
+                "PUSHUPS", "PUSHUP", "PUSH_UP" -> PUSH_UPS
+                "KNEE_PUSHUPS", "KNEE_PUSHUP" -> KNEE_PUSH_UPS
+                "SQUAT" -> SQUATS
+                "LUNGE" -> LUNGES
+                "JUMPING_JACK", "JACKS" -> JUMPING_JACKS
+                else -> PUSH_UPS
+            }
+        }
+    }
+}
+
 enum class PushupState {
     UP,
     DESCENDING,
@@ -112,7 +138,8 @@ data class DuelRoom(
     val endedAt: Long? = null,
     val hostUid: String = "",
     val participants: Map<String, DuelParticipant> = emptyMap(),
-    val winnerUid: String? = null
+    val winnerUid: String? = null,
+    val exerciseType: String = ExerciseType.PUSH_UPS.name
 ) {
     fun resolvedRoomId(): String = roomId.ifBlank { id }
     fun resolvedDurationSeconds(): Int = when {
@@ -193,7 +220,8 @@ data class QueueEntry(
     val country: String = "Global",
     val joinedAt: Long = System.currentTimeMillis(),
     val status: String = "searching", // searching, matched
-    val matchedRoomId: String? = null
+    val matchedRoomId: String? = null,
+    val exerciseType: String = ExerciseType.PUSH_UPS.name
 )
 
 data class CoachFeedback(

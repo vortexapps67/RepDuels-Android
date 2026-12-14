@@ -210,7 +210,7 @@ class ScreenStateTransitionTest {
             RepDuelsTheme(darkTheme = false) {
                 MatchmakingScreen(
                     onNavigateBack = {},
-                    onMatchFound = { matchedRoom = it }
+                    onMatchFound = { room, _ -> matchedRoom = room }
                 )
             }
         }

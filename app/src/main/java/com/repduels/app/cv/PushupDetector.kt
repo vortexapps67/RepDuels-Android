@@ -11,15 +11,18 @@ import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarkerResult
+import com.repduels.app.data.ExerciseType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlin.math.abs
 
 class PushupDetector(
     private val context: Context,
     private val modelAssetName: String = DEFAULT_MODEL_ASSET,
     initialTargetFps: Int = 60,
-    initialDepthGateAngle: Float = 90f
+    initialDepthGateAngle: Float = 90f,
+    initialExerciseType: ExerciseType = ExerciseType.PUSH_UPS
 ) : ImageAnalysis.Analyzer {
 
     companion object {
@@ -33,6 +36,8 @@ class PushupDetector(
         private const val RIGHT_WRIST = 16
         private const val LEFT_HIP = 23
         private const val RIGHT_HIP = 24
+        private const val LEFT_KNEE = 25
+        private const val RIGHT_KNEE = 26
         private const val LEFT_ANKLE = 27
         private const val RIGHT_ANKLE = 28
 
@@ -41,15 +46,16 @@ class PushupDetector(
             LEFT_ELBOW, RIGHT_ELBOW,
             LEFT_WRIST, RIGHT_WRIST,
             LEFT_HIP, RIGHT_HIP,
+            LEFT_KNEE, RIGHT_KNEE,
             LEFT_ANKLE, RIGHT_ANKLE
         )
 
         private const val MIN_VISIBILITY = 0.45f
     }
 
-    private val stateMachine = PushupStateMachine(initialDepthGateAngle)
+    private val stateMachine = PushupStateMachine(initialDepthGateAngle, initialExerciseType)
 
-    private val _telemetry = MutableStateFlow(PushupTelemetry())
+    private val _telemetry = MutableStateFlow(PushupTelemetry(exerciseType = initialExerciseType))
     val telemetry: StateFlow<PushupTelemetry> = _telemetry.asStateFlow()
 
     @Volatile
@@ -59,6 +65,18 @@ class PushupDetector(
         get() = stateMachine.depthGateAngle
         set(value) {
             stateMachine.depthGateAngle = value
+        }
+
+    var exerciseType: ExerciseType
+        get() = stateMachine.exerciseType
+        set(value) {
+            if (stateMachine.exerciseType != value) {
+                stateMachine.exerciseType = value
+                _telemetry.value = PushupTelemetry(
+                    error = _telemetry.value.error,
+                    exerciseType = value
+                )
+            }
         }
 
     private var poseLandmarker: PoseLandmarker? = null
@@ -190,6 +208,21 @@ class PushupDetector(
             tracked[idx] = NormalizedPoint(lm.x(), lm.y(), vis)
         }
 
+        val nowMs = SystemClock.uptimeMillis()
+        when (stateMachine.exerciseType) {
+            ExerciseType.PUSH_UPS -> processPushUp(tracked, nowMs, relaxedKneeAlignment = false)
+            ExerciseType.KNEE_PUSH_UPS -> processPushUp(tracked, nowMs, relaxedKneeAlignment = true)
+            ExerciseType.SQUATS -> processSquat(tracked, nowMs)
+            ExerciseType.LUNGES -> processLunge(tracked, nowMs)
+            ExerciseType.JUMPING_JACKS -> processJumpingJack(tracked, nowMs)
+        }
+    }
+
+    private fun processPushUp(
+        tracked: Map<Int, NormalizedPoint>,
+        nowMs: Long,
+        relaxedKneeAlignment: Boolean
+    ) {
         val leftScore = avgVisibility(tracked, LEFT_SHOULDER, LEFT_ELBOW, LEFT_WRIST, LEFT_HIP, LEFT_ANKLE)
         val rightScore = avgVisibility(tracked, RIGHT_SHOULDER, RIGHT_ELBOW, RIGHT_WRIST, RIGHT_HIP, RIGHT_ANKLE)
         val useLeft = leftScore >= rightScore
@@ -198,39 +231,157 @@ class PushupDetector(
         val elbow = tracked[if (useLeft) LEFT_ELBOW else RIGHT_ELBOW]!!
         val wrist = tracked[if (useLeft) LEFT_WRIST else RIGHT_WRIST]!!
         val hip = tracked[if (useLeft) LEFT_HIP else RIGHT_HIP]!!
+        val knee = tracked[if (useLeft) LEFT_KNEE else RIGHT_KNEE]!!
         val ankle = tracked[if (useLeft) LEFT_ANKLE else RIGHT_ANKLE]!!
 
-        val confidence = listOf(shoulder, elbow, wrist, hip, ankle)
-            .map { it.visibility }
-            .average()
-            .toFloat()
-
-        val framingOk = listOf(shoulder, elbow, wrist, hip, ankle).all {
-            it.visibility >= MIN_VISIBILITY && it.x in 0.02f..0.98f && it.y in 0.02f..0.98f
-        }
+        val lowerAnchor = if (relaxedKneeAlignment && knee.visibility >= MIN_VISIBILITY) knee else ankle
+        val requiredPoints = listOf(shoulder, elbow, wrist, hip, lowerAnchor)
+        val confidence = requiredPoints.map { it.visibility }.average().toFloat()
+        val framingOk = requiredPoints.all(::isPointFramed)
 
         if (!framingOk) {
             _telemetry.value = _telemetry.value.copy(
                 confidence = confidence,
                 framingOk = false,
-                feedback = "Adjust camera so shoulders-to-ankles are visible",
+                feedback = if (relaxedKneeAlignment) {
+                    "Adjust camera so shoulders-to-knees are visible"
+                } else {
+                    "Adjust camera so shoulders-to-ankles are visible"
+                },
                 landmarks = tracked
             )
             return
         }
 
         val rawElbowAngle = PushupStateMachine.calculateAngle(shoulder, elbow, wrist)
-        val rawBodyAngle = PushupStateMachine.calculateAngle(shoulder, hip, ankle)
+        val rawBodyAngle = PushupStateMachine.calculateAngle(shoulder, hip, lowerAnchor)
 
         _telemetry.value = stateMachine.evaluate(
             rawElbowAngle = rawElbowAngle,
             rawBodyAngle = rawBodyAngle,
-            timestampMs = SystemClock.uptimeMillis(),
+            timestampMs = nowMs,
             confidence = confidence,
             framingOk = true,
             landmarks = tracked
         )
     }
+
+    private fun processSquat(tracked: Map<Int, NormalizedPoint>, nowMs: Long) {
+        val leftScore = avgVisibility(tracked, LEFT_HIP, LEFT_KNEE, LEFT_ANKLE)
+        val rightScore = avgVisibility(tracked, RIGHT_HIP, RIGHT_KNEE, RIGHT_ANKLE)
+        val useLeft = leftScore >= rightScore
+
+        val hip = tracked[if (useLeft) LEFT_HIP else RIGHT_HIP]!!
+        val knee = tracked[if (useLeft) LEFT_KNEE else RIGHT_KNEE]!!
+        val ankle = tracked[if (useLeft) LEFT_ANKLE else RIGHT_ANKLE]!!
+        val required = listOf(hip, knee, ankle)
+        val confidence = required.map { it.visibility }.average().toFloat()
+
+        if (!required.all(::isPointFramed)) {
+            _telemetry.value = _telemetry.value.copy(
+                confidence = confidence,
+                framingOk = false,
+                feedback = "Step back so hips, knees, and ankles are visible",
+                landmarks = tracked
+            )
+            return
+        }
+
+        val kneeAngle = PushupStateMachine.calculateAngle(hip, knee, ankle)
+        _telemetry.value = stateMachine.evaluate(
+            rawElbowAngle = kneeAngle,
+            rawBodyAngle = 180f,
+            timestampMs = nowMs,
+            confidence = confidence,
+            framingOk = true,
+            landmarks = tracked
+        )
+    }
+
+    private fun processLunge(tracked: Map<Int, NormalizedPoint>, nowMs: Long) {
+        val leftHip = tracked[LEFT_HIP]!!
+        val leftKnee = tracked[LEFT_KNEE]!!
+        val leftAnkle = tracked[LEFT_ANKLE]!!
+        val rightHip = tracked[RIGHT_HIP]!!
+        val rightKnee = tracked[RIGHT_KNEE]!!
+        val rightAnkle = tracked[RIGHT_ANKLE]!!
+
+        val leftFramed = listOf(leftHip, leftKnee, leftAnkle).all(::isPointFramed)
+        val rightFramed = listOf(rightHip, rightKnee, rightAnkle).all(::isPointFramed)
+
+        if (!leftFramed && !rightFramed) {
+            val confidence = listOf(leftHip, leftKnee, leftAnkle, rightHip, rightKnee, rightAnkle)
+                .map { it.visibility }.average().toFloat()
+            _telemetry.value = _telemetry.value.copy(
+                confidence = confidence,
+                framingOk = false,
+                feedback = "Step back so both legs are visible for lunges",
+                landmarks = tracked
+            )
+            return
+        }
+
+        val kneeAngle = when {
+            leftFramed && rightFramed -> minOf(
+                PushupStateMachine.calculateAngle(leftHip, leftKnee, leftAnkle),
+                PushupStateMachine.calculateAngle(rightHip, rightKnee, rightAnkle)
+            )
+            leftFramed -> PushupStateMachine.calculateAngle(leftHip, leftKnee, leftAnkle)
+            else -> PushupStateMachine.calculateAngle(rightHip, rightKnee, rightAnkle)
+        }
+        val confidence = listOf(leftHip, leftKnee, leftAnkle, rightHip, rightKnee, rightAnkle)
+            .map { it.visibility }.average().toFloat()
+
+        _telemetry.value = stateMachine.evaluate(
+            rawElbowAngle = kneeAngle,
+            rawBodyAngle = 180f,
+            timestampMs = nowMs,
+            confidence = confidence,
+            framingOk = true,
+            landmarks = tracked
+        )
+    }
+
+    private fun processJumpingJack(tracked: Map<Int, NormalizedPoint>, nowMs: Long) {
+        val leftShoulder = tracked[LEFT_SHOULDER]!!
+        val rightShoulder = tracked[RIGHT_SHOULDER]!!
+        val leftWrist = tracked[LEFT_WRIST]!!
+        val rightWrist = tracked[RIGHT_WRIST]!!
+        val leftAnkle = tracked[LEFT_ANKLE]!!
+        val rightAnkle = tracked[RIGHT_ANKLE]!!
+
+        val required = listOf(leftShoulder, rightShoulder, leftWrist, rightWrist, leftAnkle, rightAnkle)
+        val confidence = required.map { it.visibility }.average().toFloat()
+
+        if (!required.all(::isPointFramed)) {
+            _telemetry.value = _telemetry.value.copy(
+                confidence = confidence,
+                framingOk = false,
+                feedback = "Frame full body from wrists overhead to ankles",
+                landmarks = tracked
+            )
+            return
+        }
+
+        val wristsAboveShoulders = leftWrist.y < leftShoulder.y && rightWrist.y < rightShoulder.y
+        val shoulderWidth = abs(leftShoulder.x - rightShoulder.x).coerceAtLeast(0.05f)
+        val ankleSpread = abs(leftAnkle.x - rightAnkle.x)
+        val wideAnkleSpread = ankleSpread > shoulderWidth * 1.35f
+        val closedAnkles = ankleSpread <= shoulderWidth * 1.15f
+
+        _telemetry.value = stateMachine.evaluateJumpingJack(
+            wristsAboveShoulders = wristsAboveShoulders,
+            wideAnkleSpread = wideAnkleSpread,
+            closedAnkles = closedAnkles,
+            timestampMs = nowMs,
+            confidence = confidence,
+            framingOk = true,
+            landmarks = tracked
+        )
+    }
+
+    private fun isPointFramed(point: NormalizedPoint): Boolean =
+        point.visibility >= MIN_VISIBILITY && point.x in 0.02f..0.98f && point.y in 0.02f..0.98f
 
     private fun avgVisibility(map: Map<Int, NormalizedPoint>, vararg indices: Int): Float {
         val values = indices.toList().mapNotNull { map[it]?.visibility }
@@ -241,7 +392,10 @@ class PushupDetector(
         stateMachine.reset()
         lastProcessedFrameMs = 0L
         val existingError = _telemetry.value.error
-        _telemetry.value = PushupTelemetry(error = existingError)
+        _telemetry.value = PushupTelemetry(
+            error = existingError,
+            exerciseType = stateMachine.exerciseType
+        )
     }
 
     fun close() {

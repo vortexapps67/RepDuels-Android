@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="alabaster">#F2EDE4</color>
+    <color name="espresso">#171412</color>
+    <color name="terracotta">#D9350B</color>
+    <string name="app_name">RepDuels</string>
+    <style name="Theme.RepDuels" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/alabaster</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

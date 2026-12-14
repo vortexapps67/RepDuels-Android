@@ -19,12 +19,15 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.repduels.app.data.ExerciseType
 import com.repduels.app.data.FirebaseRepository
 import com.repduels.app.data.PreferencesRepository
 import com.repduels.app.data.UserProfile
 import com.repduels.app.ui.components.AiCoachSheet
+import com.repduels.app.ui.components.AiCoachTab
 import com.repduels.app.ui.components.NavDock
 import com.repduels.app.ui.components.NavTab
+import com.repduels.app.ui.components.RepDuelsBackground
 import com.repduels.app.ui.screens.AboutScreen
 import com.repduels.app.ui.screens.AuthScreen
 import com.repduels.app.ui.screens.ChallengeInviteScreen
@@ -45,7 +48,7 @@ object Routes {
     const val AUTH = "auth"
     const val DASHBOARD = "dashboard"
     const val MATCHMAKING = "matchmaking"
-    const val DUEL = "duel/{roomId}"
+    const val DUEL = "duel/{roomId}?exercise={exercise}"
     const val RESULTS = "results/{roomId}"
     const val DUEL_HISTORY = "duel_history"
     const val LEADERBOARD = "leaderboard"
@@ -55,7 +58,8 @@ object Routes {
     const val SETTINGS = "settings"
     const val ABOUT = "about"
 
-    fun duel(roomId: String) = "duel/$roomId"
+    fun duel(roomId: String, exerciseType: ExerciseType = ExerciseType.PUSH_UPS) =
+        "duel/$roomId?exercise=${exerciseType.name}"
     fun results(roomId: String) = "results/$roomId"
 }
 
@@ -77,6 +81,7 @@ fun RepDuelsNavHost(
     }
 
     var showAiCoach by remember { mutableStateOf(false) }
+    var aiCoachInitialTab by remember { mutableStateOf(AiCoachTab.CHAT) }
     var coachProfile by remember { mutableStateOf<UserProfile?>(null) }
 
     LaunchedEffect(showAiCoach, FirebaseRepository.currentUser?.uid) {
@@ -100,10 +105,8 @@ fun RepDuelsNavHost(
         NavTab.entries.firstOrNull { it.route == currentRoute }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(colors.background)
+    RepDuelsBackground(
+        modifier = Modifier.fillMaxSize()
     ) {
         NavHost(
             navController = navController,
@@ -173,6 +176,11 @@ fun RepDuelsNavHost(
                         }
                     },
                     onOpenAiCoach = {
+                        aiCoachInitialTab = AiCoachTab.CHAT
+                        showAiCoach = true
+                    },
+                    onOpenExerciseReviewer = {
+                        aiCoachInitialTab = AiCoachTab.REVIEWER
                         showAiCoach = true
                     }
                 )
@@ -181,8 +189,8 @@ fun RepDuelsNavHost(
             composable(Routes.MATCHMAKING) {
                 MatchmakingScreen(
                     onNavigateBack = { navController.popBackStack() },
-                    onMatchFound = { roomId ->
-                        navController.navigate(Routes.duel(roomId)) {
+                    onMatchFound = { roomId, exerciseType ->
+                        navController.navigate(Routes.duel(roomId, exerciseType)) {
                             popUpTo(Routes.MATCHMAKING) { inclusive = true }
                         }
                     }
@@ -191,14 +199,22 @@ fun RepDuelsNavHost(
 
             composable(
                 route = Routes.DUEL,
-                arguments = listOf(navArgument("roomId") { type = NavType.StringType })
+                arguments = listOf(
+                    navArgument("roomId") { type = NavType.StringType },
+                    navArgument("exercise") {
+                        type = NavType.StringType
+                        defaultValue = ExerciseType.PUSH_UPS.name
+                    }
+                )
             ) { backStackEntry ->
                 val roomId = backStackEntry.arguments?.getString("roomId").orEmpty()
+                val exerciseType = ExerciseType.fromName(backStackEntry.arguments?.getString("exercise"))
                 DuelArenaScreen(
                     roomId = roomId,
+                    initialExerciseType = exerciseType,
                     onMatchFinished = { finishedRoomId ->
                         navController.navigate(Routes.results(finishedRoomId)) {
-                            popUpTo(Routes.duel(finishedRoomId)) { inclusive = true }
+                            popUpTo(Routes.DUEL) { inclusive = true }
                         }
                     },
                     onExitDuel = {
@@ -227,6 +243,7 @@ fun RepDuelsNavHost(
                         }
                     },
                     onOpenAiCoach = {
+                        aiCoachInitialTab = AiCoachTab.CHAT
                         showAiCoach = true
                     }
                 )
@@ -251,7 +268,10 @@ fun RepDuelsNavHost(
                 ProfileScreen(
                     onOpenSettings = { navController.navigate(Routes.SETTINGS) },
                     onOpenQuests = { navController.navigate(Routes.QUESTS) },
-                    onOpenAiCoach = { showAiCoach = true }
+                    onOpenAiCoach = {
+                        aiCoachInitialTab = AiCoachTab.CHAT
+                        showAiCoach = true
+                    }
                 )
             }
 
@@ -316,7 +336,8 @@ fun RepDuelsNavHost(
         AiCoachSheet(
             visible = showAiCoach,
             onDismiss = { showAiCoach = false },
-            userProfile = coachProfile
+            userProfile = coachProfile,
+            initialTab = aiCoachInitialTab
         )
     }
 }

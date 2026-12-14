@@ -1,5 +1,15 @@
 package com.repduels.app.ui.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,10 +33,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -38,7 +52,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,20 +63,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.repduels.app.BuildConfig
 import com.repduels.app.data.CoachChatMessage
+import com.repduels.app.data.CoachResult
+import com.repduels.app.data.ExerciseLogEntry
+import com.repduels.app.data.ExerciseType
 import com.repduels.app.data.NvidiaCoachClient
 import com.repduels.app.data.UserProfile
+import com.repduels.app.ui.theme.MonoMedium
 import com.repduels.app.ui.theme.MonoSmall
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
 import kotlinx.coroutines.launch
+
+enum class AiCoachTab(val label: String) {
+    CHAT("Coach Chat"),
+    REVIEWER("Exercise Reviewer")
+}
 
 private val QUICK_PROMPTS = listOf(
     "Fix 90° depth",
@@ -75,6 +102,7 @@ fun AiCoachSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
     userProfile: UserProfile?,
+    initialTab: AiCoachTab = AiCoachTab.CHAT,
     modifier: Modifier = Modifier
 ) {
     if (!visible) return
@@ -84,6 +112,9 @@ fun AiCoachSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val apiKeyConfigured = BuildConfig.NVIDIA_API_KEY.isNotBlank()
 
+    var activeTab by remember(initialTab, visible) { mutableStateOf(initialTab) }
+
+    // Coach Chat state
     var inputText by remember { mutableStateOf("") }
     var isSending by remember { mutableStateOf(false) }
     val messages = remember {
@@ -98,6 +129,23 @@ fun AiCoachSheet(
                 }
             )
         )
+    }
+
+    // Exercise Reviewer state
+    var selectedExercise by remember { mutableStateOf(ExerciseType.PUSH_UPS) }
+    var draftSets by remember { mutableIntStateOf(3) }
+    var draftReps by remember { mutableIntStateOf(15) }
+    var reviewerNotes by remember { mutableStateOf("") }
+    val loggedExercises = remember {
+        mutableStateListOf(
+            ExerciseLogEntry(ExerciseType.PUSH_UPS, reps = 20, sets = 3)
+        )
+    }
+    var isReviewing by remember { mutableStateOf(false) }
+    var reviewResult by remember { mutableStateOf<CoachResult?>(null) }
+
+    LaunchedEffect(initialTab, visible) {
+        if (visible) activeTab = initialTab
     }
 
     fun submitPrompt(promptText: String) {
@@ -117,21 +165,43 @@ fun AiCoachSheet(
             )
             result.onSuccess { reply ->
                 messages.add(CoachChatMessage(role = "assistant", content = reply))
-            }.onFailure { err ->
+            }.onFailure {
                 val fallbackTip = buildLocalBiomechanicsTip(trimmed, userProfile)
-                val prefix = if (!apiKeyConfigured) {
-                    "[Offline Coach] "
-                } else {
-                    "[Fallback: ${err.localizedMessage ?: "Network unavailable"}] "
-                }
                 messages.add(
                     CoachChatMessage(
                         role = "assistant",
-                        content = "$prefix$fallbackTip"
+                        content = fallbackTip
                     )
                 )
             }
             isSending = false
+        }
+    }
+
+    fun runWorkoutReview() {
+        if (loggedExercises.isEmpty() || isReviewing) return
+        isReviewing = true
+        scope.launch {
+            val result = runCatching {
+                NvidiaCoachClient.reviewExercises(
+                    apiKey = BuildConfig.NVIDIA_API_KEY,
+                    entries = loggedExercises.toList(),
+                    notes = reviewerNotes
+                )
+            }.getOrElse {
+                CoachResult(
+                    summary = "Strong session volume across ${loggedExercises.size} movement(s). Focus on crisp lockouts and controlled eccentrics.",
+                    formTips = listOf(
+                        "Keep your core braced and avoid rushing the bottom transition.",
+                        "Match breathing to cadence: inhale on the eccentric, exhale on the drive."
+                    ),
+                    recoveryTip = "Hydrate and take 60–90 seconds between hard sets to preserve form quality.",
+                    progressionTip = "Add 2–3 clean reps per set next session once all reps hit full range of motion.",
+                    isFallback = true
+                )
+            }
+            reviewResult = result
+            isReviewing = false
         }
     }
 
@@ -149,7 +219,13 @@ fun AiCoachSheet(
                 .navigationBarsPadding()
                 .imePadding()
                 .padding(horizontal = 20.dp)
-                .padding(bottom = 20.dp),
+                .padding(bottom = 20.dp)
+                .animateContentSize(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessMediumLow
+                    )
+                ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Sheet Header
@@ -191,6 +267,48 @@ fun AiCoachSheet(
                 )
             }
 
+            // Two-Tab Switcher: Coach Chat | Exercise Reviewer
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RepDuelsShapes.Full)
+                    .background(colors.surfaceVariant)
+                    .border(1.dp, colors.border, RepDuelsShapes.Full)
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                AiCoachTab.entries.forEach { tab ->
+                    val selected = activeTab == tab
+                    val bg by animateColorAsState(
+                        targetValue = if (selected) colors.inverseSurface else Color.Transparent,
+                        animationSpec = tween(180, easing = FastOutSlowInEasing),
+                        label = "coachTabBg"
+                    )
+                    val fg by animateColorAsState(
+                        targetValue = if (selected) colors.inverseOnSurface else colors.onSurfaceVariant,
+                        animationSpec = tween(180, easing = FastOutSlowInEasing),
+                        label = "coachTabFg"
+                    )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RepDuelsShapes.Full)
+                            .background(bg)
+                            .clickable { activeTab = tab }
+                            .padding(vertical = 9.dp, horizontal = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = tab.label.uppercase(),
+                            style = MonoSmall,
+                            color = fg,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+
             // Offline API key banner if NVIDIA_API_KEY is blank
             if (!apiKeyConfigured) {
                 Surface(
@@ -204,12 +322,12 @@ fun AiCoachSheet(
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            text = "OFFLINE COACH MODE",
+                            text = "LOCAL BIOMECHANICS MODE",
                             style = MonoSmall,
                             color = colors.ochre
                         )
                         Text(
-                            text = "NVIDIA_API_KEY is not set in BuildConfig. Local biomechanics tips remain active.",
+                            text = "Cloud NVIDIA NIM key is not configured. On-device coaching insights remain active.",
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant
                         )
@@ -217,145 +335,528 @@ fun AiCoachSheet(
                 }
             }
 
-            // Quick Prompt Chips
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                QUICK_PROMPTS.forEach { prompt ->
-                    Surface(
-                        modifier = Modifier
-                            .clip(RepDuelsShapes.Full)
-                            .clickable(enabled = !isSending) { submitPrompt(prompt) },
-                        shape = RepDuelsShapes.Full,
-                        color = colors.surfaceVariant,
-                        border = BorderStroke(1.dp, colors.border)
-                    ) {
-                        Text(
-                            text = prompt.uppercase(),
-                            style = MonoSmall,
-                            color = colors.onSurface,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+            AnimatedContent(
+                targetState = activeTab,
+                transitionSpec = {
+                    fadeIn(tween(180)) togetherWith fadeOut(tween(140))
+                },
+                label = "coachTabContent"
+            ) { tab ->
+                when (tab) {
+                    AiCoachTab.CHAT -> {
+                        CoachChatTabContent(
+                            messages = messages,
+                            inputText = inputText,
+                            onInputChange = { inputText = it },
+                            isSending = isSending,
+                            onSubmitPrompt = ::submitPrompt
+                        )
+                    }
+
+                    AiCoachTab.REVIEWER -> {
+                        ExerciseReviewerTabContent(
+                            selectedExercise = selectedExercise,
+                            onSelectExercise = { selectedExercise = it },
+                            draftSets = draftSets,
+                            onDraftSetsChange = { draftSets = it.coerceIn(1, 20) },
+                            draftReps = draftReps,
+                            onDraftRepsChange = { draftReps = it.coerceIn(1, 200) },
+                            loggedExercises = loggedExercises,
+                            onAddExercise = {
+                                loggedExercises.add(
+                                    ExerciseLogEntry(
+                                        exercise = selectedExercise,
+                                        reps = draftReps,
+                                        sets = draftSets
+                                    )
+                                )
+                            },
+                            onRemoveExercise = { index ->
+                                if (index in loggedExercises.indices) {
+                                    loggedExercises.removeAt(index)
+                                }
+                            },
+                            notes = reviewerNotes,
+                            onNotesChange = { reviewerNotes = it },
+                            isReviewing = isReviewing,
+                            reviewResult = reviewResult,
+                            onReviewClick = ::runWorkoutReview
                         )
                     }
                 }
             }
+        }
+    }
+}
 
-            MinimalDivider()
-
-            // Chat History
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 180.dp, max = 320.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(items = messages, key = { it.id }) { msg ->
-                    val isUser = msg.role == "user"
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
-                    ) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(0.86f),
-                            shape = RepDuelsShapes.Medium,
-                            color = if (isUser) colors.inverseSurface else colors.surfaceVariant,
-                            border = if (isUser) null else BorderStroke(1.dp, colors.border)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Text(
-                                    text = if (isUser) "YOU" else "COACH",
-                                    style = MonoSmall,
-                                    color = if (isUser) colors.primary else colors.onSurfaceVariant
-                                )
-                                Text(
-                                    text = msg.content,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = if (isUser) colors.inverseOnSurface else colors.onSurface
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if (isSending) {
-                    item {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.padding(vertical = 4.dp)
-                        ) {
-                            CircularProgressIndicator(
-                                color = colors.primary,
-                                strokeWidth = 2.dp,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                text = "COACH THINKING...",
-                                style = MonoSmall,
-                                color = colors.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Input Row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                OutlinedTextField(
-                    value = inputText,
-                    onValueChange = { inputText = it },
-                    placeholder = {
-                        Text(
-                            text = "Ask about form, depth, pacing...",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colors.onSurfaceVariant
-                        )
-                    },
-                    singleLine = true,
-                    shape = RepDuelsShapes.Full,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = colors.surfaceVariant,
-                        unfocusedContainerColor = colors.surfaceVariant,
-                        focusedBorderColor = colors.primary,
-                        unfocusedBorderColor = colors.border,
-                        focusedTextColor = colors.onSurface,
-                        unfocusedTextColor = colors.onSurface,
-                        cursorColor = colors.primary
-                    ),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                    keyboardActions = KeyboardActions(onSend = { submitPrompt(inputText) }),
-                    modifier = Modifier.weight(1f)
-                )
-
-                Box(
+@Composable
+private fun CoachChatTabContent(
+    messages: List<CoachChatMessage>,
+    inputText: String,
+    onInputChange: (String) -> Unit,
+    isSending: Boolean,
+    onSubmitPrompt: (String) -> Unit
+) {
+    val colors = RepDuelsTheme.colors
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Quick Prompt Chips
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            QUICK_PROMPTS.forEach { prompt ->
+                Surface(
                     modifier = Modifier
-                        .size(48.dp)
-                        .clip(RepDuelsShapes.Circle)
-                        .background(if (inputText.isNotBlank() && !isSending) colors.primary else colors.surfaceVariant)
-                        .border(1.dp, colors.border, RepDuelsShapes.Circle)
-                        .clickable(enabled = inputText.isNotBlank() && !isSending) {
-                            submitPrompt(inputText)
-                        },
-                    contentAlignment = Alignment.Center
+                        .clip(RepDuelsShapes.Full)
+                        .clickable(enabled = !isSending) { onSubmitPrompt(prompt) },
+                    shape = RepDuelsShapes.Full,
+                    color = colors.surfaceVariant,
+                    border = BorderStroke(1.dp, colors.border)
                 ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Send,
-                        contentDescription = "Send prompt",
-                        tint = if (inputText.isNotBlank() && !isSending) colors.onPrimary else colors.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
+                    Text(
+                        text = prompt.uppercase(),
+                        style = MonoSmall,
+                        color = colors.onSurface,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
                     )
                 }
             }
+        }
+
+        MinimalDivider()
+
+        // Chat History
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 180.dp, max = 300.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            items(items = messages, key = { it.id }) { msg ->
+                val isUser = msg.role == "user"
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
+                ) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(0.86f),
+                        shape = RepDuelsShapes.Medium,
+                        color = if (isUser) colors.inverseSurface else colors.surfaceVariant,
+                        border = if (isUser) null else BorderStroke(1.dp, colors.border)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = if (isUser) "YOU" else "COACH",
+                                style = MonoSmall,
+                                color = if (isUser) colors.primary else colors.onSurfaceVariant
+                            )
+                            Text(
+                                text = msg.content,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (isUser) colors.inverseOnSurface else colors.onSurface
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (isSending) {
+                item {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(vertical = 4.dp)
+                    ) {
+                        CircularProgressIndicator(
+                            color = colors.primary,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "COACH THINKING...",
+                            style = MonoSmall,
+                            color = colors.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+
+        // Input Row
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            OutlinedTextField(
+                value = inputText,
+                onValueChange = onInputChange,
+                placeholder = {
+                    Text(
+                        text = "Ask about form, depth, pacing...",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant
+                    )
+                },
+                singleLine = true,
+                shape = RepDuelsShapes.Full,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = colors.surfaceVariant,
+                    unfocusedContainerColor = colors.surfaceVariant,
+                    focusedBorderColor = colors.primary,
+                    unfocusedBorderColor = colors.border,
+                    focusedTextColor = colors.onSurface,
+                    unfocusedTextColor = colors.onSurface,
+                    cursorColor = colors.primary
+                ),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                keyboardActions = KeyboardActions(onSend = { onSubmitPrompt(inputText) }),
+                modifier = Modifier.weight(1f)
+            )
+
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(RepDuelsShapes.Circle)
+                    .background(if (inputText.isNotBlank() && !isSending) colors.primary else colors.surfaceVariant)
+                    .border(1.dp, colors.border, RepDuelsShapes.Circle)
+                    .clickable(enabled = inputText.isNotBlank() && !isSending) {
+                        onSubmitPrompt(inputText)
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.Send,
+                    contentDescription = "Send prompt",
+                    tint = if (inputText.isNotBlank() && !isSending) colors.onPrimary else colors.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExerciseReviewerTabContent(
+    selectedExercise: ExerciseType,
+    onSelectExercise: (ExerciseType) -> Unit,
+    draftSets: Int,
+    onDraftSetsChange: (Int) -> Unit,
+    draftReps: Int,
+    onDraftRepsChange: (Int) -> Unit,
+    loggedExercises: List<ExerciseLogEntry>,
+    onAddExercise: () -> Unit,
+    onRemoveExercise: (Int) -> Unit,
+    notes: String,
+    onNotesChange: (String) -> Unit,
+    isReviewing: Boolean,
+    reviewResult: CoachResult?,
+    onReviewClick: () -> Unit
+) {
+    val colors = RepDuelsTheme.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 480.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        // Movement Chips
+        Text(
+            text = "SELECT MOVEMENT",
+            style = MonoSmall,
+            color = colors.onSurfaceVariant
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ExerciseType.entries.forEach { exercise ->
+                val isSelected = selectedExercise == exercise
+                Surface(
+                    modifier = Modifier
+                        .clip(RepDuelsShapes.Full)
+                        .clickable { onSelectExercise(exercise) },
+                    shape = RepDuelsShapes.Full,
+                    color = if (isSelected) colors.inverseSurface else colors.surfaceVariant,
+                    border = BorderStroke(1.dp, if (isSelected) colors.primary else colors.border)
+                ) {
+                    Text(
+                        text = exercise.label.uppercase(),
+                        style = MonoSmall,
+                        color = if (isSelected) colors.inverseOnSurface else colors.onSurface,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                    )
+                }
+            }
+        }
+
+        // Sets & Reps Steppers + Add Button
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            StepperPill(
+                label = "SETS",
+                value = draftSets,
+                onDecrement = { onDraftSetsChange(draftSets - 1) },
+                onIncrement = { onDraftSetsChange(draftSets + 1) },
+                modifier = Modifier.weight(1f)
+            )
+            StepperPill(
+                label = "REPS",
+                value = draftReps,
+                onDecrement = { onDraftRepsChange((draftReps - 5).coerceAtLeast(1)) },
+                onIncrement = { onDraftRepsChange(draftReps + 5) },
+                modifier = Modifier.weight(1f)
+            )
+            Surface(
+                modifier = Modifier
+                    .height(48.dp)
+                    .clip(RepDuelsShapes.Full)
+                    .clickable(onClick = onAddExercise),
+                shape = RepDuelsShapes.Full,
+                color = colors.primary
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Add,
+                        contentDescription = "Add exercise",
+                        tint = colors.onPrimary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "ADD",
+                        style = MonoSmall,
+                        color = colors.onPrimary
+                    )
+                }
+            }
+        }
+
+        // Logged Exercises List
+        if (loggedExercises.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = "LOGGED WORKOUT (${loggedExercises.size})",
+                    style = MonoSmall,
+                    color = colors.onSurfaceVariant
+                )
+                loggedExercises.forEachIndexed { idx, entry ->
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RepDuelsShapes.Medium,
+                        color = colors.surfaceVariant,
+                        border = BorderStroke(1.dp, colors.border)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 9.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = entry.exercise.label,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = colors.onSurface
+                                )
+                                Text(
+                                    text = "${entry.sets} SETS × ${entry.reps} REPS",
+                                    style = MonoSmall,
+                                    color = colors.primary
+                                )
+                            }
+                            Icon(
+                                imageVector = Icons.Outlined.DeleteOutline,
+                                contentDescription = "Remove exercise",
+                                tint = colors.onSurfaceVariant,
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .clickable { onRemoveExercise(idx) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // Optional Notes
+        OutlinedTextField(
+            value = notes,
+            onValueChange = onNotesChange,
+            placeholder = {
+                Text(
+                    text = "Optional notes (fatigue, shoulder tightness, tempo)...",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant
+                )
+            },
+            maxLines = 2,
+            shape = RepDuelsShapes.Medium,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = colors.surfaceVariant,
+                unfocusedContainerColor = colors.surfaceVariant,
+                focusedBorderColor = colors.primary,
+                unfocusedBorderColor = colors.border,
+                focusedTextColor = colors.onSurface,
+                unfocusedTextColor = colors.onSurface,
+                cursorColor = colors.primary
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        PrimaryButton(
+            label = if (isReviewing) "ANALYZING WORKOUT..." else "REVIEW MY WORKOUT ↗",
+            onClick = onReviewClick,
+            enabled = loggedExercises.isNotEmpty() && !isReviewing,
+            loading = isReviewing,
+            icon = Icons.Outlined.AutoAwesome,
+            fullWidth = true
+        )
+
+        // Clean AI Insights Card
+        if (reviewResult != null) {
+            GalleryCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "COACH REVIEW",
+                            style = MonoSmall,
+                            color = colors.primary
+                        )
+                        StatusPill(
+                            text = if (reviewResult.isFallback) "LOCAL INSIGHT" else "NVIDIA NIM",
+                            containerColor = colors.surface,
+                            contentColor = colors.onSurfaceVariant
+                        )
+                    }
+
+                    Text(
+                        text = reviewResult.summary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurface
+                    )
+
+                    if (reviewResult.formTips.isNotEmpty()) {
+                        MinimalDivider()
+                        Text(
+                            text = "FORM CUES",
+                            style = MonoSmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        reviewResult.formTips.forEach { tip ->
+                            Text(
+                                text = "• $tip",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurface
+                            )
+                        }
+                    }
+
+                    if (reviewResult.recoveryTip.isNotBlank()) {
+                        MinimalDivider()
+                        Text(
+                            text = "RECOVERY",
+                            style = MonoSmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        Text(
+                            text = reviewResult.recoveryTip,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurface
+                        )
+                    }
+
+                    if (reviewResult.progressionTip.isNotBlank()) {
+                        MinimalDivider()
+                        Text(
+                            text = "NEXT PROGRESSION",
+                            style = MonoSmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        Text(
+                            text = reviewResult.progressionTip,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurface
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepperPill(
+    label: String,
+    value: Int,
+    onDecrement: () -> Unit,
+    onIncrement: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = RepDuelsTheme.colors
+    Surface(
+        modifier = modifier.height(48.dp),
+        shape = RepDuelsShapes.Full,
+        color = colors.surfaceVariant,
+        border = BorderStroke(1.dp, colors.border)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Remove,
+                contentDescription = "Decrease $label",
+                tint = colors.onSurface,
+                modifier = Modifier
+                    .size(20.dp)
+                    .clickable(onClick = onDecrement)
+            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = label,
+                    style = MonoSmall,
+                    color = colors.onSurfaceVariant
+                )
+                Text(
+                    text = value.toString(),
+                    style = MonoMedium,
+                    color = colors.onSurface
+                )
+            }
+            Icon(
+                imageVector = Icons.Outlined.Add,
+                contentDescription = "Increase $label",
+                tint = colors.onSurface,
+                modifier = Modifier
+                    .size(20.dp)
+                    .clickable(onClick = onIncrement)
+            )
         }
     }
 }

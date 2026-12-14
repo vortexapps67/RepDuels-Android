@@ -13,6 +13,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,6 +65,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.repduels.app.data.DuelMode
+import com.repduels.app.data.ExerciseType
 import com.repduels.app.data.FirebaseRepository
 import com.repduels.app.data.PreferencesRepository
 import com.repduels.app.data.UserProfile
@@ -94,7 +96,7 @@ import java.util.Locale
 @Composable
 fun MatchmakingScreen(
     onNavigateBack: () -> Unit,
-    onMatchFound: (roomId: String) -> Unit,
+    onMatchFound: (roomId: String, exerciseType: ExerciseType) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = RepDuelsTheme.colors
@@ -108,6 +110,7 @@ fun MatchmakingScreen(
 
     var isOnlineMode by remember { mutableStateOf(prefs.onlineMode) }
     var selectedMode by remember { mutableStateOf(DuelMode.RANKED) }
+    var selectedExercise by remember { mutableStateOf(ExerciseType.PUSH_UPS) }
     var isSearching by remember { mutableStateOf(false) }
     var searchSeconds by remember { mutableIntStateOf(0) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -149,7 +152,7 @@ fun MatchmakingScreen(
     }
 
     // RTDB queue observer
-    LaunchedEffect(isSearching, selectedMode) {
+    LaunchedEffect(isSearching, selectedMode, selectedExercise) {
         if (!isSearching) return@LaunchedEffect
         val user = FirebaseRepository.currentUser
         if (user == null || !FirebaseRepository.isConfigured) {
@@ -170,14 +173,15 @@ fun MatchmakingScreen(
 
         matchmakingManager.joinQueueAndObserveMatch(
             profile = activeProfile,
-            mode = selectedMode
+            mode = selectedMode,
+            exercise = selectedExercise.name
         ).collectLatest { state ->
             when (state) {
                 is MatchmakingState.Matched -> {
                     matchedOpponentName = state.opponentName.ifBlank { "Opponent" }
                     matchedOpponentElo = state.opponentElo
                     isSearching = false
-                    onMatchFound(state.roomId)
+                    onMatchFound(state.roomId, selectedExercise)
                 }
                 is MatchmakingState.Error -> {
                     errorMessage = state.message
@@ -209,7 +213,7 @@ fun MatchmakingScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.background)
+            .background(Color.Transparent)
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(scrollState)
@@ -348,6 +352,47 @@ fun MatchmakingScreen(
                                 text = if (mode == DuelMode.RANKED) "ELO" else "UNRATED",
                                 style = MonoSmall,
                                 color = if (isSelected) colors.primary else colors.onSurfaceVariant,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Exercise Selector Chips
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = "MOVEMENT · ${selectedExercise.label.uppercase()}",
+                    style = MonoSmall,
+                    color = colors.onSurfaceVariant
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ExerciseType.entries.forEach { exercise ->
+                        val isSelected = selectedExercise == exercise
+                        Surface(
+                            modifier = Modifier
+                                .clip(RepDuelsShapes.Full)
+                                .clickable(enabled = !isSearching) {
+                                    selectedExercise = exercise
+                                    errorMessage = null
+                                },
+                            shape = RepDuelsShapes.Full,
+                            color = if (isSelected) colors.inverseSurface else colors.surfaceVariant,
+                            border = BorderStroke(
+                                1.dp,
+                                if (isSelected) colors.primary else colors.border
+                            )
+                        ) {
+                            Text(
+                                text = exercise.label.uppercase(),
+                                style = MonoSmall,
+                                color = if (isSelected) colors.inverseOnSurface else colors.onSurface,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                                 maxLines = 1
                             )
                         }
@@ -603,7 +648,7 @@ fun MatchmakingScreen(
             if (!isOnlineMode) {
                 PrimaryButton(
                     label = "START OFFLINE GHOST DUEL ↗",
-                    onClick = { onMatchFound("offline_${selectedMode.id}") },
+                    onClick = { onMatchFound("offline_${selectedMode.id}", selectedExercise) },
                     icon = Icons.Outlined.PlayArrow,
                     fullWidth = true
                 )
@@ -630,7 +675,7 @@ fun MatchmakingScreen(
                     onClick = {
                         isOnlineMode = false
                         PreferencesRepository.setOnlineMode(false)
-                        onMatchFound("offline_${selectedMode.id}")
+                        onMatchFound("offline_${selectedMode.id}", selectedExercise)
                     },
                     fullWidth = true
                 )

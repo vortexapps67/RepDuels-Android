@@ -1,0 +1,34 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.repduels.app-mergeDebugResources-73:/values-v18/values-v18.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\AKSHANSH\\.gradle\\caches\\8.14\\transforms\\59f8b78332305cfef31225f27506175b\\transformed\\appcompat-1.6.1\\res\\values-v18\\values-v18.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "48",
+                        "endOffsets": "99"
+                    }
+                }
+            ]
+        },
+        {
+            "outputFile": "C:\\Users\\AKSHANSH\\.gradle\\daemon\\8.14\\com.repduels.app-mergeDebugResources-73:\\values-v18\\values-v18.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\AKSHANSH\\.gradle\\caches\\8.14\\transforms\\59f8b78332305cfef31225f27506175b\\transformed\\appcompat-1.6.1\\res\\values-v18\\values-v18.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "48",
+                        "endOffsets": "99"
+                    }
+                }
+            ]
+        }
+    ]
+}

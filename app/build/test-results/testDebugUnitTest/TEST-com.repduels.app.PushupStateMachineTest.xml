@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.repduels.app.PushupStateMachineTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-14T14:47:11.783Z" hostname="LAPTOP-HRQ7VRM3" time="0.009">
+  <properties/>
+  <testcase name="shallowHalfRep_doesNotIncrementRepCountAndIncrementsRejectedReps" classname="com.repduels.app.PushupStateMachineTest" time="0.004"/>
+  <testcase name="calculateAngle_rightAngleReturnsNinetyDegrees" classname="com.repduels.app.PushupStateMachineTest" time="0.001"/>
+  <testcase name="fullPushupCycle_incrementsRepCountAndResetsToUpPosition" classname="com.repduels.app.PushupStateMachineTest" time="0.001"/>
+  <testcase name="poorPlankAlignment_preventsDescentTransition" classname="com.repduels.app.PushupStateMachineTest" time="0.0"/>
+  <testcase name="depthGateAngle_pro85VsStrict90_thresholdsBehaveAccurately" classname="com.repduels.app.PushupStateMachineTest" time="0.001"/>
+  <testcase name="debounceAndMinRepInterval_preventDoubleCounting" classname="com.repduels.app.PushupStateMachineTest" time="0.001"/>
+  <testcase name="kneePushups_allowRelaxedHipKneeAlignment" classname="com.repduels.app.PushupStateMachineTest" time="0.0"/>
+  <testcase name="jumpingJacks_countsOpenThenClosedCycle" classname="com.repduels.app.PushupStateMachineTest" time="0.001"/>
+  <testcase name="squatsAndLunges_countRepsAt105BottomAndTopThresholds" classname="com.repduels.app.PushupStateMachineTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

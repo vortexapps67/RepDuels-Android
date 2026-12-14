@@ -1,6 +1,8 @@
 package com.repduels.app
 
 import com.repduels.app.data.CoachChatMessage
+import com.repduels.app.data.ExerciseLogEntry
+import com.repduels.app.data.ExerciseType
 import com.repduels.app.data.HttpTransport
 import com.repduels.app.data.NvidiaCoachClient
 import com.repduels.app.data.UserProfile
@@ -98,7 +100,7 @@ class NvidiaCoachClientTest {
         assertEquals("application/json", capturedHeaders["Content-Type"])
 
         val requestJson = JSONObject(capturedBody)
-        assertEquals("nvidia/nemotron-3.5-bolt-e4b", requestJson.getString("model"))
+        assertEquals("nvidia/nemotron-3.5-lightning-30b-a3b", requestJson.getString("model"))
         assertEquals(NvidiaCoachClient.MODEL, requestJson.getString("model"))
 
         val feedback = result.getOrThrow()
@@ -240,7 +242,7 @@ class NvidiaCoachClientTest {
         assertEquals("Pace sets of 10 with 2-second top holds.", result.getOrThrow())
 
         val req = JSONObject(capturedBody)
-        assertEquals("nvidia/nemotron-3.5-bolt-e4b", req.getString("model"))
+        assertEquals("nvidia/nemotron-3.5-lightning-30b-a3b", req.getString("model"))
         val msgs = req.getJSONArray("messages")
         // system + 2 history + 1 current user message = 4
         assertEquals(4, msgs.length())
@@ -249,5 +251,82 @@ class NvidiaCoachClientTest {
         assertEquals("I faded after 45s.", msgs.getJSONObject(1).getString("content"))
         assertEquals("Slow your first 20 reps slightly.", msgs.getJSONObject(2).getString("content"))
         assertEquals("What cadence should I target?", msgs.getJSONObject(3).getString("content"))
+    }
+
+    @Test
+    fun reviewExercises_fallsBackAcrossModelsOn404And5xx_andReturnsCleanFallbackOnTotalFailure() = runTest {
+        val attemptedModels = mutableListOf<String>()
+        NvidiaCoachClient.transport = HttpTransport { _, _, body ->
+            val model = JSONObject(body).getString("model")
+            attemptedModels.add(model)
+            when (attemptedModels.size) {
+                1 -> 404 to """{"error":"model_not_found"}"""
+                2 -> 503 to """{"error":"service_unavailable"}"""
+                else -> 400 to """{"error":"bad_request"}"""
+            }
+        }
+
+        val result = NvidiaCoachClient.reviewExercises(
+            apiKey = "nvapi-test-key",
+            entries = listOf(
+                ExerciseLogEntry(ExerciseType.SQUATS, reps = 15, sets = 3),
+                ExerciseLogEntry(ExerciseType.PUSH_UPS, reps = 20, sets = 3)
+            ),
+            notes = "Felt strong on squats"
+        )
+
+        assertEquals(NvidiaCoachClient.FALLBACK_MODELS, attemptedModels)
+        assertTrue(result.isFallback)
+        assertFalse(result.summary.contains("Fallback:"))
+        assertFalse(result.summary.contains("NVIDIA API error"))
+        assertFalse(result.summary.trim().startsWith("{"))
+        assertTrue(result.formTips.isNotEmpty())
+        assertTrue(result.recoveryTip.isNotBlank())
+        assertTrue(result.progressionTip.isNotBlank())
+    }
+
+    @Test
+    fun reviewExercises_succeedsOnFallbackModel_parsesStructuredCoachResult() = runTest {
+        val attemptedModels = mutableListOf<String>()
+        val contentJson = """
+            {
+              "summary": "Great lower and upper body balance.",
+              "formTips": ["Drive knees out on squats.", "Lock elbows cleanly on push-ups."],
+              "recoveryTip": "Stretch hip flexors for 5 minutes.",
+              "progressionTip": "Add 2 reps per set next session."
+            }
+        """.trimIndent()
+        val okEnvelope = JSONObject().apply {
+            put(
+                "choices",
+                org.json.JSONArray().put(
+                    JSONObject().put("message", JSONObject().put("content", contentJson))
+                )
+            )
+        }.toString()
+
+        NvidiaCoachClient.transport = HttpTransport { _, _, body ->
+            val model = JSONObject(body).getString("model")
+            attemptedModels.add(model)
+            if (attemptedModels.size == 1) {
+                410 to """{"error":"gone"}"""
+            } else {
+                200 to okEnvelope
+            }
+        }
+
+        val result = NvidiaCoachClient.reviewExercises(
+            apiKey = "nvapi-test-key",
+            entries = listOf(ExerciseLogEntry(ExerciseType.LUNGES, reps = 12, sets = 3)),
+            notes = ""
+        )
+
+        assertEquals(2, attemptedModels.size)
+        assertEquals(NvidiaCoachClient.FALLBACK_MODELS[1], result.modelUsed)
+        assertFalse(result.isFallback)
+        assertEquals("Great lower and upper body balance.", result.summary)
+        assertEquals(2, result.formTips.size)
+        assertEquals("Stretch hip flexors for 5 minutes.", result.recoveryTip)
+        assertEquals("Add 2 reps per set next session.", result.progressionTip)
     }
 }

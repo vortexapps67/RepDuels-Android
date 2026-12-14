@@ -4,6 +4,7 @@ import com.repduels.app.cv.NormalizedPoint
 import com.repduels.app.cv.PushupState
 import com.repduels.app.cv.PushupStateMachine
 import com.repduels.app.cv.PushupTelemetry
+import com.repduels.app.data.ExerciseType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -180,5 +181,55 @@ class PushupStateMachineTest {
         val b = NormalizedPoint(0f, 0f, 1f)
         val c = NormalizedPoint(1f, 0f, 1f)
         assertEquals(90f, PushupStateMachine.calculateAngle(a, b, c), 0.1f)
+    }
+
+    @Test
+    fun kneePushups_allowRelaxedHipKneeAlignment() {
+        val sm = PushupStateMachine(depthGateAngle = 90f, exerciseType = ExerciseType.KNEE_PUSH_UPS)
+        val t = performValidRep(sm, startTimeMs = 1000L, bottomElbow = 82f, bodyAngle = 112f, stepMs = 80L)
+        assertEquals(1, sm.repCount)
+        assertTrue(t > 1000L)
+    }
+
+    @Test
+    fun squatsAndLunges_countRepsAt105BottomAndTopThresholds() {
+        val squatSm = PushupStateMachine(exerciseType = ExerciseType.SQUATS)
+        var t = 1000L
+        t = feedFrames(squatSm, elbowAngle = 168f, frames = 5, startTimeMs = t, stepMs = 70L).second
+        t = feedFrames(squatSm, elbowAngle = 130f, frames = 5, startTimeMs = t, stepMs = 70L).second
+        t = feedFrames(squatSm, elbowAngle = 95f, frames = 8, startTimeMs = t, stepMs = 70L).second
+        t = feedFrames(squatSm, elbowAngle = 135f, frames = 5, startTimeMs = t, stepMs = 70L).second
+        feedFrames(squatSm, elbowAngle = 166f, frames = 6, startTimeMs = t, stepMs = 70L)
+        assertEquals(1, squatSm.repCount)
+
+        val lungeSm = PushupStateMachine(exerciseType = ExerciseType.LUNGES)
+        var lt = 1000L
+        lt = feedFrames(lungeSm, elbowAngle = 165f, frames = 5, startTimeMs = lt, stepMs = 70L).second
+        lt = feedFrames(lungeSm, elbowAngle = 128f, frames = 5, startTimeMs = lt, stepMs = 70L).second
+        lt = feedFrames(lungeSm, elbowAngle = 96f, frames = 8, startTimeMs = lt, stepMs = 70L).second
+        lt = feedFrames(lungeSm, elbowAngle = 135f, frames = 5, startTimeMs = lt, stepMs = 70L).second
+        feedFrames(lungeSm, elbowAngle = 164f, frames = 6, startTimeMs = lt, stepMs = 70L)
+        assertEquals(1, lungeSm.repCount)
+    }
+
+    @Test
+    fun jumpingJacks_countsOpenThenClosedCycle() {
+        val sm = PushupStateMachine(exerciseType = ExerciseType.JUMPING_JACKS)
+        var t = 1000L
+        repeat(3) {
+            sm.evaluateJumpingJack(wristsAboveShoulders = false, wideAnkleSpread = false, closedAnkles = true, timestampMs = t)
+            t += 120L
+        }
+        repeat(3) {
+            sm.evaluateJumpingJack(wristsAboveShoulders = true, wideAnkleSpread = true, closedAnkles = false, timestampMs = t)
+            t += 120L
+        }
+        assertEquals(PushupState.BOTTOM_POSITION, sm.currentState)
+        repeat(3) {
+            sm.evaluateJumpingJack(wristsAboveShoulders = false, wideAnkleSpread = false, closedAnkles = true, timestampMs = t)
+            t += 120L
+        }
+        assertEquals(1, sm.repCount)
+        assertEquals(PushupState.UP_POSITION, sm.currentState)
     }
 }

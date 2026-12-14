@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.repduels.app.RegressionProbesTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-14T14:47:11.810Z" hostname="LAPTOP-HRQ7VRM3" time="4.545">
+  <properties/>
+  <testcase name="preferencesRepository_repeatSoloMatchesWithDistinctMatchIds_doNotOverwriteEachOther" classname="com.repduels.app.RegressionProbesTest" time="1.387"/>
+  <testcase name="calculateRankTitle_exactBoundaryValues" classname="com.repduels.app.RegressionProbesTest" time="0.098"/>
+  <testcase name="pushupStateMachine_nanInput_doesNotPoisonSubsequentValidFrames" classname="com.repduels.app.RegressionProbesTest" time="0.093"/>
+  <testcase name="dashboardScreen_multipleSoloMatchesWithSharedRoomId_doesNotCrashLazyColumn" classname="com.repduels.app.RegressionProbesTest" time="1.957"/>
+  <testcase name="profileScreen_multipleSoloMatchesWithSharedRoomId_doesNotCrashLazyColumn" classname="com.repduels.app.RegressionProbesTest" time="0.276"/>
+  <testcase name="pushupStateMachine_rapidJitterAround95Threshold_doesNotFlapOrDoubleCount" classname="com.repduels.app.RegressionProbesTest" time="0.055"/>
+  <testcase name="nvidiaCoachClient_emptyChoicesAndMissingMessageAndHttp500_failSafely" classname="com.repduels.app.RegressionProbesTest" time="0.059"/>
+  <testcase name="duelRoom_webPayloadWithoutDurationSeconds_usesDurationField" classname="com.repduels.app.RegressionProbesTest" time="0.049"/>
+  <testcase name="duelRoomAndParticipant_deserializationParityHelpers" classname="com.repduels.app.RegressionProbesTest" time="0.057"/>
+  <testcase name="pushupStateMachine_elapsedTimeBoundaries_0ms_449ms_450ms" classname="com.repduels.app.RegressionProbesTest" time="0.053"/>
+  <testcase name="pushupStateMachine_depthGate85vs90Boundary_at89Degrees" classname="com.repduels.app.RegressionProbesTest" time="0.054"/>
+  <testcase name="pushupStateMachine_zeroAnd180Angles_andReset_workCleanly" classname="com.repduels.app.RegressionProbesTest" time="0.056"/>
+  <testcase name="nvidiaCoachClient_chatWithCoach_longHistoryNullProfileAndBlankMessage" classname="com.repduels.app.RegressionProbesTest" time="0.059"/>
+  <testcase name="preferencesRepository_cycleTargetRepsWrapAround_andQuestIdempotency_andJsonCorruption" classname="com.repduels.app.RegressionProbesTest" time="0.082"/>
+  <testcase name="duelHistoryScreen_multipleSoloMatchesWithSharedRoomId_doesNotCrashLazyColumn" classname="com.repduels.app.RegressionProbesTest" time="0.15"/>
+  <testcase name="nvidiaCoachClient_markdownFencedJsonWithEscapedQuotesAndNoUsage_parsesCorrectly" classname="com.repduels.app.RegressionProbesTest" time="0.058"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

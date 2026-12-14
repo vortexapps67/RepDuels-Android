@@ -21,6 +21,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -80,6 +82,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.repduels.app.cv.NormalizedPoint
 import com.repduels.app.cv.PushupDetector
 import com.repduels.app.data.DuelRoom
+import com.repduels.app.data.ExerciseType
 import com.repduels.app.data.FirebaseRepository
 import com.repduels.app.data.PreferencesRepository
 import com.repduels.app.multiplayer.DuelRoomManager
@@ -122,6 +125,7 @@ fun DuelArenaScreen(
     roomId: String,
     onMatchFinished: (roomId: String) -> Unit,
     onExitDuel: () -> Unit,
+    initialExerciseType: ExerciseType = ExerciseType.PUSH_UPS,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -146,11 +150,16 @@ fun DuelArenaScreen(
         hasCameraPermission = granted
     }
 
+    var selectedSoloExercise by remember(roomId, initialExerciseType) {
+        mutableStateOf(initialExerciseType)
+    }
+
     val pushupDetector = remember {
         PushupDetector(
             context = context,
             initialTargetFps = prefs.fpsCap,
-            initialDepthGateAngle = prefs.depthGateAngle
+            initialDepthGateAngle = prefs.depthGateAngle,
+            initialExerciseType = initialExerciseType
         )
     }
     val telemetry by pushupDetector.telemetry.collectAsState()
@@ -162,6 +171,24 @@ fun DuelArenaScreen(
 
     val duelRoomManager = remember(roomId, currentUid) { DuelRoomManager(roomId, currentUid) }
     var roomState by remember { mutableStateOf<DuelRoom?>(null) }
+
+    val activeExercise = remember(roomState?.exerciseType, roomState?.exercise, selectedSoloExercise, duelRoomManager.isOfflineOrSolo) {
+        if (duelRoomManager.isOfflineOrSolo) {
+            selectedSoloExercise
+        } else {
+            val fromRoomType = roomState?.exerciseType?.takeIf { it.isNotBlank() }
+            val fromRoomLegacy = roomState?.exercise?.takeIf { it.isNotBlank() }
+            when {
+                fromRoomType != null && fromRoomType != ExerciseType.PUSH_UPS.name -> ExerciseType.fromName(fromRoomType)
+                fromRoomLegacy != null && !fromRoomLegacy.equals("pushups", ignoreCase = true) -> ExerciseType.fromName(fromRoomLegacy)
+                else -> selectedSoloExercise
+            }
+        }
+    }
+
+    LaunchedEffect(activeExercise) {
+        pushupDetector.exerciseType = activeExercise
+    }
     var countdownSeconds by remember { mutableIntStateOf(DuelRoomManager.COUNTDOWN_SECONDS) }
     var matchSecondsRemaining by remember { mutableIntStateOf(90) }
     var hasCompleted by remember(roomId) { mutableStateOf(false) }
@@ -550,10 +577,47 @@ fun DuelArenaScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = if (status == "countdown") "GET IN PLANK POSITION" else "VERIFIED REPS",
+                    text = if (status == "countdown") {
+                        "GET IN ${activeExercise.shortLabel.uppercase()} POSITION"
+                    } else {
+                        "VERIFIED ${activeExercise.shortLabel.uppercase()}"
+                    },
                     style = MonoSmall,
                     color = OnEspresso
                 )
+
+                if (status == "waiting" && duelRoomManager.isOfflineOrSolo) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
+                    ) {
+                        ExerciseType.entries.forEach { ex ->
+                            val isSelected = activeExercise == ex
+                            Surface(
+                                modifier = Modifier
+                                    .clip(RepDuelsShapes.Full)
+                                    .clickable { selectedSoloExercise = ex },
+                                shape = RepDuelsShapes.Full,
+                                color = if (isSelected) Primary else Espresso.copy(alpha = 0.72f),
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (isSelected) Primary else Alabaster.copy(alpha = 0.25f)
+                                )
+                            ) {
+                                Text(
+                                    text = ex.shortLabel.uppercase(),
+                                    style = MonoSmall,
+                                    color = OnEspresso,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
 
                 Surface(
                     shape = RepDuelsShapes.Large,

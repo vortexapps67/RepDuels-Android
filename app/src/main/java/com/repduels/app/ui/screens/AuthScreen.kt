@@ -1,8 +1,18 @@
 package com.repduels.app.ui.screens
 
+import android.app.Activity
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -10,8 +20,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,11 +45,14 @@ import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -57,6 +72,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -107,7 +123,9 @@ fun AuthScreen(
     var countryMenuExpanded by remember { mutableStateOf(false) }
     var avatarUri by remember { mutableStateOf<Uri?>(null) }
     var isLoading by remember { mutableStateOf(false) }
+    var isGoogleLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    val anyLoading = isLoading || isGoogleLoading
 
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -195,38 +213,50 @@ fun AuthScreen(
                 }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = buildAnnotatedString {
-                        if (isSignUp) {
-                            withStyle(SpanStyle(color = colors.onSurface)) { append("Claim your ") }
-                            withStyle(SpanStyle(color = colors.primary, fontStyle = FontStyle.Italic)) { append("handle") }
+            AnimatedContent(
+                targetState = isSignUp,
+                transitionSpec = {
+                    fadeIn(tween(180)) togetherWith fadeOut(tween(120))
+                },
+                label = "authHeader"
+            ) { signUp ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = buildAnnotatedString {
+                            if (signUp) {
+                                withStyle(SpanStyle(color = colors.onSurface)) { append("Claim your ") }
+                                withStyle(SpanStyle(color = colors.primary, fontStyle = FontStyle.Italic)) { append("handle") }
+                            } else {
+                                withStyle(SpanStyle(color = colors.onSurface)) { append("Enter the ") }
+                                withStyle(SpanStyle(color = colors.primary, fontStyle = FontStyle.Italic)) { append("arena") }
+                            }
+                        },
+                        style = MaterialTheme.typography.headlineLarge
+                    )
+                    Text(
+                        text = if (signUp) {
+                            "Inscribe your athlete tag for Season 01 ranked matchmaking."
                         } else {
-                            withStyle(SpanStyle(color = colors.onSurface)) { append("Enter the ") }
-                            withStyle(SpanStyle(color = colors.primary, fontStyle = FontStyle.Italic)) { append("arena") }
-                        }
-                    },
-                    style = MaterialTheme.typography.headlineLarge
-                )
-                Text(
-                    text = if (isSignUp) {
-                        "Inscribe your athlete tag for Season 01 ranked matchmaking."
-                    } else {
-                        "Sign in to resume your active streak and ranked 1v1 matchmaking."
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant
-                )
+                            "Sign in to resume your active streak and ranked 1v1 matchmaking."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.onSurfaceVariant
+                    )
+                }
             }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         // Travertine / EspressoSurface Form Card
-        GalleryCard(modifier = Modifier.fillMaxWidth()) {
+        GalleryCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .animateContentSize(animationSpec = tween(220, easing = FastOutSlowInEasing))
+        ) {
             Column(
-                modifier = Modifier.padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (isSignUp) {
                     // Avatar Picker Row
@@ -417,9 +447,9 @@ fun AuthScreen(
                     )
                 }
 
-                if (!errorMessage.isNullOrBlank()) {
+                AnimatedVisibility(visible = !errorMessage.isNullOrBlank()) {
                     Text(
-                        text = errorMessage!!,
+                        text = errorMessage.orEmpty(),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.error
                     )
@@ -432,11 +462,12 @@ fun AuthScreen(
         // Bottom Pill CTAs
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             PrimaryButton(
                 label = if (isSignUp) "CLAIM YOUR HANDLE ↗" else "ENTER THE ARENA ↗",
                 loading = isLoading,
+                enabled = !anyLoading,
                 onClick = {
                     val trimmedEmail = email.trim()
                     val cleanHandle = handle.trim().removePrefix("@")
@@ -501,18 +532,90 @@ fun AuthScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 2.dp),
+                    .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Box(modifier = Modifier.weight(1f)) { MinimalDivider() }
                 Text(text = "OR", style = MonoSmall, color = colors.onSurfaceVariant)
                 Box(modifier = Modifier.weight(1f)) { MinimalDivider() }
             }
 
+            OutlinedButton(
+                onClick = {
+                    val activity = context as? Activity
+                    if (activity == null) {
+                        errorMessage = "Unable to launch Google Sign-In from this screen."
+                        return@OutlinedButton
+                    }
+                    if (!FirebaseRepository.isConfigured) {
+                        errorMessage = "Firebase keys not configured — use Continue as Guest for offline solo mode."
+                        return@OutlinedButton
+                    }
+                    isGoogleLoading = true
+                    errorMessage = null
+                    scope.launch {
+                        try {
+                            FirebaseRepository.signInWithGoogle(activity)
+                                .onSuccess { onAuthSuccess() }
+                                .onFailure { err ->
+                                    errorMessage = err.localizedMessage ?: "Google sign-in failed."
+                                }
+                        } finally {
+                            isGoogleLoading = false
+                        }
+                    }
+                },
+                enabled = !anyLoading,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp),
+                shape = RepDuelsShapes.Full,
+                border = BorderStroke(1.dp, colors.border),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = colors.surfaceVariant,
+                    contentColor = colors.onSurface,
+                    disabledContainerColor = colors.surfaceVariant.copy(alpha = 0.5f),
+                    disabledContentColor = colors.onSurfaceVariant.copy(alpha = 0.6f)
+                )
+            ) {
+                if (isGoogleLoading) {
+                    CircularProgressIndicator(
+                        color = colors.primary,
+                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(18.dp)
+                    )
+                } else {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .clip(RepDuelsShapes.Circle)
+                                .background(colors.inverseSurface),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "G",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = colors.inverseOnSurface
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Continue with Google",
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
+            }
+
             SecondaryButton(
                 label = "Continue as Guest",
-                enabled = !isLoading,
+                enabled = !anyLoading,
                 onClick = {
                     if (!FirebaseRepository.isConfigured) {
                         onGuestContinue()
@@ -534,6 +637,7 @@ fun AuthScreen(
 
             TertiaryButton(
                 label = if (isSignUp) "Already have a handle? Sign In" else "Need a handle? Claim One",
+                enabled = !anyLoading,
                 onClick = {
                     isSignUp = !isSignUp
                     errorMessage = null

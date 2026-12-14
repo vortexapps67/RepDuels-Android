@@ -1,6 +1,8 @@
 package com.repduels.app
 
+import android.app.Activity
 import android.content.Context
+import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import com.repduels.app.data.FirebaseRepository
 import com.repduels.app.data.PreferencesRepository
@@ -71,6 +73,12 @@ class FirebaseRepositoryTest {
 
         val uploadResult = FirebaseRepository.uploadAvatar("uid-1", byteArrayOf(1, 2, 3))
         assertTrue(uploadResult.isFailure)
+
+        val uploadUriResult = FirebaseRepository.uploadAvatar(context, "uid-1", Uri.parse("content://test/avatar.jpg"))
+        assertTrue(uploadUriResult.isFailure)
+
+        val googleResult = FirebaseRepository.signInWithGoogle(Activity())
+        assertTrue(googleResult.isFailure)
 
         val saveProfileResult = FirebaseRepository.saveUserProfile(UserProfile(uid = "uid-1", displayName = "Test"))
         assertTrue(saveProfileResult.isFailure)

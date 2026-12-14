@@ -1,9 +1,14 @@
 package com.repduels.app.ui.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,6 +16,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -41,6 +47,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -51,15 +60,79 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.repduels.app.ui.theme.Alabaster
 import com.repduels.app.ui.theme.Espresso
 import com.repduels.app.ui.theme.EspressoBorder
 import com.repduels.app.ui.theme.EspressoSurface
 import com.repduels.app.ui.theme.MonoSmall
+import com.repduels.app.ui.theme.Ochre
 import com.repduels.app.ui.theme.OnEspresso
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
+import com.repduels.app.ui.theme.StoneBorder
+import com.repduels.app.ui.theme.Travertine
 
 private const val SNAP_DURATION_MS = 180
+
+/**
+ * Architectural stone/espresso depth background with subtle radial gallery lighting.
+ */
+@Composable
+fun RepDuelsBackground(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit
+) {
+    val colors = RepDuelsTheme.colors
+    val baseColor = colors.background
+    val topGlow = if (colors.isDark) {
+        EspressoSurface.copy(alpha = 0.85f)
+    } else {
+        Color(0xFFF8F4EC)
+    }
+    val stoneWash = if (colors.isDark) {
+        Ochre.copy(alpha = 0.06f)
+    } else {
+        Travertine.copy(alpha = 0.72f)
+    }
+    val bottomDepth = if (colors.isDark) {
+        Color(0xFF100E0C)
+    } else {
+        StoneBorder.copy(alpha = 0.22f)
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(baseColor)
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colors = listOf(topGlow, baseColor, bottomDepth)
+                )
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(stoneWash, Color.Transparent),
+                    center = Offset(size.width * 0.88f, size.height * 0.12f),
+                    radius = size.maxDimension * 0.65f
+                ),
+                radius = size.maxDimension * 0.65f,
+                center = Offset(size.width * 0.88f, size.height * 0.12f)
+            )
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(bottomDepth, Color.Transparent),
+                    center = Offset(size.width * 0.15f, size.height * 0.85f),
+                    radius = size.maxDimension * 0.55f
+                ),
+                radius = size.maxDimension * 0.55f,
+                center = Offset(size.width * 0.15f, size.height * 0.85f)
+            )
+        }
+        content()
+    }
+}
 
 @Composable
 fun PrimaryButton(
@@ -80,11 +153,20 @@ fun PrimaryButton(
         label = "primaryBtnBg"
     )
     val widthModifier = if (fullWidth) Modifier.fillMaxWidth() else Modifier
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed && enabled && !loading) 0.985f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "primaryBtnScale"
+    )
 
     Button(
         onClick = onClick,
         modifier = modifier
             .then(widthModifier)
+            .scale(pressScale)
             .defaultMinSize(minHeight = 52.dp),
         enabled = enabled && !loading,
         interactionSource = interactionSource,
@@ -302,6 +384,12 @@ fun GalleryCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .animateContentSize(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            )
             .clip(RepDuelsShapes.Medium)
             .then(clickModifier),
         shape = RepDuelsShapes.Medium,
@@ -346,6 +434,12 @@ fun InverseCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .animateContentSize(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            )
             .clip(RepDuelsShapes.Large)
             .then(clickModifier),
         shape = RepDuelsShapes.Large,

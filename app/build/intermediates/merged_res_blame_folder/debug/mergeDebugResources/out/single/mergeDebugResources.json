@@ -1,0 +1,58 @@
+[
+    {
+        "merged": "C:\\Users\\AKSHANSH\\.gradle\\daemon\\8.14\\com.repduels.app-debug-75:\\font_lato_bold.ttf.flat",
+        "source": "C:\\Users\\AKSHANSH\\.gradle\\daemon\\8.14\\com.repduels.app-main-77:\\font\\lato_bold.ttf"
+    },
+    {
+        "merged": "com.repduels.app-debug-75:/font_cormorant_garamond_bold_italic.ttf.flat",
+        "source": "com.repduels.app-main-77:/font/cormorant_garamond_bold_italic.ttf"
+    },
+    {
+        "merged": "com.repduels.app-debug-75:/font_lato_bold.ttf.flat",
+        "source": "com.repduels.app-main-77:/font/lato_bold.ttf"
+    },
+    {
+        "merged": "C:\\Users\\AKSHANSH\\.gradle\\daemon\\8.14\\com.repduels.app-debug-75:\\drawable_repduels_logo.png.flat",
+        "source": "C:\\Users\\AKSHANSH\\.gradle\\daemon\\8.14\\com.repduels.app-main-77:\\drawable\\repduels_logo.png"
+    },
+    {
+        "merged": "com.repduels.app-debug-75:/drawable_repduels_logo.png.flat",
+        "source": "com.repduels.app-main-77:/drawable/repduels_logo.png"
+    },
+    {
+        "merged": "C:\\Users\\AKSHANSH\\.gradle\\daemon\\8.14\\com.repduels.app-debug-75:\\font_cormorant_garamond_bold.ttf.flat",
+        "source": "C:\\Users\\AKSHANSH\\.gradle\\daemon\\8.14\\com.repduels.app-main-77:\\font\\cormorant_garamond_bold.ttf"
+    },
+    {
+        "merged": "C:\\Users\\AKSHANSH\\.gradle\\daemon\\8.14\\com.repduels.app-debug-75:\\font_spline_sans_mono_medium.ttf.flat",
+        "source": "C:\\Users\\AKSHANSH\\.gradle\\daemon\\8.14\\com.repduels.app-main-77:\\font\\spline_sans_mono_medium.ttf"
+    },
+    {
+        "merged": "C:\\Users\\AKSHANSH\\.gradle\\daemon\\8.14\\com.repduels.app-debug-75:\\font_spline_sans_mono_semibold.ttf.flat",
+        "source": "C:\\Users\\AKSHANSH\\.gradle\\daemon\\8.14\\com.repduels.app-main-77:\\font\\spline_sans_mono_semibold.ttf"
+    },
+    {
+        "merged": "C:\\Users\\AKSHANSH\\.gradle\\daemon\\8.14\\com.repduels.app-debug-75:\\font_lato_regular.ttf.flat",
+        "source": "C:\\Users\\AKSHANSH\\.gradle\\daemon\\8.14\\com.repduels.app-main-77:\\font\\lato_regular.ttf"
+    },
+    {
+        "merged": "com.repduels.app-debug-75:/font_lato_regular.ttf.flat",
+        "source": "com.repduels.app-main-77:/font/lato_regular.ttf"
+    },
+    {
+        "merged": "com.repduels.app-debug-75:/font_spline_sans_mono_medium.ttf.flat",
+        "source": "com.repduels.app-main-77:/font/spline_sans_mono_medium.ttf"
+    },
+    {
+        "merged": "com.repduels.app-debug-75:/font_spline_sans_mono_semibold.ttf.flat",
+        "source": "com.repduels.app-main-77:/font/spline_sans_mono_semibold.ttf"
+    },
+    {
+        "merged": "com.repduels.app-debug-75:/font_cormorant_garamond_bold.ttf.flat",
+        "source": "com.repduels.app-main-77:/font/cormorant_garamond_bold.ttf"
+    },
+    {
+        "merged": "C:\\Users\\AKSHANSH\\.gradle\\daemon\\8.14\\com.repduels.app-debug-75:\\font_cormorant_garamond_bold_italic.ttf.flat",
+        "source": "C:\\Users\\AKSHANSH\\.gradle\\daemon\\8.14\\com.repduels.app-main-77:\\font\\cormorant_garamond_bold_italic.ttf"
+    }
+]

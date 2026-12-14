@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.repduels.app.ThemeRenderingTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-14T14:47:18.348Z" hostname="LAPTOP-HRQ7VRM3" time="0.369">
+  <properties/>
+  <testcase name="sharedComponentsAndNavDock_renderAndRespondInLightTheme" classname="com.repduels.app.ThemeRenderingTest" time="0.17"/>
+  <testcase name="sharedComponentsAndNavDock_renderAndRespondInDarkTheme" classname="com.repduels.app.ThemeRenderingTest" time="0.115"/>
+  <testcase name="darkTheme_setsEspressoPaletteTokens" classname="com.repduels.app.ThemeRenderingTest" time="0.042"/>
+  <testcase name="lightTheme_setsAlabasterPaletteTokens" classname="com.repduels.app.ThemeRenderingTest" time="0.042"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

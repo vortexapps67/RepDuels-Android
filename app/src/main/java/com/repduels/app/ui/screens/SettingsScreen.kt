@@ -2,10 +2,14 @@ package com.repduels.app.ui.screens
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,9 +30,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,17 +51,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import coil.compose.AsyncImage
 import com.repduels.app.data.FirebaseRepository
 import com.repduels.app.data.PreferencesRepository
+import com.repduels.app.ui.components.AvatarBadge
 import com.repduels.app.ui.components.GalleryCard
 import com.repduels.app.ui.components.IconCircleButton
 import com.repduels.app.ui.components.MinimalDivider
@@ -83,6 +92,10 @@ fun SettingsScreen(
     val prefs by PreferencesRepository.preferences.collectAsState()
 
     var athleteHandle by remember { mutableStateOf("ATHLETE") }
+    var avatarUrl by remember { mutableStateOf<String?>(null) }
+    var localAvatarUri by remember { mutableStateOf<Uri?>(null) }
+    var avatarUploading by remember { mutableStateOf(false) }
+    var avatarMessage by remember { mutableStateOf<String?>(null) }
     var hasCameraPermission by remember {
         mutableStateOf(
             runCatching {
@@ -99,6 +112,35 @@ fun SettingsScreen(
     }
 
     val uid = FirebaseRepository.currentUser?.uid
+    val avatarPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        if (uid.isNullOrBlank() || !FirebaseRepository.isConfigured) {
+            avatarMessage = "Sign in with Firebase configured to upload an avatar."
+            return@rememberLauncherForActivityResult
+        }
+        localAvatarUri = uri
+        scope.launch {
+            avatarUploading = true
+            avatarMessage = "Uploading portrait..."
+            try {
+                FirebaseRepository.uploadAvatar(context, uid, uri)
+                    .onSuccess { url ->
+                        avatarUrl = url
+                        localAvatarUri = null
+                        avatarMessage = "Profile picture updated."
+                    }
+                    .onFailure { err ->
+                        localAvatarUri = null
+                        avatarMessage = err.localizedMessage ?: "Avatar upload failed."
+                    }
+            } finally {
+                avatarUploading = false
+            }
+        }
+    }
+
     LaunchedEffect(uid) {
         if (!uid.isNullOrBlank()) {
             val loaded = runCatching { FirebaseRepository.getUserProfile(uid) }.getOrNull()
@@ -108,6 +150,8 @@ fun SettingsScreen(
             if (!name.isNullOrBlank()) {
                 athleteHandle = name.trim().removePrefix("@").uppercase()
             }
+            avatarUrl = loaded?.resolvedPhotoUrl()?.ifBlank { null }
+                ?: FirebaseRepository.currentUser?.photoUrl?.toString()?.ifBlank { null }
         }
     }
 
@@ -170,6 +214,87 @@ fun SettingsScreen(
                 .padding(horizontal = 20.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
+            // Section 0: Athlete Portrait
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionHeader(title = "ATHLETE IDENTITY", trailingLabel = "@$athleteHandle")
+                GalleryCard {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = !avatarUploading) {
+                                avatarPickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            }
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                if (localAvatarUri != null) {
+                                    AsyncImage(
+                                        model = localAvatarUri,
+                                        contentDescription = athleteHandle,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .size(44.dp)
+                                            .clip(RepDuelsShapes.Circle)
+                                            .border(1.dp, colors.border, RepDuelsShapes.Circle)
+                                    )
+                                } else {
+                                    AvatarBadge(
+                                        name = athleteHandle,
+                                        imageUrl = avatarUrl,
+                                        size = 44.dp
+                                    )
+                                }
+                                Column {
+                                    Text(
+                                        text = "CHANGE PROFILE PICTURE",
+                                        style = MonoSmall,
+                                        color = colors.onSurface
+                                    )
+                                    Text(
+                                        text = if (avatarUploading) "Uploading to gallery..." else "Tap to choose a new portrait",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            if (avatarUploading) {
+                                CircularProgressIndicator(
+                                    color = colors.primary,
+                                    strokeWidth = 2.dp,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Outlined.CameraAlt,
+                                    contentDescription = "Change Profile Picture",
+                                    tint = colors.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                        AnimatedVisibility(visible = !avatarMessage.isNullOrBlank()) {
+                            Text(
+                                text = avatarMessage.orEmpty(),
+                                style = MonoSmall,
+                                color = colors.primary
+                            )
+                        }
+                    }
+                }
+            }
+
             // Section 1: Pose & Camera
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionHeader(title = "POSE & CAMERA", trailingLabel = "OPTICAL AI")

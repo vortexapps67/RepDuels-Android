@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.repduels.app.ScreenStateTransitionTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-14T14:47:16.363Z" hostname="LAPTOP-HRQ7VRM3" time="1.981">
+  <properties/>
+  <testcase name="matchmakingScreen_modeChipsAndOnlineOfflineSwitcherUpdateState" classname="com.repduels.app.ScreenStateTransitionTest" time="0.355"/>
+  <testcase name="settingsScreen_darkThemeToggleUpdatesPreferencesAndCallback" classname="com.repduels.app.ScreenStateTransitionTest" time="0.13"/>
+  <testcase name="landingScreen_darkTheme_rendersCleanly" classname="com.repduels.app.ScreenStateTransitionTest" time="0.081"/>
+  <testcase name="questsScreen_claimRewardUpdatesXpAndClaimedState" classname="com.repduels.app.ScreenStateTransitionTest" time="0.115"/>
+  <testcase name="landingScreen_lightTheme_invokesCtaCallbacks" classname="com.repduels.app.ScreenStateTransitionTest" time="0.095"/>
+  <testcase name="challengeInviteScreen_modeAndRepTargetUpdateStateCleanly" classname="com.repduels.app.ScreenStateTransitionTest" time="0.347"/>
+  <testcase name="authScreen_modeToggleValidationAndGuestFallback" classname="com.repduels.app.ScreenStateTransitionTest" time="0.562"/>
+  <testcase name="dashboardScreen_onlineOfflineToggleCyclesTargetRepsAndInvokesActions" classname="com.repduels.app.ScreenStateTransitionTest" time="0.184"/>
+  <testcase name="resultsScreen_rendersOutcomeTelemetryAndOfflineAiCoachFallback" classname="com.repduels.app.ScreenStateTransitionTest" time="0.112"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

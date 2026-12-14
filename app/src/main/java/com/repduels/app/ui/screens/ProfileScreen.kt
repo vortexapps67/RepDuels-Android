@@ -1,7 +1,10 @@
 package com.repduels.app.ui.screens
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,6 +54,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.repduels.app.data.FirebaseRepository
 import com.repduels.app.data.MatchResult
 import com.repduels.app.data.PreferencesRepository
@@ -69,9 +73,7 @@ import com.repduels.app.ui.theme.MonoMedium
 import com.repduels.app.ui.theme.MonoSmall
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -100,38 +102,35 @@ fun ProfileScreen(
     var workouts by remember { mutableStateOf<List<WorkoutSession>>(emptyList()) }
     var avatarUploading by remember { mutableStateOf(false) }
     var avatarMessage by remember { mutableStateOf<String?>(null) }
+    var localAvatarUri by remember { mutableStateOf<Uri?>(null) }
 
     val uid = FirebaseRepository.currentUser?.uid
 
     val avatarPickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
+        contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         if (uid.isNullOrBlank() || !FirebaseRepository.isConfigured) {
             avatarMessage = "Sign in with Firebase configured to upload an avatar."
             return@rememberLauncherForActivityResult
         }
+        localAvatarUri = uri
         scope.launch {
             avatarUploading = true
-            avatarMessage = null
-            val bytes = withContext(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                }.getOrNull()
-            }
-            if (bytes == null || bytes.isEmpty()) {
+            avatarMessage = "Uploading portrait..."
+            try {
+                val uploadResult = FirebaseRepository.uploadAvatar(context, uid, uri)
+                uploadResult.onSuccess { url ->
+                    profile = profile.copy(photoUrl = url, photoURL = url)
+                    localAvatarUri = null
+                    avatarMessage = "Profile picture updated."
+                }.onFailure { err ->
+                    localAvatarUri = null
+                    avatarMessage = err.localizedMessage ?: "Avatar upload failed."
+                }
+            } finally {
                 avatarUploading = false
-                avatarMessage = "Could not read selected image."
-                return@launch
             }
-            val uploadResult = FirebaseRepository.uploadAvatar(uid, bytes)
-            uploadResult.onSuccess { url ->
-                profile = profile.copy(photoUrl = url, photoURL = url)
-                avatarMessage = "Avatar updated."
-            }.onFailure { err ->
-                avatarMessage = err.message ?: "Avatar upload failed."
-            }
-            avatarUploading = false
         }
     }
 
@@ -303,15 +302,29 @@ fun ProfileScreen(
                                     modifier = Modifier
                                         .clip(RepDuelsShapes.Circle)
                                         .clickable(enabled = !avatarUploading) {
-                                            avatarPickerLauncher.launch("image/*")
+                                            avatarPickerLauncher.launch(
+                                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                            )
                                         },
                                     contentAlignment = Alignment.BottomEnd
                                 ) {
-                                    AvatarBadge(
-                                        name = profile.displayName,
-                                        imageUrl = profile.resolvedPhotoUrl().ifBlank { null },
-                                        size = 58.dp
-                                    )
+                                    if (localAvatarUri != null) {
+                                        AsyncImage(
+                                            model = localAvatarUri,
+                                            contentDescription = profile.displayName,
+                                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                            modifier = Modifier
+                                                .size(58.dp)
+                                                .clip(RepDuelsShapes.Circle)
+                                                .border(1.dp, colors.border, RepDuelsShapes.Circle)
+                                        )
+                                    } else {
+                                        AvatarBadge(
+                                            name = profile.displayName,
+                                            imageUrl = profile.resolvedPhotoUrl().ifBlank { null },
+                                            size = 58.dp
+                                        )
+                                    }
                                     Box(
                                         modifier = Modifier
                                             .size(22.dp)
@@ -362,13 +375,24 @@ fun ProfileScreen(
                             )
                         }
 
-                        if (!avatarMessage.isNullOrBlank()) {
+                        AnimatedVisibility(visible = !avatarMessage.isNullOrBlank()) {
                             Text(
-                                text = avatarMessage!!,
+                                text = avatarMessage.orEmpty(),
                                 style = MonoSmall,
                                 color = colors.primary
                             )
                         }
+
+                        SecondaryButton(
+                            label = if (avatarUploading) "UPLOADING PORTRAIT..." else "CHANGE PROFILE PICTURE",
+                            enabled = !avatarUploading,
+                            icon = Icons.Outlined.CameraAlt,
+                            onClick = {
+                                avatarPickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            }
+                        )
 
                         MinimalDivider()
 

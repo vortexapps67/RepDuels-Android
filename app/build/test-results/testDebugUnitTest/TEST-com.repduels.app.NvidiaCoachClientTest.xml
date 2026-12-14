@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.repduels.app.NvidiaCoachClientTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-14T14:47:11.404Z" hostname="LAPTOP-HRQ7VRM3" time="0.371">
+  <properties/>
+  <testcase name="analyzeDuel_blankApiKeyFailsWithoutCallingTransport" classname="com.repduels.app.NvidiaCoachClientTest" time="0.068"/>
+  <testcase name="analyzeDuel_nonJsonModelContent_fallsBackSafelyWithinSuccessOrHandledResult" classname="com.repduels.app.NvidiaCoachClientTest" time="0.042"/>
+  <testcase name="analyzeDuel_malformedEnvelope_returnsFailureSafely" classname="com.repduels.app.NvidiaCoachClientTest" time="0.036"/>
+  <testcase name="analyzeDuel_non200HttpError_returnsFailureSafely" classname="com.repduels.app.NvidiaCoachClientTest" time="0.035"/>
+  <testcase name="chatWithCoach_sendsHistoryAndReturnsAssistantReply" classname="com.repduels.app.NvidiaCoachClientTest" time="0.049"/>
+  <testcase name="reviewExercises_fallsBackAcrossModelsOn404And5xx_andReturnsCleanFallbackOnTotalFailure" classname="com.repduels.app.NvidiaCoachClientTest" time="0.04"/>
+  <testcase name="analyzeDuel_http200_verifiesRequestAndParsesCoachFeedback" classname="com.repduels.app.NvidiaCoachClientTest" time="0.037"/>
+  <testcase name="reviewExercises_succeedsOnFallbackModel_parsesStructuredCoachResult" classname="com.repduels.app.NvidiaCoachClientTest" time="0.033"/>
+  <testcase name="chatWithCoach_blankKeyFailsWithoutTransport" classname="com.repduels.app.NvidiaCoachClientTest" time="0.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

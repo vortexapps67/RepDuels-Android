@@ -1,10 +1,14 @@
 package com.repduels.app.data
 
+import android.app.Activity
 import android.content.Context
+import android.net.Uri
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.OAuthProvider
+import com.google.firebase.auth.userProfileChangeRequest
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -13,7 +17,9 @@ import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.storage.FirebaseStorage
 import com.repduels.app.BuildConfig
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 
 object FirebaseRepository {
 
@@ -121,6 +127,53 @@ object FirebaseRepository {
         }
     }
 
+    suspend fun signInWithGoogle(activity: Activity): Result<FirebaseUser> {
+        val auth = authOrNull
+            ?: return Result.failure(IllegalStateException("Firebase is not configured"))
+        return runCatching {
+            val provider = OAuthProvider.newBuilder("google.com")
+            val result = auth.startActivityForSignInWithProvider(activity, provider.build()).await()
+            val user = result.user ?: error("Google sign-in returned no user")
+            ensureUserProfileExists(user)
+            user
+        }
+    }
+
+    private suspend fun ensureUserProfileExists(user: FirebaseUser) {
+        val existing = getUserProfile(user.uid)
+        val displayName = user.displayName?.takeIf { it.isNotBlank() } ?: "Athlete"
+        val email = user.email.orEmpty()
+        val photo = user.photoUrl?.toString().orEmpty()
+        val now = System.currentTimeMillis()
+
+        if (existing == null) {
+            val profile = UserProfile(
+                uid = user.uid,
+                displayName = displayName,
+                email = email,
+                photoUrl = photo,
+                photoURL = photo,
+                country = "Global",
+                elo = 1000,
+                rankTitle = calculateRankTitle(1000),
+                createdAt = now,
+                updatedAt = now
+            )
+            runCatching { saveUserProfile(profile) }
+            runCatching {
+                databaseOrNull?.reference?.child("users")?.child(user.uid)?.updateChildren(
+                    mapOf(
+                        "uid" to user.uid,
+                        "displayName" to displayName,
+                        "photoURL" to photo,
+                        "elo" to 1000,
+                        "updatedAt" to now
+                    )
+                )?.await()
+            }
+        }
+    }
+
     suspend fun signUpWithEmail(
         email: String,
         password: String,
@@ -223,32 +276,65 @@ object FirebaseRepository {
         }
     }
 
+    suspend fun uploadAvatar(context: Context, uid: String, imageUri: Uri): Result<String> {
+        val storage = storageOrNull
+            ?: return Result.failure(IllegalStateException("Firebase Storage is not configured"))
+        if (uid.isBlank()) {
+            return Result.failure(IllegalArgumentException("Invalid avatar upload parameters"))
+        }
+        val bytes = withContext(Dispatchers.IO) {
+            runCatching {
+                context.contentResolver.openInputStream(imageUri)?.use { it.readBytes() }
+            }.getOrNull()
+        }
+        if (bytes == null || bytes.isEmpty()) {
+            return Result.failure(IllegalArgumentException("Unable to read image from URI"))
+        }
+        return uploadAvatarWithStorage(storage, uid, bytes)
+    }
+
     suspend fun uploadAvatar(uid: String, imageBytes: ByteArray): Result<String> {
         val storage = storageOrNull
             ?: return Result.failure(IllegalStateException("Firebase Storage is not configured"))
         if (uid.isBlank() || imageBytes.isEmpty()) {
             return Result.failure(IllegalArgumentException("Invalid avatar upload parameters"))
         }
-        return runCatching {
-            val ref = storage.reference.child("avatars/$uid.jpg")
-            ref.putBytes(imageBytes).await()
-            val downloadUrl = ref.downloadUrl.await().toString()
+        return uploadAvatarWithStorage(storage, uid, imageBytes)
+    }
 
-            firestoreOrNull?.let { fs ->
-                val photoPatch = mapOf(
-                    "photoURL" to downloadUrl,
-                    "photoUrl" to downloadUrl,
-                    "updatedAt" to System.currentTimeMillis()
-                )
-                runCatching {
-                    fs.collection("users").document(uid).set(photoPatch, SetOptions.merge()).await()
-                }
-                runCatching {
-                    fs.collection("leaderboard").document(uid).set(photoPatch, SetOptions.merge()).await()
-                }
+    private suspend fun uploadAvatarWithStorage(
+        storage: FirebaseStorage,
+        uid: String,
+        imageBytes: ByteArray
+    ): Result<String> = runCatching {
+        val ref = storage.reference.child("avatars/$uid.jpg")
+        ref.putBytes(imageBytes).await()
+        val downloadUrl = ref.downloadUrl.await().toString()
+
+        firestoreOrNull?.let { fs ->
+            val photoPatch = mapOf(
+                "photoURL" to downloadUrl,
+                "photoUrl" to downloadUrl,
+                "updatedAt" to System.currentTimeMillis()
+            )
+            runCatching {
+                fs.collection("users").document(uid).set(photoPatch, SetOptions.merge()).await()
             }
-            downloadUrl
+            runCatching {
+                fs.collection("leaderboard").document(uid).set(photoPatch, SetOptions.merge()).await()
+            }
         }
+
+        val user = authOrNull?.currentUser
+        if (user != null && user.uid == uid) {
+            runCatching {
+                val updates = userProfileChangeRequest {
+                    photoUri = Uri.parse(downloadUrl)
+                }
+                user.updateProfile(updates).await()
+            }
+        }
+        downloadUrl
     }
 
     suspend fun getLeaderboard(limit: Long = 50): List<LeaderboardEntry> {

@@ -1,6 +1,9 @@
 package com.repduels.app.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -103,13 +106,13 @@ fun AboutScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp)
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             // Brand Monograph & Philosophy
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.repduels_logo),
@@ -246,6 +249,48 @@ fun AboutScreen(
                     body = "Built with Jetpack Compose, CameraX, Google MediaPipe Tasks Vision, Stream WebRTC Android, Coil, and Firebase Android SDKs under Apache 2.0 & BSD-style open-source licenses."
                 )
             }
+
+            // Studio Credit Card — Octa Devs
+            InverseCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "STUDIO · ENGINEERING & DESIGN",
+                            style = MonoSmall,
+                            color = StoneBorder
+                        )
+                        StatusPill(
+                            text = "OCTA DEVS",
+                            containerColor = colors.primary,
+                            contentColor = colors.onPrimary
+                        )
+                    }
+                    Text(
+                        text = buildAnnotatedString {
+                            append("Developed by ")
+                            withStyle(SpanStyle(fontStyle = FontStyle.Italic, color = colors.primary)) {
+                                append("Octa Devs")
+                            }
+                        },
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = OnEspresso
+                    )
+                    Text(
+                        text = "Crafted with precision on-device computer vision, low-latency WebRTC, and Fine Art Athletic Gallery typography.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = StoneBorder
+                    )
+                }
+            }
         }
 
         // Bottom CTA
@@ -274,8 +319,9 @@ private fun AboutExpandableRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .animateContentSize(animationSpec = tween(220, easing = FastOutSlowInEasing))
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .padding(horizontal = 16.dp, vertical = 16.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

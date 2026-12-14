@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.FactCheck
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.CloudOff
@@ -94,6 +95,7 @@ fun DashboardScreen(
     onViewLeaderboardClick: () -> Unit,
     onViewProfileClick: () -> Unit,
     onOpenAiCoach: () -> Unit,
+    onOpenExerciseReviewer: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val colors = RepDuelsTheme.colors
@@ -145,7 +147,7 @@ fun DashboardScreen(
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(colors.background)
+            .background(Color.Transparent)
             .statusBarsPadding(),
         contentPadding = PaddingValues(
             start = 20.dp,
@@ -157,7 +159,33 @@ fun DashboardScreen(
     ) {
         // Top Header
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                // Row 1: Full-width season + @username + ELO pill so @username never truncates
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "SEASON 01 · $handleLabel",
+                        style = MonoSmall,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 10.dp)
+                            .clickable(onClick = onViewProfileClick)
+                    )
+                    StatusPill(
+                        text = "ELO ${profile.elo}",
+                        containerColor = colors.inverseSurface,
+                        contentColor = colors.inverseOnSurface,
+                        modifier = Modifier.clickable(onClick = onViewProfileClick)
+                    )
+                }
+
+                // Row 2: Brand logo + The Arena + AI Coach pill
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -175,65 +203,46 @@ fun DashboardScreen(
                             contentDescription = "RepDuels logo",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
-                                .size(44.dp)
+                                .size(42.dp)
                                 .clip(RepDuelsShapes.Circle)
                                 .border(1.dp, colors.border, RepDuelsShapes.Circle)
                         )
-                        Column {
-                            Text(
-                                text = "SEASON 01 · $handleLabel",
-                                style = MonoSmall,
-                                color = colors.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = buildAnnotatedString {
-                                    withStyle(SpanStyle(color = colors.onSurface)) { append("The ") }
-                                    withStyle(SpanStyle(color = colors.primary, fontStyle = FontStyle.Italic)) { append("Arena") }
-                                },
-                                style = MaterialTheme.typography.headlineMedium
-                            )
-                        }
+                        Text(
+                            text = buildAnnotatedString {
+                                withStyle(SpanStyle(color = colors.onSurface)) { append("The ") }
+                                withStyle(SpanStyle(color = colors.primary, fontStyle = FontStyle.Italic)) { append("Arena") }
+                            },
+                            style = MaterialTheme.typography.headlineMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    Surface(
+                        modifier = Modifier
+                            .clip(RepDuelsShapes.Full)
+                            .clickable(onClick = onOpenAiCoach),
+                        shape = RepDuelsShapes.Full,
+                        color = colors.surfaceVariant,
+                        border = BorderStroke(1.dp, colors.border)
                     ) {
-                        Surface(
-                            modifier = Modifier
-                                .clip(RepDuelsShapes.Full)
-                                .clickable(onClick = onOpenAiCoach),
-                            shape = RepDuelsShapes.Full,
-                            color = colors.surfaceVariant,
-                            border = BorderStroke(1.dp, colors.border)
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.AutoAwesome,
-                                    contentDescription = "AI Coach",
-                                    tint = colors.primary,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Text(
-                                    text = "AI COACH",
-                                    style = MonoSmall,
-                                    color = colors.onSurface
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Outlined.AutoAwesome,
+                                contentDescription = "AI Coach",
+                                tint = colors.primary,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                text = "AI COACH",
+                                style = MonoSmall,
+                                color = colors.onSurface
+                            )
                         }
-
-                        StatusPill(
-                            text = "ELO ${profile.elo}",
-                            containerColor = colors.inverseSurface,
-                            contentColor = colors.inverseOnSurface,
-                            modifier = Modifier.clickable(onClick = onViewProfileClick)
-                        )
                     }
                 }
                 MinimalDivider()
@@ -418,6 +427,63 @@ fun DashboardScreen(
                     onClick = { PreferencesRepository.cycleTargetReps() },
                     modifier = Modifier.weight(1f)
                 )
+            }
+        }
+
+        // Exercise Reviewer Quick-Launch Card
+        item {
+            GalleryCard(
+                onClick = onOpenExerciseReviewer,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RepDuelsShapes.Circle)
+                                .background(colors.primary.copy(alpha = 0.12f))
+                                .border(1.dp, colors.primary.copy(alpha = 0.3f), RepDuelsShapes.Circle),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.FactCheck,
+                                contentDescription = "Exercise Reviewer",
+                                tint = colors.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "AI EXERCISE REVIEWER",
+                                style = MonoSmall,
+                                color = colors.primary
+                            )
+                            Text(
+                                text = "Log sets & get NVIDIA form insights",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    StatusPill(
+                        text = "REVIEW ↗",
+                        containerColor = colors.inverseSurface,
+                        contentColor = colors.inverseOnSurface
+                    )
+                }
             }
         }
 

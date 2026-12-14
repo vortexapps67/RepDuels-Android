@@ -35,7 +35,8 @@ data class RepDuelsColors(
     val onSuccess: Color,
     val error: Color,
     val onError: Color,
-    val isDark: Boolean
+    val isDark: Boolean,
+    val specularHighlight: Color = if (isDark) Color(0x28F2EDE4) else Color(0xB8FFFFFF)
 )
 
 val LightRepDuelsColors = RepDuelsColors(
