@@ -12,9 +12,11 @@
 
     <application
         android:allowBackup="true"
-        android:label="RepDuels"
+        android:icon="@drawable/repduels_logo"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/repduels_logo"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@style/Theme.RepDuels">
 
         <activity
             android:name=".MainActivity"

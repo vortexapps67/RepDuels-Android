@@ -3,59 +3,111 @@ package com.repduels.app.ui.screens
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddAPhoto
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.AddAPhoto
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.repduels.app.R
 import com.repduels.app.data.FirebaseRepository
-import com.repduels.app.ui.theme.ErrorColor
-import com.repduels.app.ui.theme.OnPrimary
-import com.repduels.app.ui.theme.Primary
+import com.repduels.app.ui.components.GalleryCard
+import com.repduels.app.ui.components.IconCircleButton
+import com.repduels.app.ui.components.MinimalDivider
+import com.repduels.app.ui.components.PrimaryButton
+import com.repduels.app.ui.components.SecondaryButton
+import com.repduels.app.ui.components.StatusPill
+import com.repduels.app.ui.components.TertiaryButton
+import com.repduels.app.ui.theme.MonoMedium
+import com.repduels.app.ui.theme.MonoSmall
+import com.repduels.app.ui.theme.RepDuelsShapes
+import com.repduels.app.ui.theme.RepDuelsTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val COUNTRIES = listOf(
-    "United States", "United Kingdom", "Canada", "India",
-    "Germany", "Australia", "Japan", "Brazil", "France", "Global"
+    "Global", "United States", "United Kingdom", "Canada", "India",
+    "Germany", "Australia", "Japan", "Brazil", "France"
 )
 
 @Composable
 fun AuthScreen(
     onAuthSuccess: () -> Unit,
     onGuestContinue: () -> Unit,
+    onNavigateBack: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    var isSignUp by remember { mutableStateOf(false) }
+    val colors = RepDuelsTheme.colors
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val scrollState = rememberScrollState()
+
+    var isSignUp by remember { mutableStateOf(true) }
+    var handle by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var username by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
     var selectedCountry by remember { mutableStateOf("Global") }
     var countryMenuExpanded by remember { mutableStateOf(false) }
     var avatarUri by remember { mutableStateOf<Uri?>(null) }
     var isLoading by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
-
-    val scope = rememberCoroutineScope()
-    val scrollState = rememberScrollState()
 
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -63,269 +115,430 @@ fun AuthScreen(
         avatarUri = uri
     }
 
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = colors.background,
+        unfocusedContainerColor = colors.background,
+        focusedBorderColor = colors.primary,
+        unfocusedBorderColor = colors.border,
+        focusedTextColor = colors.onSurface,
+        unfocusedTextColor = colors.onSurface,
+        cursorColor = colors.primary,
+        focusedLeadingIconColor = colors.primary,
+        unfocusedLeadingIconColor = colors.onSurfaceVariant
+    )
+
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(scrollState)
-            .padding(horizontal = 24.dp, vertical = 32.dp)
+            .background(colors.background)
             .statusBarsPadding()
-            .navigationBarsPadding(),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .navigationBarsPadding()
+            .verticalScroll(scrollState)
+            .padding(horizontal = 20.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
-            text = if (isSignUp) "Create Athlete Profile" else "Welcome Back",
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = if (isSignUp) "Join the global 1v1 push-up arena." else "Sign in to track your ELO & match history.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Mode Toggle
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .padding(4.dp)
-        ) {
-            listOf(false to "Sign In", true to "Sign Up").forEach { (signUpMode, label) ->
-                val selected = isSignUp == signUpMode
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant)
-                        .clickable {
-                            isSignUp = signUpMode
-                            errorMessage = null
-                        }
-                        .padding(vertical = 10.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (selected) Primary else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        if (isSignUp) {
-            // Avatar Upload
-            Box(
-                modifier = Modifier
-                    .size(88.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .border(2.dp, Primary.copy(alpha = 0.4f), CircleShape)
-                    .clickable { imagePicker.launch("image/*") },
-                contentAlignment = Alignment.Center
+        // Top Header + Mode Switcher + Serif Heading
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                if (avatarUri != null) {
-                    AsyncImage(
-                        model = avatarUri,
-                        contentDescription = "Selected avatar",
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                } else {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            imageVector = Icons.Default.AddAPhoto,
-                            contentDescription = "Upload avatar",
-                            tint = Primary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
+                IconCircleButton(
+                    onClick = onNavigateBack,
+                    icon = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Go back"
+                )
+                Image(
+                    painter = painterResource(id = R.drawable.repduels_logo),
+                    contentDescription = "RepDuels logo",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(RepDuelsShapes.Circle)
+                        .border(1.dp, colors.border, RepDuelsShapes.Circle)
+                )
+                StatusPill(text = "BETA WAVE 03")
+            }
+
+            // Mode Switcher Pill
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RepDuelsShapes.Full)
+                    .background(colors.surfaceVariant)
+                    .border(1.dp, colors.border, RepDuelsShapes.Full)
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                listOf(true to "CLAIM HANDLE", false to "ENTER ARENA").forEach { (signUpMode, label) ->
+                    val selected = isSignUp == signUpMode
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RepDuelsShapes.Full)
+                            .background(if (selected) colors.inverseSurface else Color.Transparent)
+                            .clickable {
+                                isSignUp = signUpMode
+                                errorMessage = null
+                            }
+                            .padding(vertical = 10.dp, horizontal = 12.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Text(
-                            text = "Avatar",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = label,
+                            style = MonoSmall,
+                            color = if (selected) colors.inverseOnSurface else colors.onSurfaceVariant,
+                            maxLines = 1
                         )
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
-
-            OutlinedTextField(
-                value = username,
-                onValueChange = { username = it },
-                label = { Text("Username") },
-                leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
-            )
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Country Selector
-            Box(modifier = Modifier.fillMaxWidth()) {
-                OutlinedTextField(
-                    value = selectedCountry,
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text("Country / Region") },
-                    trailingIcon = {
-                        IconButton(onClick = { countryMenuExpanded = true }) {
-                            Icon(Icons.Default.ArrowDropDown, contentDescription = "Select country")
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = buildAnnotatedString {
+                        if (isSignUp) {
+                            withStyle(SpanStyle(color = colors.onSurface)) { append("Claim your ") }
+                            withStyle(SpanStyle(color = colors.primary, fontStyle = FontStyle.Italic)) { append("handle") }
+                        } else {
+                            withStyle(SpanStyle(color = colors.onSurface)) { append("Enter the ") }
+                            withStyle(SpanStyle(color = colors.primary, fontStyle = FontStyle.Italic)) { append("arena") }
                         }
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { countryMenuExpanded = true },
-                    shape = RoundedCornerShape(14.dp)
+                    style = MaterialTheme.typography.headlineLarge
                 )
-                DropdownMenu(
-                    expanded = countryMenuExpanded,
-                    onDismissRequest = { countryMenuExpanded = false }
-                ) {
-                    COUNTRIES.forEach { country ->
-                        DropdownMenuItem(
-                            text = { Text(country) },
-                            onClick = {
-                                selectedCountry = country
-                                countryMenuExpanded = false
-                            }
-                        )
-                    }
-                }
+                Text(
+                    text = if (isSignUp) {
+                        "Inscribe your athlete tag for Season 01 ranked matchmaking."
+                    } else {
+                        "Sign in to resume your active streak and ranked 1v1 matchmaking."
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant
+                )
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
         }
 
-        OutlinedTextField(
-            value = email,
-            onValueChange = { email = it },
-            label = { Text("Email") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Email,
-                imeAction = ImeAction.Next
-            )
-        )
+        Spacer(modifier = Modifier.height(16.dp))
 
-        Spacer(modifier = Modifier.height(12.dp))
+        // Travertine / EspressoSurface Form Card
+        GalleryCard(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                if (isSignUp) {
+                    // Avatar Picker Row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(64.dp)
+                                .clip(RepDuelsShapes.Circle)
+                                .background(colors.background)
+                                .border(1.5.dp, colors.primary.copy(alpha = 0.6f), RepDuelsShapes.Circle)
+                                .clickable { imagePicker.launch("image/*") },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (avatarUri != null) {
+                                AsyncImage(
+                                    model = avatarUri,
+                                    contentDescription = "Selected avatar",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Outlined.AddAPhoto,
+                                    contentDescription = "Pick avatar",
+                                    tint = colors.primary,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        }
 
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text("Password") },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done
-            )
-        )
-
-        if (errorMessage != null) {
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = errorMessage!!,
-                style = MaterialTheme.typography.bodySmall,
-                color = ErrorColor
-            )
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        Button(
-            onClick = {
-                if (email.isBlank() || password.length < 6) {
-                    errorMessage = "Enter a valid email and password (6+ characters)."
-                    return@Button
-                }
-                if (isSignUp && username.isBlank()) {
-                    errorMessage = "Please choose a username."
-                    return@Button
-                }
-                isLoading = true
-                errorMessage = null
-                scope.launch {
-                    try {
-                        if (isSignUp) {
-                            FirebaseRepository.signUpWithEmail(
-                                email = email.trim(),
-                                password = password,
-                                displayName = username.trim()
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "ATHLETE PORTRAIT",
+                                style = MonoSmall,
+                                color = colors.onSurfaceVariant
                             )
-                        } else {
-                            FirebaseRepository.signInWithEmail(
-                                email = email.trim(),
-                                password = password
+                            Text(
+                                text = if (avatarUri != null) "Portrait selected — tap to change" else "Tap to upload optional avatar",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant
                             )
                         }
-                        onAuthSuccess()
-                    } catch (e: Exception) {
-                        errorMessage = e.localizedMessage ?: "Authentication failed."
-                    } finally {
-                        isLoading = false
+                    }
+
+                    // @HANDLE Field
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = "@HANDLE",
+                            style = MonoSmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        OutlinedTextField(
+                            value = handle,
+                            onValueChange = {
+                                handle = it
+                                errorMessage = null
+                            },
+                            placeholder = { Text("@YOUR_HANDLE", style = MonoMedium, color = colors.onSurfaceVariant) },
+                            leadingIcon = {
+                                Icon(Icons.Outlined.Person, contentDescription = null)
+                            },
+                            singleLine = true,
+                            textStyle = MonoMedium,
+                            shape = RepDuelsShapes.Small,
+                            colors = fieldColors,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    // COUNTRY Field
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = "COUNTRY / REGION",
+                            style = MonoSmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            OutlinedTextField(
+                                value = selectedCountry,
+                                onValueChange = {},
+                                readOnly = true,
+                                leadingIcon = { Icon(Icons.Outlined.Public, contentDescription = null) },
+                                trailingIcon = {
+                                    IconButton(onClick = { countryMenuExpanded = true }) {
+                                        Icon(Icons.Outlined.ArrowDropDown, contentDescription = "Select country")
+                                    }
+                                },
+                                textStyle = MonoMedium,
+                                shape = RepDuelsShapes.Small,
+                                colors = fieldColors,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { countryMenuExpanded = true }
+                            )
+                            DropdownMenu(
+                                expanded = countryMenuExpanded,
+                                onDismissRequest = { countryMenuExpanded = false }
+                            ) {
+                                COUNTRIES.forEach { country ->
+                                    DropdownMenuItem(
+                                        text = { Text(country, style = MaterialTheme.typography.bodyMedium) },
+                                        onClick = {
+                                            selectedCountry = country
+                                            countryMenuExpanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
-            },
-            enabled = !isLoading,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Primary,
-                contentColor = OnPrimary
-            )
-        ) {
-            if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(20.dp),
-                    color = OnPrimary,
-                    strokeWidth = 2.dp
-                )
-            } else {
-                Text(
-                    text = if (isSignUp) "Create Account" else "Sign In",
-                    style = MaterialTheme.typography.labelLarge
-                )
+
+                // EMAIL Field
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "EMAIL",
+                        style = MonoSmall,
+                        color = colors.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = {
+                            email = it
+                            errorMessage = null
+                        },
+                        placeholder = { Text("athlete@repduels.io", style = MonoMedium, color = colors.onSurfaceVariant) },
+                        leadingIcon = { Icon(Icons.Outlined.Email, contentDescription = null) },
+                        singleLine = true,
+                        textStyle = MonoMedium,
+                        shape = RepDuelsShapes.Small,
+                        colors = fieldColors,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Email,
+                            imeAction = ImeAction.Next
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                // PASSWORD Field
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "PASSWORD",
+                            style = MonoSmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        Text(
+                            text = "MIN 6 CHARS",
+                            style = MonoSmall,
+                            color = colors.onSurfaceVariant
+                        )
+                    }
+                    OutlinedTextField(
+                        value = password,
+                        onValueChange = {
+                            password = it
+                            errorMessage = null
+                        },
+                        placeholder = { Text("••••••••", style = MonoMedium, color = colors.onSurfaceVariant) },
+                        leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
+                        trailingIcon = {
+                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                Icon(
+                                    imageVector = if (passwordVisible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                                    contentDescription = if (passwordVisible) "Hide password" else "Show password"
+                                )
+                            }
+                        },
+                        singleLine = true,
+                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        textStyle = MonoMedium,
+                        shape = RepDuelsShapes.Small,
+                        colors = fieldColors,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                if (!errorMessage.isNullOrBlank()) {
+                    Text(
+                        text = errorMessage!!,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.error
+                    )
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
-        TextButton(
-            onClick = {
-                isLoading = true
-                scope.launch {
-                    try {
-                        FirebaseRepository.signInAnonymously()
-                    } catch (_: Exception) {
-                        // Offline / placeholder Firebase fallback
-                    } finally {
-                        isLoading = false
-                        onGuestContinue()
-                    }
-                }
-            }
+        // Bottom Pill CTAs
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text(
-                text = "Continue as Guest",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            PrimaryButton(
+                label = if (isSignUp) "CLAIM YOUR HANDLE ↗" else "ENTER THE ARENA ↗",
+                loading = isLoading,
+                onClick = {
+                    val trimmedEmail = email.trim()
+                    val cleanHandle = handle.trim().removePrefix("@")
+                    when {
+                        trimmedEmail.isBlank() || !trimmedEmail.contains("@") -> {
+                            errorMessage = "Enter a valid email address."
+                            return@PrimaryButton
+                        }
+                        password.length < 6 -> {
+                            errorMessage = "Password must be at least 6 characters."
+                            return@PrimaryButton
+                        }
+                        isSignUp && cleanHandle.isBlank() -> {
+                            errorMessage = "Choose an athlete @handle."
+                            return@PrimaryButton
+                        }
+                        !FirebaseRepository.isConfigured -> {
+                            errorMessage = "Firebase keys not configured — use Continue as Guest for offline solo mode."
+                            return@PrimaryButton
+                        }
+                    }
+
+                    isLoading = true
+                    errorMessage = null
+                    scope.launch {
+                        try {
+                            val result = if (isSignUp) {
+                                val avatarBytes = avatarUri?.let { uri ->
+                                    withContext(Dispatchers.IO) {
+                                        runCatching {
+                                            context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                                        }.getOrNull()
+                                    }
+                                }
+                                FirebaseRepository.signUpWithEmail(
+                                    email = trimmedEmail,
+                                    password = password,
+                                    displayName = "@$cleanHandle",
+                                    country = selectedCountry,
+                                    avatarBytes = avatarBytes
+                                )
+                            } else {
+                                FirebaseRepository.signInWithEmail(
+                                    email = trimmedEmail,
+                                    password = password
+                                )
+                            }
+
+                            result.onSuccess {
+                                onAuthSuccess()
+                            }.onFailure { err ->
+                                errorMessage = err.localizedMessage ?: "Authentication failed."
+                            }
+                        } finally {
+                            isLoading = false
+                        }
+                    }
+                },
+                fullWidth = true
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(modifier = Modifier.weight(1f)) { MinimalDivider() }
+                Text(text = "OR", style = MonoSmall, color = colors.onSurfaceVariant)
+                Box(modifier = Modifier.weight(1f)) { MinimalDivider() }
+            }
+
+            SecondaryButton(
+                label = "Continue as Guest",
+                enabled = !isLoading,
+                onClick = {
+                    if (!FirebaseRepository.isConfigured) {
+                        onGuestContinue()
+                        return@SecondaryButton
+                    }
+                    isLoading = true
+                    errorMessage = null
+                    scope.launch {
+                        try {
+                            FirebaseRepository.signInAnonymously()
+                        } finally {
+                            isLoading = false
+                            onGuestContinue()
+                        }
+                    }
+                },
+                fullWidth = true
+            )
+
+            TertiaryButton(
+                label = if (isSignUp) "Already have a handle? Sign In" else "Need a handle? Claim One",
+                onClick = {
+                    isSignUp = !isSignUp
+                    errorMessage = null
+                },
+                fullWidth = true
             )
         }
     }

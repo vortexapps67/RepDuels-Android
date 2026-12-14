@@ -14,37 +14,12 @@ import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarkerResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlin.math.PI
-import kotlin.math.atan2
-
-enum class PushupState {
-    UP_POSITION,
-    DESCENDING,
-    BOTTOM_POSITION,
-    ASCENDING,
-    REP_COMPLETED
-}
-
-data class NormalizedPoint(
-    val x: Float,
-    val y: Float,
-    val visibility: Float
-)
-
-data class PushupTelemetry(
-    val repCount: Int = 0,
-    val state: PushupState = PushupState.UP_POSITION,
-    val confidence: Float = 0f,
-    val framingOk: Boolean = false,
-    val elbowAngle: Float = 180f,
-    val bodyAlignmentAngle: Float = 180f,
-    val landmarks: Map<Int, NormalizedPoint> = emptyMap(),
-    val error: String? = null
-)
 
 class PushupDetector(
     private val context: Context,
-    private val modelAssetName: String = DEFAULT_MODEL_ASSET
+    private val modelAssetName: String = DEFAULT_MODEL_ASSET,
+    initialTargetFps: Int = 60,
+    initialDepthGateAngle: Float = 90f
 ) : ImageAnalysis.Analyzer {
 
     companion object {
@@ -69,31 +44,28 @@ class PushupDetector(
             LEFT_ANKLE, RIGHT_ANKLE
         )
 
-        private const val EMA_ALPHA = 0.35f
         private const val MIN_VISIBILITY = 0.45f
-        private const val UP_ANGLE_THRESHOLD = 152f
-        private const val DESCEND_START_THRESHOLD = 142f
-        private const val BOTTOM_ANGLE_THRESHOLD = 95f
-        private const val ASCEND_START_THRESHOLD = 105f
-        private const val MIN_BODY_ALIGNMENT_ANGLE = 135f
-        private const val DEBOUNCE_FRAMES = 2
-        private const val MIN_REP_INTERVAL_MS = 450L
     }
+
+    private val stateMachine = PushupStateMachine(initialDepthGateAngle)
 
     private val _telemetry = MutableStateFlow(PushupTelemetry())
     val telemetry: StateFlow<PushupTelemetry> = _telemetry.asStateFlow()
 
+    @Volatile
+    var targetFps: Int = initialTargetFps.coerceIn(15, 60)
+
+    var depthGateAngle: Float
+        get() = stateMachine.depthGateAngle
+        set(value) {
+            stateMachine.depthGateAngle = value
+        }
+
     private var poseLandmarker: PoseLandmarker? = null
     private var initAttempted = false
 
-    private var smoothedElbowAngle: Float? = null
-    private var smoothedBodyAngle: Float? = null
-    private var currentState: PushupState = PushupState.UP_POSITION
-    private var repCount: Int = 0
-    private var lastRepTimestampMs: Long = 0L
-
-    private var pendingState: PushupState? = null
-    private var pendingStateFrames: Int = 0
+    @Volatile
+    private var lastProcessedFrameMs: Long = 0L
 
     init {
         initializeLandmarker()
@@ -144,13 +116,23 @@ class PushupDetector(
     }
 
     override fun analyze(imageProxy: ImageProxy) {
-        val landmarker = poseLandmarker
-        if (landmarker == null) {
-            imageProxy.close()
-            return
-        }
+        analyzeFrame(imageProxy, closeWhenDone = true)
+    }
 
+    /**
+     * Analyzes a CameraX ImageProxy without necessarily closing it, so callers
+     * can forward the same ImageProxy to WebRTCManager.pushCameraFrame() before closing.
+     */
+    fun analyzeFrame(imageProxy: ImageProxy, closeWhenDone: Boolean = false) {
         try {
+            val landmarker = poseLandmarker ?: return
+            val nowMs = SystemClock.uptimeMillis()
+            val minIntervalMs = if (targetFps <= 30) 33L else 16L
+            if (lastProcessedFrameMs > 0L && (nowMs - lastProcessedFrameMs) < minIntervalMs) {
+                return
+            }
+            lastProcessedFrameMs = nowMs
+
             val bitmap = imageProxy.toBitmap()
             val rotation = imageProxy.imageInfo.rotationDegrees
             val uprightBitmap = if (rotation != 0) {
@@ -160,13 +142,32 @@ class PushupDetector(
                 bitmap
             }
             val mpImage = BitmapImageBuilder(uprightBitmap).build()
-            landmarker.detectAsync(mpImage, SystemClock.uptimeMillis())
+            landmarker.detectAsync(mpImage, nowMs)
         } catch (t: Throwable) {
             _telemetry.value = _telemetry.value.copy(
                 error = "Frame analysis error: ${t.message}"
             )
         } finally {
-            imageProxy.close()
+            if (closeWhenDone) {
+                imageProxy.close()
+            }
+        }
+    }
+
+    fun analyzeBitmap(bitmap: Bitmap, timestampMs: Long = SystemClock.uptimeMillis()) {
+        val landmarker = poseLandmarker ?: return
+        val minIntervalMs = if (targetFps <= 30) 33L else 16L
+        if (lastProcessedFrameMs > 0L && (timestampMs - lastProcessedFrameMs) < minIntervalMs) {
+            return
+        }
+        lastProcessedFrameMs = timestampMs
+        runCatching {
+            val mpImage = BitmapImageBuilder(bitmap).build()
+            landmarker.detectAsync(mpImage, timestampMs)
+        }.onFailure { t ->
+            _telemetry.value = _telemetry.value.copy(
+                error = "Frame analysis error: ${t.message}"
+            )
         }
     }
 
@@ -176,6 +177,7 @@ class PushupDetector(
             _telemetry.value = _telemetry.value.copy(
                 framingOk = false,
                 confidence = 0f,
+                feedback = "Step into frame so full body is visible",
                 landmarks = emptyMap()
             )
             return
@@ -211,88 +213,23 @@ class PushupDetector(
             _telemetry.value = _telemetry.value.copy(
                 confidence = confidence,
                 framingOk = false,
+                feedback = "Adjust camera so shoulders-to-ankles are visible",
                 landmarks = tracked
             )
             return
         }
 
-        val rawElbowAngle = calculateAngle(shoulder, elbow, wrist)
-        val rawBodyAngle = calculateAngle(shoulder, hip, ankle)
+        val rawElbowAngle = PushupStateMachine.calculateAngle(shoulder, elbow, wrist)
+        val rawBodyAngle = PushupStateMachine.calculateAngle(shoulder, hip, ankle)
 
-        val elbowAngle = ema(smoothedElbowAngle, rawElbowAngle).also { smoothedElbowAngle = it }
-        val bodyAngle = ema(smoothedBodyAngle, rawBodyAngle).also { smoothedBodyAngle = it }
-
-        val nextState = evaluateStateMachine(elbowAngle, bodyAngle)
-        if (nextState != currentState) {
-            if (pendingState == nextState) {
-                pendingStateFrames++
-            } else {
-                pendingState = nextState
-                pendingStateFrames = 1
-            }
-
-            if (pendingStateFrames >= DEBOUNCE_FRAMES) {
-                transitionTo(nextState)
-                pendingState = null
-                pendingStateFrames = 0
-            }
-        } else {
-            pendingState = null
-            pendingStateFrames = 0
-        }
-
-        _telemetry.value = PushupTelemetry(
-            repCount = repCount,
-            state = currentState,
+        _telemetry.value = stateMachine.evaluate(
+            rawElbowAngle = rawElbowAngle,
+            rawBodyAngle = rawBodyAngle,
+            timestampMs = SystemClock.uptimeMillis(),
             confidence = confidence,
             framingOk = true,
-            elbowAngle = elbowAngle,
-            bodyAlignmentAngle = bodyAngle,
-            landmarks = tracked,
-            error = null
+            landmarks = tracked
         )
-    }
-
-    private fun evaluateStateMachine(elbowAngle: Float, bodyAngle: Float): PushupState {
-        val aligned = bodyAngle >= MIN_BODY_ALIGNMENT_ANGLE
-        return when (currentState) {
-            PushupState.UP_POSITION -> {
-                if (aligned && elbowAngle < DESCEND_START_THRESHOLD) PushupState.DESCENDING
-                else PushupState.UP_POSITION
-            }
-            PushupState.DESCENDING -> {
-                if (elbowAngle <= BOTTOM_ANGLE_THRESHOLD) PushupState.BOTTOM_POSITION
-                else if (elbowAngle >= UP_ANGLE_THRESHOLD) PushupState.UP_POSITION
-                else PushupState.DESCENDING
-            }
-            PushupState.BOTTOM_POSITION -> {
-                if (elbowAngle > ASCEND_START_THRESHOLD) PushupState.ASCENDING
-                else PushupState.BOTTOM_POSITION
-            }
-            PushupState.ASCENDING -> {
-                if (elbowAngle >= UP_ANGLE_THRESHOLD) PushupState.REP_COMPLETED
-                else if (elbowAngle <= BOTTOM_ANGLE_THRESHOLD) PushupState.BOTTOM_POSITION
-                else PushupState.ASCENDING
-            }
-            PushupState.REP_COMPLETED -> PushupState.UP_POSITION
-        }
-    }
-
-    private fun transitionTo(nextState: PushupState) {
-        if (nextState == PushupState.REP_COMPLETED) {
-            val now = SystemClock.uptimeMillis()
-            if (now - lastRepTimestampMs >= MIN_REP_INTERVAL_MS) {
-                repCount++
-                lastRepTimestampMs = now
-            }
-            currentState = PushupState.UP_POSITION
-        } else {
-            currentState = nextState
-        }
-    }
-
-    private fun ema(prev: Float?, current: Float): Float {
-        return if (prev == null) current else prev + EMA_ALPHA * (current - prev)
     }
 
     private fun avgVisibility(map: Map<Int, NormalizedPoint>, vararg indices: Int): Float {
@@ -300,27 +237,15 @@ class PushupDetector(
         return if (values.isEmpty()) 0f else values.average().toFloat()
     }
 
-    private fun calculateAngle(a: NormalizedPoint, b: NormalizedPoint, c: NormalizedPoint): Float {
-        val radians = atan2((c.y - b.y).toDouble(), (c.x - b.x).toDouble()) -
-            atan2((a.y - b.y).toDouble(), (a.x - b.x).toDouble())
-        var angle = kotlin.math.abs(radians * 180.0 / PI).toFloat()
-        if (angle > 180f) angle = 360f - angle
-        return angle
-    }
-
     fun reset() {
-        repCount = 0
-        currentState = PushupState.UP_POSITION
-        smoothedElbowAngle = null
-        smoothedBodyAngle = null
-        pendingState = null
-        pendingStateFrames = 0
-        lastRepTimestampMs = 0L
-        _telemetry.value = PushupTelemetry()
+        stateMachine.reset()
+        lastProcessedFrameMs = 0L
+        val existingError = _telemetry.value.error
+        _telemetry.value = PushupTelemetry(error = existingError)
     }
 
     fun close() {
-        poseLandmarker?.close()
+        runCatching { poseLandmarker?.close() }
         poseLandmarker = null
     }
 }

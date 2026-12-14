@@ -4,196 +4,375 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.repduels.app.data.FirebaseRepository
-import com.repduels.app.ui.theme.ErrorColor
-import com.repduels.app.ui.theme.Primary
-import com.repduels.app.ui.theme.Success
+import com.repduels.app.data.PreferencesRepository
+import com.repduels.app.ui.components.GalleryCard
+import com.repduels.app.ui.components.IconCircleButton
+import com.repduels.app.ui.components.MinimalDivider
+import com.repduels.app.ui.components.SectionHeader
+import com.repduels.app.ui.components.SettingToggleRow
+import com.repduels.app.ui.components.StatusPill
+import com.repduels.app.ui.theme.MonoSmall
+import com.repduels.app.ui.theme.RepDuelsShapes
+import com.repduels.app.ui.theme.RepDuelsTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
     isDarkTheme: Boolean,
     onToggleDarkTheme: (Boolean) -> Unit,
+    onNavigateBack: () -> Unit,
+    onOpenAbout: () -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = RepDuelsTheme.colors
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val prefs by PreferencesRepository.preferences.collectAsState()
+
+    var athleteHandle by remember { mutableStateOf("ATHLETE") }
     var hasCameraPermission by remember {
         mutableStateOf(
-            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+            runCatching {
+                ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                    PackageManager.PERMISSION_GRANTED
+            }.getOrDefault(false)
         )
     }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         hasCameraPermission = granted
     }
 
-    var soundEnabled by remember { mutableStateOf(true) }
-    var notificationsEnabled by remember { mutableStateOf(true) }
+    val uid = FirebaseRepository.currentUser?.uid
+    LaunchedEffect(uid) {
+        if (!uid.isNullOrBlank()) {
+            val loaded = runCatching { FirebaseRepository.getUserProfile(uid) }.getOrNull()
+            val name = loaded?.displayName
+                ?: FirebaseRepository.currentUser?.displayName
+                ?: FirebaseRepository.currentUser?.email?.substringBefore("@")
+            if (!name.isNullOrBlank()) {
+                athleteHandle = name.trim().removePrefix("@").uppercase()
+            }
+        }
+    }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
+            .background(colors.background)
             .statusBarsPadding()
-            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 110.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .navigationBarsPadding()
     ) {
-        Text(
-            text = "Settings",
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.onBackground
-        )
-
-        // Camera Permission Card
-        Card(
+        // Header
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                modifier = Modifier.weight(1f)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    Icon(Icons.Default.CameraAlt, contentDescription = null, tint = Primary)
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text("Camera Permission", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            text = if (hasCameraPermission) "Granted for pose tracking" else "Required for 1v1 duels",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (hasCameraPermission) Success else ErrorColor
-                        )
-                    }
-                }
-                if (!hasCameraPermission) {
-                    TextButton(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
-                        Text("Grant", color = Primary)
-                    }
-                }
-            }
-        }
-
-        // On-Device Privacy Card
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-        ) {
-            Row(
-                modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                Icon(Icons.Default.Lock, contentDescription = null, tint = Primary)
+                IconCircleButton(
+                    onClick = onNavigateBack,
+                    icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                    contentDescription = "Back"
+                )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
-                    Text("On-Device Privacy", style = MaterialTheme.typography.titleMedium)
-                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "All push-up pose detection runs 100% locally on your device using ML Kit. No camera frames or video are ever uploaded or stored.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = "@$athleteHandle · PREFERENCES",
+                        style = MonoSmall,
+                        color = colors.onSurfaceVariant
+                    )
+                    Text(
+                        text = buildAnnotatedString {
+                            append("Arena ")
+                            withStyle(SpanStyle(fontStyle = FontStyle.Italic, color = colors.primary)) {
+                                append("Settings")
+                            }
+                        },
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = colors.onBackground
                     )
                 }
             }
+            StatusPill(
+                text = "V1.4",
+                containerColor = colors.surfaceVariant,
+                contentColor = colors.onSurface
+            )
         }
 
-        // Preferences
-        Card(
+        HorizontalDivider(thickness = 1.dp, color = colors.border)
+
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                SettingSwitchRow(
-                    title = "Sound Effects",
-                    subtitle = "Rep chimes & countdown audio",
-                    checked = soundEnabled,
-                    onCheckedChange = { soundEnabled = it }
+            // Section 1: Pose & Camera
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionHeader(title = "POSE & CAMERA", trailingLabel = "OPTICAL AI")
+                GalleryCard {
+                    SettingToggleRow(
+                        title = "CAMERA TRACKING RATE",
+                        valueLabel = "${prefs.fpsCap} FPS",
+                        isActive = prefs.fpsCap >= 60,
+                        onClick = { PreferencesRepository.toggleFpsCap() }
+                    )
+                    MinimalDivider()
+                    SettingToggleRow(
+                        title = "ELBOW DEPTH GATE",
+                        valueLabel = if (prefs.depthGateAngle <= 86f) "85° PRO" else "90° STRICT",
+                        isActive = prefs.depthGateAngle >= 89f,
+                        onClick = { PreferencesRepository.toggleDepthGate() }
+                    )
+                    MinimalDivider()
+                    SettingToggleRow(
+                        title = "AUTO-CLIP HIGHLIGHTS",
+                        valueLabel = if (prefs.autoClipHighlights) "ON" else "OFF",
+                        isActive = prefs.autoClipHighlights,
+                        onClick = { PreferencesRepository.setAutoClipHighlights(!prefs.autoClipHighlights) }
+                    )
+                    MinimalDivider()
+                    SettingToggleRow(
+                        title = "CAMERA PERMISSION",
+                        valueLabel = if (hasCameraPermission) "GRANTED" else "GRANT",
+                        isActive = hasCameraPermission,
+                        onClick = {
+                            if (!hasCameraPermission) {
+                                permissionLauncher.launch(Manifest.permission.CAMERA)
+                            }
+                        }
+                    )
+                }
+            }
+
+            // Section 2: Connectivity & Sync
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionHeader(title = "CONNECTIVITY & SYNC", trailingLabel = "NETWORK")
+                GalleryCard {
+                    SettingToggleRow(
+                        title = "CONNECTION MODE",
+                        valueLabel = if (prefs.onlineMode) "ONLINE" else "OFFLINE",
+                        isActive = prefs.onlineMode,
+                        onClick = { PreferencesRepository.setOnlineMode(!prefs.onlineMode) }
+                    )
+                    MinimalDivider()
+                    SettingToggleRow(
+                        title = "AUTO-SYNC LOCAL CACHE",
+                        valueLabel = if (prefs.autoSync) "ON" else "OFF",
+                        isActive = prefs.autoSync,
+                        onClick = {
+                            val next = !prefs.autoSync
+                            PreferencesRepository.setAutoSync(next)
+                            if (next && !uid.isNullOrBlank()) {
+                                scope.launch { FirebaseRepository.syncPendingWorkouts(uid) }
+                            }
+                        }
+                    )
+                    MinimalDivider()
+                    SettingToggleRow(
+                        title = "LOW-BANDWIDTH HUD",
+                        valueLabel = if (prefs.lowBandwidthHud) "ON" else "OFF",
+                        isActive = prefs.lowBandwidthHud,
+                        onClick = { PreferencesRepository.setLowBandwidthHud(!prefs.lowBandwidthHud) }
+                    )
+                }
+            }
+
+            // Section 3: Audio & Haptics
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionHeader(title = "AUDIO & HAPTICS", trailingLabel = "FEEDBACK")
+                GalleryCard {
+                    SettingToggleRow(
+                        title = "HAPTIC REP TICK",
+                        valueLabel = if (prefs.hapticRepTick) "ON" else "OFF",
+                        isActive = prefs.hapticRepTick,
+                        onClick = {
+                            val next = !prefs.hapticRepTick
+                            PreferencesRepository.setHapticRepTick(next)
+                            if (next) {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            }
+                        }
+                    )
+                    MinimalDivider()
+                    SettingToggleRow(
+                        title = "REJECTION ALERT TONE",
+                        valueLabel = if (prefs.rejectionAlertTone) "ON" else "OFF",
+                        isActive = prefs.rejectionAlertTone,
+                        onClick = { PreferencesRepository.setRejectionAlertTone(!prefs.rejectionAlertTone) }
+                    )
+                    MinimalDivider()
+                    SettingToggleRow(
+                        title = "90S COUNTDOWN VOICE",
+                        valueLabel = if (prefs.countdownVoice) "ON" else "OFF",
+                        isActive = prefs.countdownVoice,
+                        onClick = { PreferencesRepository.setCountdownVoice(!prefs.countdownVoice) }
+                    )
+                }
+            }
+
+            // Section 4: Appearance & Info
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionHeader(title = "APPEARANCE & INFO", trailingLabel = "SYSTEM")
+                GalleryCard {
+                    SettingToggleRow(
+                        title = "THEME MODE",
+                        valueLabel = if (isDarkTheme) "DARK · ESPRESSO" else "LIGHT · ALABASTER",
+                        isActive = isDarkTheme,
+                        onClick = {
+                            val next = !isDarkTheme
+                            PreferencesRepository.setDarkTheme(next)
+                            onToggleDarkTheme(next)
+                        }
+                    )
+                    MinimalDivider()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 52.dp)
+                            .clickable(onClick = onOpenAbout)
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "ABOUT REPDUELS",
+                            style = MonoSmall,
+                            color = colors.onSurface
+                        )
+                        Icon(
+                            imageVector = Icons.Outlined.ChevronRight,
+                            contentDescription = "Open About RepDuels",
+                            tint = colors.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+            }
+
+            // On-Device Privacy Notice
+            GalleryCard {
+                Row(
+                    modifier = Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(RepDuelsShapes.Small)
+                            .background(colors.background),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Lock,
+                            contentDescription = null,
+                            tint = colors.success,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = "ON-DEVICE PRIVACY",
+                            style = MonoSmall,
+                            color = colors.onSurface
+                        )
+                        Text(
+                            text = "Push-up pose detection runs 100% locally on your device via MediaPipe PoseLandmarker. No solo camera frames or biometrics are ever stored or uploaded.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            // Isolated Account Sign-Out Action
+            OutlinedButton(
+                onClick = {
+                    FirebaseRepository.signOut()
+                    onSignOut()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp),
+                shape = RepDuelsShapes.Full,
+                border = BorderStroke(1.dp, colors.border),
+                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = colors.background,
+                    contentColor = colors.error
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
-                SettingSwitchRow(
-                    title = "Notifications",
-                    subtitle = "Match invites & rank updates",
-                    checked = notificationsEnabled,
-                    onCheckedChange = { notificationsEnabled = it }
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
-                SettingSwitchRow(
-                    title = "Dark Theme",
-                    subtitle = "Espresso dark mode",
-                    checked = isDarkTheme,
-                    onCheckedChange = onToggleDarkTheme
+            ) {
+                Text(
+                    text = "SIGN OUT OF @$athleteHandle",
+                    style = MaterialTheme.typography.labelMedium
                 )
             }
-        }
 
-        // Sign Out
-        OutlinedButton(
-            onClick = {
-                FirebaseRepository.signOut()
-                onSignOut()
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = ErrorColor)
-        ) {
-            Text("Sign Out", style = MaterialTheme.typography.labelLarge)
+            Spacer(modifier = Modifier.height(12.dp))
         }
-    }
-}
-
-@Composable
-private fun SettingSwitchRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(checkedTrackColor = Primary)
-        )
     }
 }

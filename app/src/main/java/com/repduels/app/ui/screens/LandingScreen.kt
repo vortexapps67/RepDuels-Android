@@ -1,32 +1,62 @@
 package com.repduels.app.ui.screens
 
-import androidx.compose.animation.core.*
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.repduels.app.ui.theme.*
-import kotlinx.coroutines.delay
+import com.repduels.app.R
+import com.repduels.app.ui.components.GalleryCard
+import com.repduels.app.ui.components.InverseCard
+import com.repduels.app.ui.components.MinimalDivider
+import com.repduels.app.ui.components.PrimaryButton
+import com.repduels.app.ui.components.SecondaryButton
+import com.repduels.app.ui.components.StatusPill
+import com.repduels.app.ui.theme.Espresso
+import com.repduels.app.ui.theme.EspressoBorder
+import com.repduels.app.ui.theme.EspressoSurface
+import com.repduels.app.ui.theme.MonoSmall
+import com.repduels.app.ui.theme.Ochre
+import com.repduels.app.ui.theme.OnEspresso
+import com.repduels.app.ui.theme.RepDuelsShapes
+import com.repduels.app.ui.theme.RepDuelsTheme
+import com.repduels.app.ui.theme.StoneBorder
 
 @Composable
 fun LandingScreen(
@@ -34,279 +64,300 @@ fun LandingScreen(
     onLoginClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val colors = RepDuelsTheme.colors
     val scrollState = rememberScrollState()
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(scrollState)
-            .padding(horizontal = 24.dp, vertical = 32.dp)
+            .background(colors.background)
             .statusBarsPadding()
-            .navigationBarsPadding(),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .navigationBarsPadding()
+            .verticalScroll(scrollState)
+            .padding(horizontal = 20.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.SpaceBetween
     ) {
-        // Brand Header
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(12.dp)
-                    .clip(CircleShape)
-                    .background(Primary)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = "REPDUELS",
-                style = MaterialTheme.typography.labelLarge.copy(
-                    letterSpacing = 3.sp,
-                    fontWeight = FontWeight.Black
-                ),
-                color = MaterialTheme.colorScheme.onBackground
-            )
-        }
-
-        Spacer(modifier = Modifier.height(36.dp))
-
-        // Hero Section
-        Text(
-            text = "1v1 Live Push-Up\nBattle Arena",
-            style = MaterialTheme.typography.displayLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        Text(
-            text = "AI-verified rep counting on your device. Challenge athletes worldwide in real-time 60-second duels.",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 8.dp)
-        )
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        // Animated 1v1 Duel Preview Card
-        AnimatedDuelPreviewCard()
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        // Primary & Secondary CTAs
-        Button(
-            onClick = onStartDuelling,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp),
-            shape = RoundedCornerShape(16.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Primary,
-                contentColor = OnPrimary
-            )
-        ) {
-            Icon(
-                imageVector = Icons.Default.PlayArrow,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = "Start Duelling",
-                style = MaterialTheme.typography.labelLarge
-            )
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        OutlinedButton(
-            onClick = onLoginClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(54.dp),
-            shape = RoundedCornerShape(16.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-        ) {
-            Text(
-                text = "Sign In / Create Account",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-        }
-
-        Spacer(modifier = Modifier.height(36.dp))
-
-        // How It Works
-        Text(
-            text = "HOW IT WORKS",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            letterSpacing = 2.sp
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        HowItWorksStep(
-            icon = Icons.Default.CameraAlt,
-            title = "1. Position Your Camera",
-            description = "On-device pose AI tracks your shoulder & elbow angles privately. Zero video leaves your phone."
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        HowItWorksStep(
-            icon = Icons.Default.Bolt,
-            title = "2. 60-Second Live Duel",
-            description = "Match with an opponent in real time. Every clean rep syncs live to the arena scoreboard."
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        HowItWorksStep(
-            icon = Icons.Default.EmojiEvents,
-            title = "3. Climb the ELO Ranks",
-            description = "Win duels to earn ELO, unlock achievement badges, and rise up the global leaderboard."
-        )
-    }
-}
-
-@Composable
-private fun AnimatedDuelPreviewCard() {
-    var leftReps by remember { mutableIntStateOf(18) }
-    var rightReps by remember { mutableIntStateOf(16) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(1100)
-            leftReps = if (leftReps >= 35) 12 else leftReps + 1
-            delay(450)
-            rightReps = if (rightReps >= 33) 10 else rightReps + 1
-        }
-    }
-
-    val infiniteTransition = rememberInfiniteTransition(label = "pulse")
-    val pulseAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(900, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "pulseAlpha"
-    )
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(24.dp)),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Column(
-            modifier = Modifier.padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(Primary.copy(alpha = pulseAlpha))
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = "LIVE DUEL PREVIEW • 00:24",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = Primary
-                )
-            }
-
-            Spacer(modifier = Modifier.height(18.dp))
-
+        // Top Gallery Masthead
+        Column {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-                    Text("YOU", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = leftReps.toString(),
-                        style = MaterialTheme.typography.displayMedium,
-                        color = MaterialTheme.colorScheme.onBackground
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.repduels_logo),
+                        contentDescription = "RepDuels logo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(RepDuelsShapes.Circle)
+                            .border(1.dp, colors.border, RepDuelsShapes.Circle)
                     )
-                    Text("REPS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        text = buildAnnotatedString {
+                            withStyle(SpanStyle(color = colors.onSurface)) {
+                                append("Rep")
+                            }
+                            withStyle(SpanStyle(color = colors.primary, fontStyle = FontStyle.Italic)) {
+                                append("Duels")
+                            }
+                        },
+                        style = MaterialTheme.typography.headlineMedium
+                    )
                 }
 
-                Text(
-                    text = "VS",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Ochre,
-                    modifier = Modifier.padding(horizontal = 12.dp)
-                )
+                StatusPill(text = "EXHIBITION 01")
+            }
 
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-                    Text("KAI_99", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = rightReps.toString(),
-                        style = MaterialTheme.typography.displayMedium,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text("REPS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(modifier = Modifier.height(14.dp))
+            MinimalDivider()
+        }
+
+        // Center Artistic Hero
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            // Chiaroscuro Sculptural Frame
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RepDuelsShapes.Large,
+                color = colors.surfaceVariant,
+                border = androidx.compose.foundation.BorderStroke(1.dp, colors.border)
+            ) {
+                Column {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(176.dp)
+                            .background(
+                                Brush.linearGradient(
+                                    colors = listOf(
+                                        Espresso,
+                                        EspressoSurface,
+                                        Color(0xFF2E221B)
+                                    )
+                                )
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        val primaryColor = colors.primary
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            val w = size.width
+                            val h = size.height
+
+                            // Gallery architectural plinth & arc
+                            drawLine(
+                                color = EspressoBorder,
+                                start = Offset(w * 0.1f, h * 0.82f),
+                                end = Offset(w * 0.9f, h * 0.82f),
+                                strokeWidth = 2f
+                            )
+                            drawArc(
+                                color = Ochre.copy(alpha = 0.45f),
+                                startAngle = 180f,
+                                sweepAngle = 180f,
+                                useCenter = false,
+                                topLeft = Offset(w * 0.24f, h * 0.18f),
+                                size = androidx.compose.ui.geometry.Size(w * 0.52f, h * 1.0f),
+                                style = Stroke(width = 2.5f)
+                            )
+
+                            // Sculptural biomechanical push-up posture lines (90° depth form)
+                            val ankle = Offset(w * 0.22f, h * 0.78f)
+                            val hip = Offset(w * 0.45f, h * 0.62f)
+                            val shoulder = Offset(w * 0.66f, h * 0.46f)
+                            val elbow = Offset(w * 0.58f, h * 0.66f)
+                            val wrist = Offset(w * 0.69f, h * 0.80f)
+                            val head = Offset(w * 0.74f, h * 0.40f)
+
+                            // Plank spine
+                            drawLine(
+                                color = OnEspresso,
+                                start = ankle,
+                                end = shoulder,
+                                strokeWidth = 7f,
+                                cap = StrokeCap.Round
+                            )
+                            // Arm 90-deg fold
+                            drawLine(
+                                color = primaryColor,
+                                start = shoulder,
+                                end = elbow,
+                                strokeWidth = 7f,
+                                cap = StrokeCap.Round
+                            )
+                            drawLine(
+                                color = primaryColor,
+                                start = elbow,
+                                end = wrist,
+                                strokeWidth = 7f,
+                                cap = StrokeCap.Round
+                            )
+                            // Neck & head silhouette
+                            drawCircle(
+                                color = OnEspresso,
+                                radius = 14f,
+                                center = head
+                            )
+                            // 90° angle arc at elbow
+                            drawArc(
+                                color = Ochre,
+                                startAngle = -125f,
+                                sweepAngle = 90f,
+                                useCenter = false,
+                                topLeft = Offset(elbow.x - 24f, elbow.y - 24f),
+                                size = androidx.compose.ui.geometry.Size(48f, 48f),
+                                style = Stroke(width = 3f)
+                            )
+                            listOf(ankle, hip, shoulder, wrist).forEach { pt ->
+                                drawCircle(color = OnEspresso, radius = 6f, center = pt)
+                            }
+                            drawCircle(color = primaryColor, radius = 8f, center = elbow)
+                        }
+
+                        StatusPill(
+                            text = "ON-DEVICE POSE AI",
+                            containerColor = EspressoSurface.copy(alpha = 0.9f),
+                            contentColor = OnEspresso,
+                            dotColor = colors.primary,
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .padding(14.dp)
+                        )
+                    }
+
+                    MinimalDivider()
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(colors.surface.copy(alpha = 0.85f))
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "90° STRICT DEPTH",
+                            style = MonoSmall,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = "60 FPS TRACKING",
+                            style = MonoSmall,
+                            color = colors.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+
+            // Expressive Serif Headline
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = buildAnnotatedString {
+                        withStyle(SpanStyle(color = colors.onSurface)) {
+                            append("No half reps.\n")
+                        }
+                        withStyle(SpanStyle(color = colors.primary, fontStyle = FontStyle.Italic)) {
+                            append("Just 90 seconds.")
+                        }
+                    },
+                    style = MaterialTheme.typography.displaySmall
+                )
+                Text(
+                    text = "Head-to-head bodyweight duels judged by live on-device pose tracking. Hit full elbow depth or the rep doesn't count.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colors.onSurfaceVariant
+                )
+            }
+
+            // 3-Metric Gallery Strip
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                GalleryCard(modifier = Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = "CLOCK",
+                            style = MonoSmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        Text(
+                            text = "01:30",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = colors.onSurface
+                        )
+                    }
+                }
+
+                GalleryCard(modifier = Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = "DEPTH",
+                            style = MonoSmall,
+                            color = colors.onSurfaceVariant
+                        )
+                        Text(
+                            text = "90° Min",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = colors.onSurface
+                        )
+                    }
+                }
+
+                InverseCard(modifier = Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = "FORMAT",
+                            style = MonoSmall,
+                            color = StoneBorder
+                        )
+                        Text(
+                            text = "1v1 ELO",
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = OnEspresso
+                        )
+                    }
                 }
             }
         }
-    }
-}
 
-@Composable
-private fun HowItWorksStep(
-    icon: ImageVector,
-    title: String,
-    description: String
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(18.dp)),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+        // Bottom Pill Action Stack
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Primary.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = Primary,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(14.dp))
-            Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            PrimaryButton(
+                label = "CLAIM HANDLE & ENTER ARENA ↗",
+                onClick = onStartDuelling,
+                icon = Icons.Outlined.Bolt,
+                fullWidth = true
+            )
+            SecondaryButton(
+                label = "I ALREADY HAVE AN ACCOUNT",
+                onClick = onLoginClick,
+                fullWidth = true
+            )
         }
     }
 }
