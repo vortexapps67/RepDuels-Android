@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F3EDE2">
+  <title>Result — RepDuels</title>
+  <link rel="icon" href="/mark-light.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="/assets/results-C4M74Y4Y.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/main-CcGJrpld.js">
+  <link rel="modulepreload" crossorigin href="/assets/config-CUsExwYE.js">
+  <link rel="modulepreload" crossorigin href="/assets/firebase-BZdkdy7B.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-hefdVjCu.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="/src/pages/dashboard.html" class="flex items-center gap-3" aria-label="Back to arena">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      </a>
+      <div>
+        <h1 class="font-display text-lg font-bold text-[var(--fg)]">Duel result</h1>
+        <p class="font-mono-num text-[10px] uppercase tracking-widest text-[var(--primary)]">Match report</p>
+      </div>
+      <div class="w-9"></div>
+    </div>
+  </header>
+
+  <main class="pb-24">
+    <section class="section section-tight">
+      <div class="container max-w-xl">
+        <div id="resultCard" class="card-liquid p-8 text-center">
+          <div id="loadingState" class="text-sm text-[var(--fg-muted)]">Loading result…</div>
+
+          <div id="resultState" class="hidden">
+            <p class="font-mono-num text-xs uppercase tracking-widest text-[var(--primary)]" id="verdictLabel">MATCH COMPLETE</p>
+            <h2 class="mt-2 font-display text-5xl font-bold text-[var(--fg)]" id="verdictText">—</h2>
+            <p class="mt-2 text-sm text-[var(--fg-muted)]" id="verdictDetail"></p>
+
+            <div class="mt-6 grid grid-cols-2 gap-3">
+              <div class="rounded-xl border border-[var(--border)] p-4">
+                <p class="font-mono-num text-[10px] uppercase tracking-widest text-[var(--fg-muted)]">YOU</p>
+                <p class="font-display text-4xl font-bold text-[var(--fg)] tabular-nums" id="myScore">0</p>
+                <p class="font-mono-num text-[10px] uppercase text-[var(--fg-muted)]" id="myRejected"></p>
+              </div>
+              <div class="rounded-xl border border-[var(--border)] p-4">
+                <p class="font-mono-num text-[10px] uppercase tracking-widest text-[var(--fg-muted)]">@<span id="oppName">OPP</span></p>
+                <p class="font-display text-4xl font-bold text-[var(--fg)] tabular-nums" id="oppScore">0</p>
+                <p class="font-mono-num text-[10px] uppercase text-[var(--fg-muted)]" id="oppRejected"></p>
+              </div>
+            </div>
+
+            <p class="mt-4 font-mono-num text-xs uppercase text-[var(--fg-muted)]" id="metaLine"></p>
+
+            <div class="mt-6 grid grid-cols-2 gap-2">
+              <a href="/src/pages/dashboard.html" class="btn btn-secondary btn-sm py-3 text-xs uppercase tracking-wider">Arena</a>
+              <a href="/src/pages/matchmaking.html" class="btn btn-primary btn-sm py-3 text-xs uppercase tracking-wider">Rematch →</a>
+            </div>
+          </div>
+
+          <div id="errorState" class="hidden">
+            <h2 class="font-display text-xl font-bold text-[var(--fg)]">Result unavailable</h2>
+            <p class="mt-1 text-sm text-[var(--fg-muted)]" id="errorDetail">We couldn’t load this match.</p>
+            <a href="/src/pages/dashboard.html" class="btn btn-primary btn-sm mt-5 px-6 py-3 text-xs uppercase tracking-wider">Back to arena</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>

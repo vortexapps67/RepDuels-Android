@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F3EDE2">
+  <title>AI Coach — RepDuels</title>
+  <link rel="icon" href="/mark-light.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="/assets/chat-DOKkJVUw.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/main-CcGJrpld.js">
+  <link rel="modulepreload" crossorigin href="/assets/config-CUsExwYE.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-hefdVjCu.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="/" class="flex items-center gap-3" aria-label="Back">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      </a>
+      <div>
+        <h1 class="font-display text-lg font-bold text-[var(--fg)]">AI Coach</h1>
+        <p class="font-mono-num text-[10px] uppercase tracking-widest text-[var(--primary)]">Your personal push-up strategist</p>
+      </div>
+      <div class="w-9" />
+    </div>
+  </header>
+
+  <main class="relative flex-1 flex flex-col overflow-hidden">
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <div id="messages" class="flex-1 overflow-y-auto p-4 space-y-4" role="log" aria-live="polite">
+        <div class="flex flex-col items-center justify-center h-full min-h-[60vh] text-center">
+          <div class="flex h-20 w-20 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)] mb-6">
+            <svg class="h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.548c0-.59-.34-1.133-.864-1.375l-.548-.548z"/></svg>
+          </div>
+          <h2 class="font-display text-2xl font-bold text-[var(--fg)] mb-2">What's on your mind?</h2>
+          <p class="text-[var(--fg-muted)] max-w-sm mx-auto">Ask about form, programming, duel strategy, or anything push-up related.</p>
+          
+          <div class="grid gap-2 sm:grid-cols-2 max-w-md w-full mx-auto mt-8">
+            <button class="quick-action flex items-center gap-3 p-4 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] text-left transition-all hover:border-[var(--accent)] hover:bg-[var(--bg)]" data-prompt="My push-up form feels off. What are the most common form breakdowns and how do I fix them?">
+              <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)]"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg></div>
+              <span class="font-semibold text-[var(--fg)]">Fix my form</span>
+            </button>
+            <button class="quick-action flex items-center gap-3 p-4 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] text-left transition-all hover:border-[var(--accent)] hover:bg-[var(--bg)]" data-prompt="Give me a 4-week push-up program to improve my duel performance. I can train 4x/week.">
+              <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)]"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2v2m-6 12l-2 2-2-2m-2 0v-2M9 5v2m0 0v12"/></svg></div>
+              <span class="font-semibold text-[var(--fg)]">Program for duels</span>
+            </button>
+            <button class="quick-action flex items-center gap-3 p-4 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] text-left transition-all hover:border-[var(--accent)] hover:bg-[var(--bg)]" data-prompt="I'm stuck at 40 reps in 60s. How do I push past this plateau?">
+              <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)]"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 4v8m0 0l-8 8-4-4-6 6"/></svg></div>
+              <span class="font-semibold text-[var(--fg)]">Break plateaus</span>
+            </button>
+            <button class="quick-action flex items-center gap-3 p-4 rounded-xl border border-[var(--border)] bg-[var(--bg-elevated)] text-left transition-all hover:border-[var(--accent)] hover:bg-[var(--bg)]" data-prompt="My wrists hurt during push-ups. What modifications or prep work helps?">
+              <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-[color-mix(in_srgb,var(--accent)_10%,transparent)] text-[var(--accent)]"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg></div>
+              <span class="font-semibold text-[var(--fg)]">Wrist/shoulder pain</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4" role="log" aria-live="polite"></div>
+      <div id="messagesEnd" />
+    </div>
+
+    <div class="border-t border-[var(--border)] bg-[color-mix(in_srgb,var(--bg-elevated)_95%,transparent)] p-4 backdrop-blur-xl">
+      <div class="flex gap-2">
+        <textarea id="chatInput" placeholder="Ask Coach anything..." rows="1" class="flex-1 min-h-[48px] max-h-40 resize-none rounded-xl border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[var(--fg)] placeholder-[var(--fg-muted)] focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent-soft)] transition-all" style="font-family: inherit" aria-label="Message"></textarea>
+        <button id="sendBtn" class="flex-shrink-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--accent-fg)] transition-all hover:shadow-[0_8px_30px_-8px_rgba(194,58,27,0.5)] hover:scale-105" aria-label="Send message">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+        </button>
+      </div>
+      <p class="mt-2 text-center text-xs text-[var(--fg-muted)]">Press <kbd class="px-1.5 py-0.5 rounded bg-[var(--bg)] border border-[var(--border)] font-mono-num">Enter</kbd> to send • <kbd class="px-1.5 py-0.5 rounded bg-[var(--bg)] border border-[var(--border)] font-mono-num">Shift+Enter</kbd> for new line</p>
+    </div>
+  </main>
+
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+</body>
+</html>

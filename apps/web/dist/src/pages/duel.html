@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F3EDE2">
+  <title>Duel — RepDuels</title>
+  <link rel="icon" href="/mark-light.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="/assets/duel-BZPsTGzQ.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/main-CcGJrpld.js">
+  <link rel="modulepreload" crossorigin href="/assets/preload-helper-CPmI48Sk.js">
+  <link rel="modulepreload" crossorigin href="/assets/config-CUsExwYE.js">
+  <link rel="modulepreload" crossorigin href="/assets/firebase-BZdkdy7B.js">
+  <link rel="modulepreload" crossorigin href="/assets/socket-Cq65Zays.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-hefdVjCu.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="relative flex min-h-screen flex-col justify-between overflow-hidden border-x border-[var(--border)] bg-[var(--bg)] p-4 safe-top safe-bottom">
+    <video id="video" muted playsInline class="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover opacity-60" aria-hidden="true"></video>
+    <canvas id="canvas" class="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover" aria-hidden="true"></canvas>
+    <div class="pointer-events-none absolute inset-0 bg-[var(--bg)]/50" />
+
+    <header class="relative z-10 flex items-center justify-between gap-2 pt-2">
+      <div class="inline-flex items-center gap-2 rounded-full border border-[var(--fg-inverse)]/20 bg-[var(--bg)]/75 px-3 py-1.5 backdrop-blur-xl">
+        <span class="inline-block h-2.5 w-2.5 rounded-full bg-[var(--accent)] animate-live" aria-hidden="true"></span>
+        <span class="font-mono-num text-[11px] uppercase text-[var(--fg-inverse)]" id="statusLabel">CONNECTING</span>
+      </div>
+
+      <div class="rounded-full border border-[var(--fg-inverse)]/20 bg-[var(--bg)]/75 px-4 py-1.5 font-mono-num text-sm uppercase text-[var(--fg-inverse)] backdrop-blur-xl tabular-nums" id="timer">--:--</div>
+
+      <button type="button" id="forfeitBtn" class="btn btn-ghost btn-sm" aria-label="Forfeit duel">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      </button>
+    </header>
+
+    <!-- Scoreboard -->
+    <section class="relative z-10 mt-3">
+      <div class="grid grid-cols-2 gap-3">
+        <div class="card-liquid p-4 text-center">
+          <p class="font-mono-num text-[10px] uppercase tracking-widest text-[var(--accent)]">YOU</p>
+          <p class="font-display text-4xl font-bold text-[var(--fg)] tabular-nums" id="myReps">0</p>
+          <p class="font-mono-num text-[10px] uppercase text-[var(--fg-muted)]" id="myPose">—</p>
+        </div>
+        <div class="card-liquid p-4 text-center">
+          <p class="font-mono-num text-[10px] uppercase tracking-widest text-[var(--fg-muted)]">@<span id="oppName">OPPONENT</span></p>
+          <p class="font-display text-4xl font-bold text-[var(--fg)] tabular-nums" id="oppReps">0</p>
+          <p class="font-mono-num text-[10px] uppercase text-[var(--fg-muted)]" id="oppStatus">WAITING</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Countdown / message overlay -->
+    <section class="relative z-10 my-auto flex flex-col items-center justify-center gap-3 py-8 text-center">
+      <div id="cameraError" class="hidden card-liquid max-w-xs p-4 text-center">
+        <p class="text-sm text-[var(--fg)]" id="cameraErrorMsg"></p>
+      </div>
+      <div id="overlay" class="pointer-events-none">
+        <p class="font-display text-7xl font-bold text-[var(--fg-inverse)] tabular-nums" id="overlayBig"></p>
+        <p class="mt-2 font-mono-num text-xs uppercase tracking-widest text-[var(--fg-inverse)]" id="overlaySmall"></p>
+      </div>
+      <span class="badge badge-success" id="poseBadge">✓ UP_POSITION</span>
+    </section>
+
+    <footer class="relative z-10 flex flex-col gap-2 rounded-2xl border border-[var(--fg-inverse)]/20 bg-[var(--bg)]/80 p-4 backdrop-blur-xl">
+      <div id="repToast" class="hidden items-center justify-center gap-2 rounded-full bg-[var(--success)] px-3 py-1.5 text-xs font-bold text-[var(--accent-fg)]"></div>
+      <p class="text-center font-mono-num text-[10px] uppercase tracking-widest text-[var(--fg-muted)]" id="hintText">
+        Get into a plank — reps count only at full depth and full lockout.
+      </p>
+    </footer>
+  </main>
+
+</body>
+</html>

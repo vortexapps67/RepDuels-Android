@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F3EDE2">
+  <title>Practice — RepDuels</title>
+  <link rel="icon" href="/mark-light.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="/assets/practice-DoHaZB5l.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/main-CcGJrpld.js">
+  <link rel="modulepreload" crossorigin href="/assets/preload-helper-CPmI48Sk.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-hefdVjCu.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  
+  <main class="relative flex min-h-screen flex-col justify-between overflow-hidden border-x border-[var(--border)] bg-[var(--bg)] p-4 safe-top safe-bottom">
+    <video id="video" muted playsInline class="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover opacity-70" aria-hidden="true"></video>
+    <canvas id="canvas" class="pointer-events-none absolute inset-0 h-full w-full -scale-x-100 object-cover" aria-hidden="true"></canvas>
+    <div class="pointer-events-none absolute inset-0 bg-[var(--bg)]/40" />
+
+    <div class="pointer-events-none absolute left-3 top-3 h-7 w-7 rounded-tl-sm border-l-2 border-t-2 border-[var(--accent)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute right-3 top-3 h-7 w-7 rounded-tr-sm border-r-2 border-t-2 border-[var(--accent)]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute bottom-3 left-3 h-7 w-7 rounded-bl-sm border-b-2 border-l-2 border-[var(--fg-inverse)]/70" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute bottom-3 right-3 h-7 w-7 rounded-br-sm border-b-2 border-r-2 border-[var(--fg-inverse)]/70" aria-hidden="true"></div>
+
+    <header class="relative z-10 flex items-center justify-between gap-2 pt-2">
+      <div class="inline-flex items-center gap-2 rounded-full border border-[var(--fg-inverse)]/20 bg-[var(--bg)]/75 px-3 py-1.5 backdrop-blur-xl">
+        <span class="inline-block h-2.5 w-2.5 rounded-full bg-[var(--accent)] animate-live" aria-hidden="true"></span>
+        <span class="font-mono-num text-[11px] uppercase text-[var(--fg-inverse)]" id="aiConfidence">0% AI</span>
+      </div>
+
+      <button type="button" id="togglePushupType" class="btn btn-secondary btn-sm backdrop-blur-xl">
+        <span id="pushupTypeLabel">NORMAL</span> PUSHUPS
+      </button>
+
+      <div class="flex items-center gap-2">
+        <span class="rounded-full border border-[var(--fg-inverse)]/20 bg-[var(--bg)]/75 px-3 py-1.5 font-mono-num text-xs uppercase text-[var(--fg-inverse)] backdrop-blur-xl tabular-nums" id="timer">01:00</span>
+        <button type="button" id="exitBtn" class="btn btn-ghost btn-sm" aria-label="Exit practice">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="relative z-10 my-auto flex flex-col items-center justify-center gap-3 py-8 text-center">
+      <div id="cameraError" class="hidden card-liquid p-4 text-center max-w-xs">
+        <svg class="mx-auto mb-2 h-7 w-7 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <p class="text-sm text-[var(--fg)]" id="cameraErrorMsg"></p>
+      </div>
+
+      <div id="practiceContent" class="w-full">
+        <span class="font-mono-num text-xs uppercase tracking-widest text-[var(--fg-inverse)]" id="modeLabel">OFFLINE SOLO · NORMAL</span>
+        <div class="rounded-2xl border border-[var(--fg-inverse)]/20 bg-[var(--bg)]/70 px-10 py-5 backdrop-blur-xl">
+          <h1 class="font-display text-6xl font-bold text-[var(--fg-inverse)] tabular-nums"><span id="repCount">0</span> <span class="text-[var(--accent)]"> reps</span></h1>
+        </div>
+        <span class="badge badge-success" id="poseBadge">✓ UP_POSITION</span>
+      </div>
+    </section>
+
+    <footer class="relative z-10 flex flex-col gap-3 rounded-2xl border border-[var(--fg-inverse)]/20 bg-[var(--bg)]/80 p-4 backdrop-blur-xl">
+      <div id="savedNotice" class="hidden flex items-center justify-center gap-2 rounded-full bg-[var(--success)] px-3 py-1.5 text-xs font-bold text-[var(--accent-fg)]">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        <span id="savedNoticeText"></span>
+      </div>
+
+      <div id="durationOptions" class="grid grid-cols-5 gap-1" role="radiogroup" aria-label="Practice duration">
+        <button type="button" role="radio" aria-checked="true" data-seconds="60" class="duration-btn rounded-full py-1.5 font-mono-num text-[11px] uppercase transition-all bg-[var(--accent)] text-white">1 MIN</button>
+        <button type="button" role="radio" aria-checked="false" data-seconds="120" class="duration-btn rounded-full py-1.5 font-mono-num text-[11px] uppercase transition-all border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:border-[var(--accent)] hover:text-[var(--fg)]">2 MIN</button>
+        <button type="button" role="radio" aria-checked="false" data-seconds="300" class="duration-btn rounded-full py-1.5 font-mono-num text-[11px] uppercase transition-all border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:border-[var(--accent)] hover:text-[var(--fg)]">5 MIN</button>
+        <button type="button" role="radio" aria-checked="false" data-seconds="600" class="duration-btn rounded-full py-1.5 font-mono-num text-[11px] uppercase transition-all border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:border-[var(--accent)] hover:text-[var(--fg)]">10 MIN</button>
+        <button type="button" role="radio" aria-checked="false" data-seconds="900" class="duration-btn rounded-full py-1.5 font-mono-num text-[11px] uppercase transition-all border border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:border-[var(--accent)] hover:text-[var(--fg)]">15 MIN</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2" id="actionButtons">
+        <button type="button" id="startBtn" class="btn btn-primary btn-lg col-span-2 py-3.5 text-xs uppercase tracking-wider">Start Normal Set →</button>
+      </div>
+    </footer>
+  </main>
+
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+</body>
+</html>

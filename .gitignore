@@ -1,0 +1,4 @@
+node_modules/
+apps/android/gradle/wrapper/gradle-*-bin.zip
+apps/android/gradle/wrapper/gradle-*/
+.env

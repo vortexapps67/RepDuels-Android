@@ -1,0 +1,16 @@
+import"./main-CcGJrpld.js";import{getCurrentIdToken as E}from"./firebase-BZdkdy7B.js";import{CONFIG as A}from"./config-CUsExwYE.js";const a=document.getElementById("leaderboardList"),x=document.querySelectorAll(".period-btn");let b="GLOBAL";function B(e){return e===1?"🥇":e===2?"🥈":e===3?"🥉":e}async function L(e="GLOBAL"){b=e,a.innerHTML='<div class="p-8 text-center text-sm text-[var(--fg-muted)]">Loading...</div>';try{let r={};const s=await E();s&&(r.Authorization=`Bearer ${s}`);const d=await fetch(`${A.apiBaseUrl}/leaderboard?period=${e}&limit=50`,{headers:r,credentials:"include"});if(!d.ok)throw new Error("Failed to load leaderboard");const n=await d.json(),o=n.leaderboard||n.entries||n||[];if(!Array.isArray(o)||o.length===0){a.innerHTML='<div class="p-8 text-center text-sm text-[var(--fg-muted)]">No rankings yet. Be the first to compete!</div>';return}a.innerHTML=o.map((t,h)=>{var u,f,p,g,v;const c=t.rank||h+1,l=t.username||((u=t.profile)==null?void 0:u.username)||"Unknown",$=t.elo??((f=t.profile)==null?void 0:f.elo)??0,k=t.verifiedReps??t.total_reps??((p=t.profile)==null?void 0:p.total_reps)??0,w=t.wins??((g=t.profile)==null?void 0:g.wins)??0,y=t.losses??((v=t.profile)==null?void 0:v.losses)??0,m=session&&(t.userId===session.user.id||t.user_id===session.user.id);return`
+          <div class="flex items-center justify-between p-4 border-b border-[var(--border)]/50 last:border-0 ${m?"bg-[color-mix(in_srgb,var(--accent)_8%,transparent)]":""}">
+            <div class="flex items-center gap-4">
+              <span class="font-mono-num w-8 text-center text-lg font-bold ${c<=3?"":"text-[var(--fg-muted)]"}">${B(c)}</span>
+              <div class="h-10 w-10 rounded-full bg-[color-mix(in_srgb,var(--accent)_15%,transparent)] flex items-center justify-center text-[var(--accent)] font-bold">
+                ${l.charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <p class="font-semibold text-[var(--fg)]">@${l}${m?' <span class="badge badge-primary text-xs">YOU</span>':""}</p>
+                <p class="font-mono-num text-xs text-[var(--fg-muted)]">${w}W / ${y}L · ${k.toLocaleString()} reps</p>
+              </div>
+            </div>
+            <span class="font-mono-num tabular-nums text-lg font-bold text-[var(--accent)]">${$} <span class="text-xs text-[var(--fg-muted)]">ELO</span></span>
+          </div>
+        `}).join("")}catch(r){console.error("Leaderboard load failed:",r),a.innerHTML='<div class="p-8 text-center text-sm text-[var(--error)]">Failed to load leaderboard. Check your connection.</div>'}}x.forEach(e=>{e.addEventListener("click",()=>{x.forEach(r=>{const s=r===e;r.setAttribute("aria-checked",s),r.classList.toggle("bg-[var(--accent)]",s),r.classList.toggle("text-[var(--accent-fg)]",s),r.classList.toggle("border",!s),r.classList.toggle("bg-[var(--bg)]",!s),r.classList.toggle("text-[var(--fg-muted)]",!s)}),L(e.dataset.period)})});const i=document.getElementById("themeToggle");i==null||i.addEventListener("click",()=>{const e=document.documentElement.getAttribute("data-theme")==="dark";document.documentElement.setAttribute("data-theme",e?"light":"dark"),localStorage.setItem("theme",e?"light":"dark")});L(b);
+//# sourceMappingURL=leaderboard-C2XLHvAh.js.map

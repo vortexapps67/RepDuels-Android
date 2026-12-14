@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F3EDE2">
+  <title>Matchmaking — RepDuels</title>
+  <link rel="icon" href="/mark-light.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="/assets/matchmaking-CnlD1-QR.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/main-CcGJrpld.js">
+  <link rel="modulepreload" crossorigin href="/assets/config-CUsExwYE.js">
+  <link rel="modulepreload" crossorigin href="/assets/firebase-BZdkdy7B.js">
+  <link rel="modulepreload" crossorigin href="/assets/socket-Cq65Zays.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-hefdVjCu.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="/src/pages/dashboard.html" class="flex items-center gap-3" aria-label="Back to arena">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      </a>
+      <div>
+        <h1 class="font-display text-lg font-bold text-[var(--fg)]">Find a duel</h1>
+        <p class="font-mono-num text-[10px] uppercase tracking-widest text-[var(--primary)]">Ranked 1v1 · Live</p>
+      </div>
+      <div class="w-9"></div>
+    </div>
+  </header>
+
+  <main class="pb-24">
+    <section class="section section-tight">
+      <div class="container max-w-xl">
+        <div class="card-liquid p-8 text-center">
+          <div id="searchingState">
+            <div class="radar mx-auto mb-6" aria-hidden="true">
+              <span class="radar-ring"></span>
+              <span class="radar-ring"></span>
+              <span class="radar-ring"></span>
+              <span class="radar-dot"></span>
+            </div>
+            <h2 class="font-display text-2xl font-bold text-[var(--fg)]" id="statusTitle">Searching for an opponent</h2>
+            <p class="mt-1 text-sm text-[var(--fg-muted)]" id="statusDetail">Scanning the arena for a contender near your ELO…</p>
+
+            <div class="mt-5 flex items-center justify-center gap-3 font-mono-num text-xs uppercase text-[var(--fg-muted)]">
+              <span>Wait <span id="waitTime" class="text-[var(--fg)]">0s</span></span>
+              <span aria-hidden="true">·</span>
+              <span>Duration <span id="durationLabel" class="text-[var(--fg)]">1 MIN</span></span>
+              <span aria-hidden="true">·</span>
+              <span>Mode <span class="text-[var(--fg)]">PUSH-UPS</span></span>
+            </div>
+
+            <button type="button" id="cancelBtn" class="btn btn-secondary btn-sm mt-6 px-8 py-3 text-xs uppercase tracking-wider">
+              Cancel search
+            </button>
+          </div>
+
+          <div id="foundState" class="hidden">
+            <span class="badge badge-success mb-4">Opponent found</span>
+            <h2 class="font-display text-2xl font-bold text-[var(--fg)]">@<span id="opponentName">—</span></h2>
+            <p class="mt-1 text-sm text-[var(--fg-muted)]">
+              <span id="opponentElo">1000</span> ELO · <span id="opponentRecord">0W / 0L</span>
+            </p>
+            <p class="mt-4 font-mono-num text-xs uppercase text-[var(--primary)]">Entering the camera arena…</p>
+          </div>
+
+          <div id="errorState" class="hidden">
+            <span class="badge badge-warning mb-4">Connection issue</span>
+            <h2 class="font-display text-xl font-bold text-[var(--fg)]">Couldn’t start matchmaking</h2>
+            <p class="mt-1 text-sm text-[var(--fg-muted)]" id="errorDetail">Please try again.</p>
+            <div class="mt-6 flex justify-center gap-2">
+              <a href="/src/pages/dashboard.html" class="btn btn-secondary btn-sm px-6 py-3 text-xs uppercase tracking-wider">Back</a>
+              <button type="button" id="retryBtn" class="btn btn-primary btn-sm px-6 py-3 text-xs uppercase tracking-wider">Retry</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-liquid mt-4 p-5">
+          <h2 class="font-mono-num text-xs uppercase text-[var(--fg-muted)] mb-3">HOW IT WORKS</h2>
+          <ul class="space-y-2 text-sm text-[var(--fg-muted)]">
+            <li class="flex gap-3"><span class="font-mono-num text-[var(--accent)]">01</span> Both players turn on their camera and lock in.</li>
+            <li class="flex gap-3"><span class="font-mono-num text-[var(--accent)]">02</span> A 5-second countdown starts the duel.</li>
+            <li class="flex gap-3"><span class="font-mono-num text-[var(--accent)]">03</span> Every rep is AI-verified — only strict full-range reps count.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>

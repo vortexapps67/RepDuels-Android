@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F3EDE2">
+  <title>Settings — RepDuels</title>
+  <link rel="icon" href="/mark-light.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..900;1,9..144,400..900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="/assets/settings-Baq5eLW0.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/main-CcGJrpld.js">
+  <link rel="modulepreload" crossorigin href="/assets/config-CUsExwYE.js">
+  <link rel="modulepreload" crossorigin href="/assets/firebase-BZdkdy7B.js">
+  <link rel="stylesheet" crossorigin href="/assets/main-hefdVjCu.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="/src/pages/dashboard.html" class="flex items-center gap-3" aria-label="Back">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      </a>
+      <div>
+        <h1 class="font-display text-lg font-bold text-[var(--fg)]">Settings</h1>
+        <p class="font-mono-num text-[10px] uppercase tracking-widest text-[var(--primary)]">Preferences & account</p>
+      </div>
+      <div class="w-9" />
+    </div>
+  </header>
+
+  <main class="pb-24">
+    <section class="section section-tight">
+      <div class="container max-w-xl">
+
+        <!-- Appearance -->
+        <div class="card-liquid p-5 mb-4">
+          <h2 class="font-mono-num text-xs uppercase text-[var(--fg-muted)] mb-3">APPEARANCE</h2>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <svg class="h-5 w-5 text-[var(--accent)]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <div>
+                <p class="font-semibold text-[var(--fg)]">Dark mode</p>
+                <p class="text-xs text-[var(--fg-muted)]">Switch between light and dark theme</p>
+              </div>
+            </div>
+            <button type="button" id="settingsThemeToggle" class="theme-toggle btn btn-outline btn-sm" aria-label="Toggle theme">Toggle</button>
+          </div>
+        </div>
+
+        <!-- Account -->
+        <div class="card-liquid p-5 mb-4">
+          <h2 class="font-mono-num text-xs uppercase text-[var(--fg-muted)] mb-3">ACCOUNT</h2>
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <p class="font-semibold text-[var(--fg)]" id="accountEmail">—</p>
+              <p class="text-xs text-[var(--fg-muted)]">Signed in via <span id="accountProvider">email</span></p>
+            </div>
+            <span class="badge badge-success" id="adminBadge" hidden>ADMIN</span>
+          </div>
+          <button type="button" id="signOutBtn" class="btn btn-secondary btn-sm w-full justify-center py-3 text-xs uppercase tracking-wider">
+            Sign out
+          </button>
+        </div>
+
+        <!-- Danger zone -->
+        <div class="card-liquid p-5">
+          <h2 class="font-mono-num text-xs uppercase text-[var(--error)] mb-3">DATA</h2>
+          <p class="text-sm text-[var(--fg-muted)] mb-4">Clear locally stored practice sessions on this device.</p>
+          <button type="button" id="clearDataBtn" class="btn btn-outline btn-sm w-full justify-center py-3 text-xs uppercase tracking-wider text-[var(--error)] border-[var(--error)]">
+            Clear local data
+          </button>
+        </div>
+
+        <p class="text-center text-xs text-[var(--fg-muted)] mt-6 font-mono-num">REPDUELS · SEASON 01</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mobile-dock" id="mobileDock" aria-label="Mobile quick navigation">
+    <a href="/src/pages/dashboard.html" class="mobile-dock-item active" aria-label="Arena"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></a>
+    <a href="/src/pages/practice.html" class="mobile-dock-item" aria-label="Practice"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></a>
+    <a href="/src/pages/practice.html" class="mobile-dock-item accent" aria-label="Start Duel"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></a>
+    <a href="/src/pages/leaderboard.html" class="mobile-dock-item" aria-label="Leaderboard"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></a>
+    <a href="/src/pages/profile.html" class="mobile-dock-item" aria-label="Profile"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></a>
+  </nav>
+
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+</body>
+</html>
