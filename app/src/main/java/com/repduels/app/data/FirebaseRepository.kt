@@ -35,6 +35,30 @@ object FirebaseRepository {
     @Volatile
     private var resolvedDatabaseUrl: String = DEFAULT_DATABASE_URL
 
+    @Volatile
+    var cachedProfile: UserProfile? = null
+        private set
+
+    fun currentUserFallbackProfile(): UserProfile {
+        cachedProfile?.let { cached ->
+            val uid = currentUser?.uid
+            if (uid == null || cached.uid == uid) return cached
+        }
+        val user = currentUser
+        if (user != null) {
+            val fallbackName = user.displayName?.takeIf { it.isNotBlank() }
+                ?: user.email?.substringBefore("@")?.takeIf { it.isNotBlank() }
+                ?: "Athlete"
+            return UserProfile(
+                uid = user.uid,
+                displayName = fallbackName,
+                email = user.email.orEmpty(),
+                photoUrl = user.photoUrl?.toString().orEmpty()
+            )
+        }
+        return UserProfile()
+    }
+
     fun initialize(context: Context) {
         if (initialized) return
         val dbUrl = BuildConfig.FIREBASE_DATABASE_URL.ifBlank { DEFAULT_DATABASE_URL }
@@ -211,17 +235,23 @@ object FirebaseRepository {
     }
 
     fun signOut() {
+        cachedProfile = null
         runCatching { authOrNull?.signOut() }
     }
 
     suspend fun getUserProfile(uid: String): UserProfile? {
         if (uid.isBlank()) return null
-        val fs = firestoreOrNull ?: return null
-        return runCatching {
+        val fs = firestoreOrNull ?: return if (currentUser?.uid == uid) currentUserFallbackProfile() else null
+        val fetched = runCatching {
             val snapshot = fs.collection("users").document(uid).get().await()
             if (!snapshot.exists()) return@runCatching null
             snapshotToUserProfile(snapshot)
         }.getOrNull()
+        if (fetched != null) {
+            cachedProfile = fetched
+            return fetched
+        }
+        return if (currentUser?.uid == uid) currentUserFallbackProfile() else null
     }
 
     suspend fun saveUserProfile(profile: UserProfile): Result<Unit> {

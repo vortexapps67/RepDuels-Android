@@ -101,7 +101,7 @@ fun DashboardScreen(
     val colors = RepDuelsTheme.colors
     val prefs by PreferencesRepository.preferences.collectAsState()
 
-    var profile by remember { mutableStateOf(UserProfile(displayName = "Athlete", elo = 1000)) }
+    var profile by remember { mutableStateOf(FirebaseRepository.currentUserFallbackProfile()) }
     var recentMatches by remember {
         mutableStateOf(PreferencesRepository.getLocalMatches().take(5))
     }
