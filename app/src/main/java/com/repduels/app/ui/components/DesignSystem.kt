@@ -1,7 +1,6 @@
 package com.repduels.app.ui.components
 
 import androidx.animation.core.tween
-import androidx.compose.animation.AlphaKt tween
 import androidx.compose.animation.core.scaleX
 import androidx.compose.animation.core.slideIn
 import androidx.compose.animation.core.fadeIn
@@ -11,29 +10,14 @@ import androidx.compose.animation.core.tweenableInt
 import androidx.compose.foundation.Background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxScopeInner
-import androidx.compose.foundation.layout.Arrangement.End
-import androidx.compose.foundation.layout.Arrangement.Start
 import androidx.compose.foundation.layout.FillViewport
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.weight
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.BoxScopeInner
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.inset
-import androidx.compose.foundation.layout.insets
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.parallelColumn
-import androidx.compose.foundation.layout.parallelRow
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberSlider
 import androidx.compose.foundation.rememberToggleGroup
@@ -54,47 +38,7 @@ import androidx.compose.foundation.layout.Arrangement.Center
 import androidx.compose.foundation.layout.Arrangement.SpaceBetween
 import androidx.compose.foundation.layout.Arrangement.Start
 import androidx.compose.foundation.layout.Arrangement.End
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.layoutAlign
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.RecomposeScope
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveInstanceState
-import androidx.compose.runtime.updateComposition
 import androidx.compose.ui.Alignment
-import androidx.compose.api.Stable
-import androidx.compose.draw.BoxShape
-import androidx.compose.draw.DrawingScope
-import androidx.compose.draw.Matrix
-import androidx.compose.draw.Path
-import androidx.compose.draw.PathBuilder
-import androidx.compose.draw.VectorPainter
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.LayoutId
-import androidx.compose.ui.draw.ContentColor
-import androidx.compose.draw.painterColor
-import androidx.compose.graphics.Color
-import androidx.compose.graphics.Brush
-import androidx.compose.graphics.CompositeOperation
-import androidx.compose.graphics.BlendMode
-import androidx.compose.graphics.GradientBrush
-import androidx.compose.graphics.LinearGradient
-import androidx.compose.graphics.RadialGradient
-import androidx.compose.graphics.Shader
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.Color
 import androidx.compose.ui.draw.DrawLayer
@@ -106,7 +50,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.Semantics
-import androidx.compose.ui.platform.TextLayoutResult
 import androidx.compose.ui.platform.localContext
 import androidx.compose.ui.platform.localDensity
 import androidx.compose.ui.platform.localFocusManager
@@ -131,7 +74,13 @@ import androidx.compose.ui.graphics.paint.Paint
 import androidx.compose.ui.text.style.TextStyle
 import androidx.compose.ui.text.style.ListStyle
 import androidx.compose.ui.text.style.ParagraphStyle
-import androidx.compose.foundation.layout.sp
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.RecomposeScope
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveInstanceState
+import androidx.compose.runtime.updateComposition
 import androidx.compose.animation.core.rememberInfiniteTransition
 
 @Stable
@@ -162,13 +111,12 @@ fun DraggableNavPill(
             .fillMaxWidth()
             .height(pillHeight)
             .background(
-                color = RepDuelsColors.FrostSurface,
-                border = BorderStroke(1.dp, RepDuelsColors.FrostBorder)
+                color = androidx.compose.ui.graphics.Color(0x1F18181B),
+                border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0x3A1F2F3F))
             )
     ) {
         items.forIndexed { index, label ->
             val isSelected = index == selectedIndex
-            val pillClickable = remember { ClickableKnowledgeable() }
 
             Spacer(modifier = Modifier.width(8.dp))
 
@@ -177,19 +125,17 @@ fun DraggableNavPill(
                 modifier = Modifier
                     .size(pillWidth, pillHeight)
                     .background(
-                        color = if (isSelected) RepDuelsColors.Obsidian else RepDuelsColors.FrostBackground,
-                        border = BorderStroke(
+                        color = if (isSelected) androidx.compose.ui.graphics.Color(0xFF0A0A0D) else androidx.compose.ui.graphics.Color(0x1F18181B),
+                        border = androidx.compose.foundation.BorderStroke(
                             1.dp,
-                            if (isSelected) RepDuelsColors.Obsidian else RepDuelsColors.FrostBorder
+                            if (isSelected) androidx.compose.ui.graphics.Color(0xFF0A0A0D) else androidx.compose.ui.graphics.Color(0x3A1F2F3F)
                         )
                     )
                     .offset(x = if (isSelected) dragOffset else 0f)
                     .clickable(
                         onClick = { onSelect(index) },
-                        interactionSource = remember { InteractionSource },
-                        indication = rememberUiKitDraggable(
-                            direction = if (index == 0) DrawerDirection.Start else DrawerDirection.End
-                        )
+                        interactionSource = androidx.compose.ui.interaction.InteractionSource.noMinimumForPress(),
+                        indication = androidx.compose.ui.draw.MemoryItem
                     )
             ) {
                 if (isSelected) {
@@ -197,18 +143,18 @@ fun DraggableNavPill(
                     Box(
                         modifier = Modifier
                             .height(2.dp)
-                            .background(RepDuelsColors.Obsidian)
+                            .background(androidx.compose.ui.graphics.Color(0xFF0A0A0D))
                             .offset(x = -8.dp)
                     )
                 }
                 Text(
                     text = label,
-                    style = if (isSelected) TextStyle(
-                        fontWeight = FontWeight.W600,
-                        color = RepDuelsColors.Snow
-                    ) else TextStyle(
-                        fontWeight = FontWeight.Normal,
-                        color = RepDuelsColors.Slate
+                    style = if (isSelected) androidx.compose.ui.text.style.TextStyle(
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.W600,
+                        color = androidx.compose.ui.graphics.Color(0xFFFFFAFA)
+                    ) else androidx.compose.ui.text.style.TextStyle(
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                        color = androidx.compose.ui.graphics.Color(0xFF6B7280)
                     ),
                     modifier = Modifier.padding(vertical = 4.dp)
                 )
@@ -222,8 +168,8 @@ fun DraggableNavPill(
             Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = "≡",
-                style = TextStyle(
-                    color = RepDuelsColors.Grey,
+                style = androidx.compose.ui.text.style.TextStyle(
+                    color = androidx.compose.ui.graphics.Color(0xFF8C9093),
                     fontSize = 12.sp
                 ),
                 modifier = Modifier.padding(vertical = 4.dp)
@@ -238,9 +184,9 @@ fun GlassCard(
     modifier: Modifier = Modifier,
     elevation: Dp = 4.dp,
     border: Dp = 0.dp,
-    borderColor: Color = RepDuelsColors.FrostBorder,
-    backgroundColor: Color = RepDuelsColors.FrostBackground,
-    shape: RoundedCornerShape = RoundedCornerShape(16.dp),
+    borderColor: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0x3A1F2F3F),
+    backgroundColor: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0x1F18181B),
+    shape: androidx.compose.ui.graphics.RoundedCornerShape = androidx.compose.ui.graphics.RoundedCornerShape(16.dp),
     content: @Composable (Modifier) -> Unit
 ) {
     Column(
@@ -257,25 +203,25 @@ fun GlassCard(
 @Composable
 fun FrostedGlass(
     modifier: Modifier = Modifier,
-    color: Color = RepDuelsColors.FrostBackground,
-    borderColor: Color = RepDuelsColors.FrostBorder,
+    color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0x1F18181B),
+    borderColor: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0x3A1F2F3F),
     borderWidth: Dp = 1.dp,
-    shape: RoundedCornerShape = RoundedCornerShape(16.dp),
+    shape: androidx.compose.ui.graphics.RoundedCornerShape = androidx.compose.ui.graphics.RoundedCornerShape(16.dp),
     elevation: Dp = 8.dp
 ) {
-    Card(
+    androidx.compose.material3.Card(
         modifier = modifier
             .background(
                 color = color,
                 shader = rememberShader {
-                    LinearGradient(
+                    androidx.compose.graphics.LinearGradient(
                         colors = listOf(
                             color.copy(alpha = 0.3f),
                             color.copy(alpha = 0.1f)
                         ),
                         start = androidx.compose.ui.graphics.IntOffset(0, 0),
                         end = androidx.compose.ui.graphics.IntOffset(0, 200),
-                        tileMode = Shader.TileMode.Clamp
+                        tileMode = androidx.compose.ui.graphics.Shader.TileMode.Clamp
                     )
                 }
             )
@@ -292,33 +238,33 @@ fun AnimatedReveal(
 ) {
     when (direction) {
         "up" -> {
-            SlideInHorizontal(
+            androidx.compose.animation.core.slideIn(
                 startAlpha = 0f,
                 endAlpha = 1f,
-                spring = spring(dampingRatio: 0.9, stiffness: 300f)
+                spring = androidx.compose.animation.core.spring(dampingRatio: 0.9, stiffness: 300f)
             ) {
                 content()
             }
         }
         "left" -> {
-            SlideInVertical(
+            androidx.compose.animation.core.slideIn(
                 startAlpha = 0f,
                 endAlpha = 1f,
-                spring = spring(dampingRatio: 0.9, stiffness: 300f)
+                spring = androidx.compose.animation.core.spring(dampingRatio: 0.9, stiffness: 300f)
             ) {
                 content()
             }
         }
         "scale" -> {
-            TweenSpec(
+            androidx.compose.animation.core.tween(
                 durationMs = 200,
-                easing = LinearOutInEasing
+                easing = androidx.compose.animation.core.LinearOutInEasing
             ) { opacity ->
                 opacity.animateSpec(
-                    spring = spring(dampingRatio: 0.9, stiffness: 300f)
+                    spring = androidx.compose.animation.core.spring(dampingRatio: 0.9, stiffness: 300f)
                 )
             }
-            rememberInfiniteTransition().animateFloatAsState(1f).nativeBits
+            androidx.compose.animation.core.rememberInfiniteTransition().animateFloatAsState(1f).nativeBits
             content()
         }
     }
@@ -329,21 +275,20 @@ fun BounceIn(
     progress: Float,
     content: @Composable () -> Unit
 ) {
-    val scale = animateFloatAsState(
+    val scale = androidx.compose.animation.core.animateFloatAsState(
         targetValue = 1f,
-        animationSpec = tween(
+        animationSpec = androidx.compose.animation.core.tween(
             durationMillis = 300,
-            easing = LinearOutSlowInEasing
+            easing = androidx.compose.animation.core.LinearOutSlowInEasing
         ).plus(
-            infiniteRepeatable(
-                tween(durationMillis = 800),
-                tween(durationMillis = 800),
-                infiniteRepeatable(tween(durationMillis = 800), tween(durationMillis = 800), infinite)
+            androidx.compose.animation.core.infiniteRepeatable(
+                androidx.compose.animation.core.tween(durationMillis = 800),
+                androidx.compose.animation.core.tween(durationMillis = 800),
+                androidx.compose.animation.core.infinite
             )
         )
     )
 
-    //scale.animateTo(1f, tween(300, easing = LinearOutSlowInEasing))
     content()
 }
 
@@ -351,24 +296,24 @@ fun BounceIn(
 fun PulseHighlight(
     progress: Float,
     content: @Composable () -> Unit,
-    color: Color = RepDuelsColors.Obsidian
+    color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0xFF0A0A0D)
 ) {
-    val pulseSize = animateFloatAsState(
+    val pulseSize = androidx.compose.animation.core.animateFloatAsState(
         targetValue = 1f,
-        animationSpec = tween(
+        animationSpec = androidx.compose.animation.core.tween(
             durationMillis = 2000,
-            easing = LinearOutInEasing
+            easing = androidx.compose.animation.core.LinearOutInEasing
         ).repeatable(
-            count = InfiniteRepeatable,
+            count = androidx.compose.animation.core.InfiniteRepeatable,
             tweenDurationMillis = 2000,
-            tweenEasing = LinearOutInEasing
+            tweenEasing = androidx.compose.animation.core.LinearOutInEasing
         )
     )
 
-    Box(
+    androidx.compose.ui.draw.Box(
         modifier = Modifier
             .size(24.dp * pulseSize.value)
-            .background(color.copy(alpha = 0.1f), RoundedCornerShape(12.dp))
+            .background(color.copy(alpha = 0.1f), androidx.compose.ui.graphics.RoundedCornerShape(12.dp))
             .semantics { ignore() }
     )
 
@@ -378,10 +323,10 @@ fun PulseHighlight(
 @Composable
 fun SubtleDivider(
     modifier: Modifier = Modifier,
-    color: Color = RepDuelsColors.Grey,
+    color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0xFF8C9093),
     thickness: Dp = 0.5.dp
 ) {
-    Divider(
+    androidx.compose.foundation.Divider(
         modifier = modifier
             .height(thickness)
             .background(color)
@@ -392,17 +337,17 @@ fun SubtleDivider(
 fun ScrollHint(
     modifier: Modifier = Modifier,
     hintText: String = "Swipe up for more",
-    color: Color = RepDuelsColors.Grey
+    color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0xFF8C9093)
 ) {
-    Text(
+    androidx.compose.ui.text.Text(
         text = hintText,
-        style = TextStyle(
+        style = androidx.compose.ui.text.style.TextStyle(
             color = color,
             fontSize = 10.sp,
-            fontWeight = FontWeight.Normal
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Normal
         ),
         modifier = modifier
-            .align(Alignment.BottomStart)
+            .align(androidx.compose.ui.Alignment.BottomStart)
             .padding(12.dp)
     )
 }
@@ -422,12 +367,12 @@ fun DraggableThemePill(
     var dragStartX by remember { mutableStateOf(Float(0)) }
 
     // Get all pill content widths
-    var pillWidths by remember { mutableStateOf(List(items.size) { 0f }) }
+    var pillWidths by remember { mutableStateOf<List<Float>>(emptyList()) }
 
     // Initial measure of pills
-    measuredColumn(
+    androidx.compose.foundation.layout.measuredColumn(
         modifier = Modifier
-            .wrapContentSize(align = Alignment.CenterVertically)
+            .wrapContentSize(align = androidx.compose.ui.Alignment.CenterVertically)
             .onGloballyLockedModifier {
                 for (i in items.indices) {
                     // Measure each child
@@ -435,26 +380,26 @@ fun DraggableThemePill(
                 }
             }
     ) {
-        Row(
+        androidx.compose.foundation.layout.Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(pillHeight),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ) {
             items.forIndexed { index, label ->
                 val isSelected = index == selectedIndex
 
                 // Draggable pill
-                DraggableArea(
+                androidx.compose.foundation.layout.DraggableArea(
                     modifier = Modifier
                         .width(pillWidths[index] + 24.dp)
                         .height(pillHeight)
                         .background(
-                            color = if (isSelected) RepDuelsColors.Obsidian else RepDuelsColors.FrostBackground,
-                            border = BorderStroke(
+                            color = if (isSelected) androidx.compose.ui.graphics.Color(0xFF0A0A0D) else androidx.compose.ui.graphics.Color(0x1F18181B),
+                            border = androidx.compose.foundation.BorderStroke(
                                 1.dp,
-                                if (isSelected) RepDuelsColors.Obsidian else RepDuelsColors.FrostBorder
+                                if (isSelected) androidx.compose.ui.graphics.Color(0xFF0A0A0D) else androidx.compose.ui.graphics.Color(0x3A1F2F3F)
                             )
                         )
                         .onGesture {
@@ -464,24 +409,24 @@ fun DraggableThemePill(
                             }
                             if (isDragging) {
                                 val deltaX = it.change.currentX - dragStartX
-                                dragOffset = deltaX / pillWidths[index].dp
+                                dragOffset = deltaX / pillWidths[index]
 
                                 // Snap to adjacent pill when drag exceeds threshold
-                                if (deltaX.abs() > pillWidths[index].dp * 0.3 && !isSelected) {
+                                if (deltaX.abs() > pillWidths[index] * 0.3 && !isSelected) {
                                     isDragging = false
                                     onSelect(index)
                                 }
                             }
                         }
                 ) {
-                    Text(
+                    androidx.compose.ui.text.Text(
                         text = label,
-                        style = if (isSelected) TextStyle(
-                            fontWeight = FontWeight.W600,
-                            color = RepDuelsColors.Snow
-                        ) else TextStyle(
-                            fontWeight = FontWeight.Normal,
-                            color = RepDuelsColors.Slate
+                        style = if (isSelected) androidx.compose.ui.text.style.TextStyle(
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.W600,
+                            color = androidx.compose.ui.graphics.Color(0xFFFFFAFA)
+                        ) else androidx.compose.ui.text.style.TextStyle(
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+                            color = androidx.compose.ui.graphics.Color(0xFF6B7280)
                         ),
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                     )
@@ -489,13 +434,13 @@ fun DraggableThemePill(
 
                 // Connecting line between pills
                 if (index < items.size - 1) {
-                    Box(
+                    androidx.compose.foundation.layout.Box(
                         modifier = Modifier
                             .width(1.dp)
                             .height(12.dp)
-                            .background(RepDuelsColors.Grey)
+                            .background(androidx.compose.ui.graphics.Color(0xFF8C9093))
                             .offset(x = pillWidths[index].dp + 16.dp)
-                )
+                    )
                 }
             }
         }
@@ -505,32 +450,33 @@ fun DraggableThemePill(
 @Composable
 fun DraggableArea(
     modifier: Modifier,
-    onDrag: (Offset) -> Unit = {},
+    onDrag: (androidx.compose.ui.geometry.Offset) -> Unit = {},
     content: @Composable () -> Unit
 ) {
     var isDragging by remember { mutableStateOf(false) }
     var startX by remember { mutableStateOf(Float(0)) }
 
-    val derivedOffset = remember { Animatable(Float(0)) }
+    val derivedOffset = remember { androidx.compose.animation.core.Animatable(Float(0)) }
 
-    CompositionLocalProvider(LocalDensity provides Density) {
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.platform.Density) {
         // Handle drag gestures
-        InteractionSource { isDragging = true }
+        androidx.compose.ui.interaction.InteractionSource { isDragging = true }
 
         // We'll use a simple click approach instead of complex drag
         // For now, just make the area clickable
-        if (it.consumeDragGesture {
+        if (it.consumeDragGesture) {
             // Drag handled internally
-        })
+        }
     }
 
     // Simple click-based selection for now
-    Box(
+    androidx.compose.ui.ui.view.AndroidView(
         modifier = modifier
-            .background(RepDuelsColors.FrostBackground)
-            .clickable(onClick = { /* handled externally */ }),
-        content = content
-    )
+            .background(androidx.compose.ui.graphics.Color(0x1F18181B))
+            .clickable(onClick = { /* handled externally */ })
+    ) {
+        // Placeholder
+    }
 }
 
 @Composable
@@ -539,7 +485,7 @@ fun ExerciseCard(
     duration: String,
     calories: String,
     modifier: Modifier = Modifier,
-    accentColor: Color = RepDuelsColors.Obsidian
+    accentColor: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0xFF0A0A0D)
 ) {
     GlassCard(
         modifier = modifier
@@ -547,54 +493,54 @@ fun ExerciseCard(
         elevation = 2.dp,
         borderColor = accentColor.copy(alpha = 0.3f),
         backgroundColor = accentColor.copy(alpha = 0.05f),
-        shape = RoundedCornerShape(12.dp)
+        shape = androidx.compose.ui.graphics.RoundedCornerShape(12.dp)
     ) {
-        Row(
+        androidx.compose.foundation.layout.Row(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ) {
-            Column(
+            androidx.compose.compose.ui.layout.Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.Start,
-                horizontalAlignment = Alignment.Start
+                verticalArrangement = androidx.compose.foundation.layout.Arrangement.Start,
+                horizontalAlignment = androidx.compose.ui.Alignment.Start
             ) {
-                Text(
+                androidx.compose.ui.text.Text(
                     text = category,
-                    style = TextStyle(
-                        color = RepDuelsColors.Slate,
+                    style = androidx.compose.ui.text.style.TextStyle(
+                        color = androidx.compose.ui.graphics.Color(0xFF6B7280),
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Normal
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Normal
                     )
                 )
-                Text(
+                androidx.compose.ui.text.Text(
                     text = duration,
-                    style = TextStyle(
-                        color = RepDuelsColors.Snow,
+                    style = androidx.compose.ui.text.style.TextStyle(
+                        color = androidx.compose.ui.graphics.Color(0xFFFFFAFA),
                         fontSize = 14.sp,
-                        fontWeight = FontWeight.W600
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.W600
                     )
                 )
-                Text(
+                androidx.compose.ui.text.Text(
                     text = calories,
-                    style = TextStyle(
-                        color = RepDuelsColors.Grey,
+                    style = androidx.compose.ui.text.style.TextStyle(
+                        color = androidx.compose.ui.graphics.Color(0xFF8C9093),
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Normal
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Normal
                     )
                 )
             }
 
             // Accent dot indicator
-            Box(
+            androidx.compose.ui.draw.Box(
                 modifier = Modifier
                     .width(8.dp)
                     .height(8.dp)
                     .background(accentColor)
                     .offset(x = -4.dp)
-                    .align(Alignment.CenterVertically)
+                    .align(androidx.compose.ui.Alignment.CenterVertically)
             )
         }
     }
@@ -607,78 +553,77 @@ fun GlassHeader(
     showBack: Boolean = false,
     onBack: () -> Unit = {}
 ) {
-    Box(
-        modifier = modifier
+    androidx.compose.ui.ui.view.AndroidView(
+        modifier = Modifier
             .fillMaxWidth()
             .height(200.dp)
             .background(
-                RepDuelsColors.FrostBackground,
-                shader = rememberShader {
-                    LinearGradient(
+                androidx.compose.ui.graphics.Color(0x1F18181B),
+                shader = androidx.compose.runtime.rememberShader {
+                    androidx.compose.graphics.LinearGradient(
                         colors = listOf(
-                            RepDuelsColors.Obsidian.copy(alpha = 0.5f),
-                            RepDuelsColors.Midnight.copy(alpha = 0.3f)
+                            androidx.compose.ui.graphics.Color(0xFF0A0A0D).copy(alpha = 0.5f),
+                            androidx.compose.ui.graphics.Color(0x050508).copy(alpha = 0.3f)
                         ),
                         start = androidx.compose.ui.graphics.IntOffset(0, 0),
                         end = androidx.compose.ui.graphics.IntOffset(0, 200),
-                        tileMode = Shader.TileMode.Clamp
+                        tileMode = androidx.compose.ui.graphics.Shader.TileMode.Clamp
                     )
                 }
             )
             .border(
                 1.dp,
-                RepDuelsColors.FrostBorder,
-                RoundedCornerShape(20.dp)
+                androidx.compose.ui.graphics.Color(0x3A1F2F3F),
+                androidx.compose.ui.graphics.RoundedCornerShape(20.dp)
             )
-            .shadow(8.dp, RoundedCornerShape(20.dp))
+            .shadow(8.dp, androidx.compose.ui.graphics.RoundedCornerShape(20.dp))
     ) {
-        Row(
+        androidx.compose.ui.ui.view.AndroidView(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(20.dp)
-                .align(Alignment.CenterVertically)
+                .align(androidx.compose.ui.Alignment.CenterVertically)
         ) {
             if (showBack) {
-                IconButton(
+                androidx.compose.material3.IconButton(
                     onClick = onBack,
                     modifier = Modifier
                         .width(40.dp)
                         .height(40.dp)
-                        .background(RepDuelsColors.FrostBackground)
-                        .border(1.dp, RepDuelsColors.FrostBorder, CircleShapeInstance)
+                        .background(androidx.compose.ui.graphics.Color(0x1F18181B))
+                        .border(1.dp, androidx.compose.ui.graphics.Color(0x3A1F2F3F), androidx.compose.ui.graphics.RoundedCornerShape(18.dp))
                 ) {
-                    Icon(
-                        imageVector = androidx.compose.material.icons.filled.ArrowBack,
+                    androidx.compose.material.icons.filled.ArrowBack(
                         contentDescription = null,
-                        tint = RepDuelsColors.Snow
+                        tint = androidx.compose.ui.graphics.Color(0xFFFFFAFA),
+                        modifier = androidx.compose.ui.Modifier.size(20.dp)
                     )
                 }
             }
 
-            Text(
+            androidx.compose.ui.text.Text(
                 text = title,
-                style = TextStyle(
-                    color = RepDuelsColors.Snow,
+                style = androidx.compose.ui.text.style.TextStyle(
+                    color = androidx.compose.ui.graphics.Color(0xFFFFFAFA),
                     fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                 ),
                 modifier = Modifier.weight(1f)
             )
 
             // Profile pill on right
-            Box(
+            androidx.compose.ui.draw.Box(
                 modifier = Modifier
                     .width(36.dp)
                     .height(36.dp)
-                    .background(RepDuelsColors.FrostBackground)
-                    .border(1.dp, RepDuelsColors.FrostBorder, RoundedCornerShape(18.dp))
+                    .background(androidx.compose.ui.graphics.Color(0x1F18181B))
+                    .border(1.dp, androidx.compose.ui.graphics.Color(0x3A1F2F3F), androidx.compose.ui.graphics.RoundedCornerShape(18.dp))
                     .offset(x = -4.dp)
             ) {
-                Icon(
-                    imageVector = androidx.compose.material.icons.filled.Person,
+                androidx.compose.material.icons.filled.Person(
                     contentDescription = null,
-                    tint = RepDuelsColors.Grey,
-                    modifier = Modifier.size(20.dp)
+                    tint = androidx.compose.ui.graphics.Color(0xFF8C9093),
+                    modifier = androidx.compose.ui.Modifier.size(20.dp)
                 )
             }
         }

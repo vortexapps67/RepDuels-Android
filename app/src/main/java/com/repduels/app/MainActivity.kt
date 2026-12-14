@@ -18,20 +18,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         PreferencesRepository.initialize(this)
         FirebaseRepository.initialize(this)
-        val prefs = getSharedPreferences("repduels_prefs", MODE_PRIVATE)
-        val initialDark = prefs.getBoolean("dark_theme", false)
 
         enableEdgeToEdge()
         setContent {
-            var isDarkTheme by remember { mutableStateOf(initialDark) }
-            RepDuelsTheme(darkTheme = isDarkTheme) {
-                RepDuelsNavHost(
-                    isDarkTheme = isDarkTheme,
-                    onToggleDarkTheme = { dark ->
-                        isDarkTheme = dark
-                        PreferencesRepository.setDarkTheme(dark)
-                    }
-                )
+            var themeMode by remember { mutableStateOf(AppThemeMode.DARK) }
+            RepDuelsTheme(themeMode = themeMode) {
+                RepDuelsNavHost()
             }
         }
     }
