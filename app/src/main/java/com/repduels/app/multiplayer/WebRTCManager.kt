@@ -14,7 +14,7 @@ import org.webrtc.DefaultVideoDecoderFactory
 import org.webrtc.DefaultVideoEncoderFactory
 import org.webrtc.EglBase
 import org.webrtc.IceCandidate
-import org.webrtc.JavaI40Buffer
+import org.webrtc.JavaI420Buffer
 import org.webrtc.MediaConstraints
 import org.webrtc.MediaStream
 import org.webrtc.PeerConnection
@@ -161,7 +161,7 @@ class WebRTCManager(
         runCatching {
             val width = imageProxy.width
             val height = imageProxy.height
-            val i420Buffer = JavaI40Buffer.allocate(width, height)
+            val i420Buffer = JavaI420Buffer.allocate(width, height)
             try {
                 val yPlane = imageProxy.planes[0]
                 val uPlane = imageProxy.planes[1]
