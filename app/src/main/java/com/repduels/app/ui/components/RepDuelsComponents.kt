@@ -7,7 +7,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,17 +59,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.repduels.app.ui.theme.Alabaster
-import com.repduels.app.ui.theme.Espresso
-import com.repduels.app.ui.theme.EspressoBorder
-import com.repduels.app.ui.theme.EspressoSurface
 import com.repduels.app.ui.theme.MonoSmall
-import com.repduels.app.ui.theme.Ochre
-import com.repduels.app.ui.theme.OnEspresso
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
-import com.repduels.app.ui.theme.StoneBorder
-import com.repduels.app.ui.theme.Travertine
 
 private const val SNAP_DURATION_MS = 180
 
@@ -84,21 +75,9 @@ fun RepDuelsBackground(
 ) {
     val colors = RepDuelsTheme.colors
     val baseColor = colors.background
-    val topGlow = if (colors.isDark) {
-        EspressoSurface.copy(alpha = 0.85f)
-    } else {
-        Color(0xFFF8F4EC)
-    }
-    val stoneWash = if (colors.isDark) {
-        Ochre.copy(alpha = 0.06f)
-    } else {
-        Travertine.copy(alpha = 0.72f)
-    }
-    val bottomDepth = if (colors.isDark) {
-        Color(0xFF100E0C)
-    } else {
-        StoneBorder.copy(alpha = 0.22f)
-    }
+    val topGlow = Color(0xFF141418).copy(alpha = 0.85f)
+    val stoneWaw = Color(0xFF0A0A0D).copy(alpha = 0.06f)
+    val bottomDepth = Color(0xFF050508)
 
     Box(
         modifier = modifier
@@ -113,7 +92,7 @@ fun RepDuelsBackground(
             )
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(stoneWash, Color.Transparent),
+                    colors = listOf(stoneWaw, Color.Transparent),
                     center = Offset(size.width * 0.88f, size.height * 0.12f),
                     radius = size.maxDimension * 0.65f
                 ),
@@ -148,7 +127,7 @@ fun PrimaryButton(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val containerColor by animateColorAsState(
-        targetValue = if (isPressed) colors.primaryPressed else colors.primary,
+        targetValue = if (isPressed) colors.primary else colors.primary,
         animationSpec = tween(SNAP_DURATION_MS, easing = FastOutSlowInEasing),
         label = "primaryBtnBg"
     )
@@ -240,11 +219,11 @@ fun SecondaryButton(
         enabled = enabled,
         interactionSource = interactionSource,
         shape = RepDuelsShapes.Full,
-        border = BorderStroke(1.dp, borderColor),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = colors.surfaceVariant,
             contentColor = colors.onSurface,
+            borderColor = borderColor,
             disabledContainerColor = colors.surfaceVariant.copy(alpha = 0.5f),
             disabledContentColor = colors.onSurfaceVariant.copy(alpha = 0.6f)
         )
@@ -391,11 +370,11 @@ fun GalleryCard(
                 )
             )
             .clip(RepDuelsShapes.Medium)
+            .border(1.dp, borderColor, RepDuelsShapes.Medium)
             .then(clickModifier),
         shape = RepDuelsShapes.Medium,
         color = colors.surfaceVariant,
         contentColor = colors.onSurface,
-        border = BorderStroke(1.dp, borderColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -410,9 +389,9 @@ fun InverseCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = RepDuelsTheme.colors
-    val containerColor = if (colors.isDark) EspressoSurface else Espresso
-    val contentColor = OnEspresso
-    val borderColor = EspressoBorder
+    val containerColor = Color(0xFF141418)
+    val contentColor = Color(0xFFFFFFFF)
+    val borderColor = Color(0xFF2A2A2F)
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val animatedBorder by animateColorAsState(
@@ -441,11 +420,11 @@ fun InverseCard(
                 )
             )
             .clip(RepDuelsShapes.Large)
+            .border(1.dp, animatedBorder, RepDuelsShapes.Large)
             .then(clickModifier),
         shape = RepDuelsShapes.Large,
         color = containerColor,
         contentColor = contentColor,
-        border = BorderStroke(1.dp, animatedBorder),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
     ) {
@@ -466,11 +445,11 @@ fun StatusPill(
     val colors = RepDuelsTheme.colors
     val hasOwnFill = containerColor != colors.surfaceVariant
     Surface(
-        modifier = modifier,
+        modifier = modifier
+            .then(if (!hasOwnFill) Modifier.border(1.dp, colors.border, RepDuelsShapes.Full) else Modifier),
         shape = RepDuelsShapes.Full,
         color = containerColor,
         contentColor = contentColor,
-        border = if (!hasOwnFill) BorderStroke(1.dp, colors.border) else null,
         tonalElevation = 0.dp
     ) {
         Row(

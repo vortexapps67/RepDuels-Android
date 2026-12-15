@@ -16,7 +16,6 @@ import androidx.camera.view.PreviewView
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -599,13 +598,14 @@ fun DuelArenaScreen(
                             Surface(
                                 modifier = Modifier
                                     .clip(RepDuelsShapes.Full)
-                                    .clickable { selectedSoloExercise = ex },
+                                    .clickable { selectedSoloExercise = ex }
+                                    .border(
+                                        1.dp,
+                                        if (isSelected) Primary else Alabaster.copy(alpha = 0.25f),
+                                        RepDuelsShapes.Full
+                                    ),
                                 shape = RepDuelsShapes.Full,
-                                color = if (isSelected) Primary else Espresso.copy(alpha = 0.72f),
-                                border = BorderStroke(
-                                    1.dp,
-                                    if (isSelected) Primary else Alabaster.copy(alpha = 0.25f)
-                                )
+                                color = if (isSelected) Primary else Espresso.copy(alpha = 0.72f)
                             ) {
                                 Text(
                                     text = ex.shortLabel.uppercase(),
@@ -620,9 +620,10 @@ fun DuelArenaScreen(
                 }
 
                 Surface(
+                    modifier = Modifier
+                        .border(1.dp, Alabaster.copy(alpha = 0.22f), RepDuelsShapes.Large),
                     shape = RepDuelsShapes.Large,
-                    color = Espresso.copy(alpha = 0.72f),
-                    border = BorderStroke(1.dp, Alabaster.copy(alpha = 0.22f))
+                    color = Espresso.copy(alpha = 0.72f)
                 ) {
                     Text(
                         text = buildAnnotatedString {
@@ -648,10 +649,11 @@ fun DuelArenaScreen(
 
             // Bottom Frosted Dual Progress Card
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, Alabaster.copy(alpha = 0.20f), RepDuelsShapes.Large),
                 shape = RepDuelsShapes.Large,
-                color = Espresso.copy(alpha = 0.78f),
-                border = BorderStroke(1.dp, Alabaster.copy(alpha = 0.20f))
+                color = Espresso.copy(alpha = 0.78f)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -735,10 +737,10 @@ fun DuelArenaScreen(
                             Surface(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(48.dp),
+                                    .height(48.dp)
+                                    .border(1.dp, EspressoBorder, RepDuelsShapes.Full),
                                 shape = RepDuelsShapes.Full,
-                                color = EspressoSurface,
-                                border = BorderStroke(1.dp, EspressoBorder)
+                                color = EspressoSurface
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Text(
@@ -761,10 +763,10 @@ fun DuelArenaScreen(
                                         }
                                         onExitDuel()
                                     }
-                                },
+                                }
+                                .border(1.dp, EspressoBorder, RepDuelsShapes.Full),
                             shape = RepDuelsShapes.Full,
-                            color = EspressoSurface,
-                            border = BorderStroke(1.dp, EspressoBorder)
+                            color = EspressoSurface
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 14.dp),

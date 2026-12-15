@@ -126,10 +126,11 @@ fun LandingScreen(
         ) {
             // Chiaroscuro Sculptural Frame
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(1.dp, colors.border, RepDuelsShapes.Large),
                 shape = RepDuelsShapes.Large,
-                color = colors.surfaceVariant,
-                border = androidx.compose.foundation.BorderStroke(1.dp, colors.border)
+                color = colors.surfaceVariant
             ) {
                 Column {
                     Box(

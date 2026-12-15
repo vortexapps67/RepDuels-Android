@@ -9,7 +9,6 @@ import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -328,13 +327,14 @@ fun MatchmakingScreen(
                             .clickable(enabled = !isSearching) {
                                 selectedMode = mode
                                 errorMessage = null
-                            },
+                            }
+                            .border(
+                                1.dp,
+                                if (isSelected) colors.primary else colors.border,
+                                RepDuelsShapes.Medium
+                            ),
                         shape = RepDuelsShapes.Medium,
-                        color = if (isSelected) colors.inverseSurface else colors.surfaceVariant,
-                        border = BorderStroke(
-                            1.dp,
-                            if (isSelected) colors.primary else colors.border
-                        )
+                        color = if (isSelected) colors.inverseSurface else colors.surfaceVariant
                     ) {
                         Column(
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
@@ -380,13 +380,14 @@ fun MatchmakingScreen(
                                 .clickable(enabled = !isSearching) {
                                     selectedExercise = exercise
                                     errorMessage = null
-                                },
+                                }
+                                .border(
+                                    1.dp,
+                                    if (isSelected) colors.primary else colors.border,
+                                    RepDuelsShapes.Full
+                                ),
                             shape = RepDuelsShapes.Full,
-                            color = if (isSelected) colors.inverseSurface else colors.surfaceVariant,
-                            border = BorderStroke(
-                                1.dp,
-                                if (isSelected) colors.primary else colors.border
-                            )
+                            color = if (isSelected) colors.inverseSurface else colors.surfaceVariant
                         ) {
                             Text(
                                 text = exercise.label.uppercase(),

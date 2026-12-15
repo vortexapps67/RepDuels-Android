@@ -1,13 +1,11 @@
 package com.repduels.app.ui.components
 
 import android.os.Build
-import androidx.compose.animation.Animatable
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.animateFloatAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -16,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,41 +25,31 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.pointerPointerIcon
-import androidx.compose.foundation.pointerInput
-import androidx.compose.foundation.pointerInput.pointerInput
-import androidx.compose.foundation.pointerInput.detectDragGestures
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Leaderboard
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerIcon
-import androidx.compose.ui.input.pointer.SystemPointerIcon
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.repduels.app.ui.theme.MonoSmall
 import com.repduels.app.ui.theme.RepDuelsShapes
-import com.repduels.app.ui.theme.RepDuelsColors
 
 enum class NavTab(
     val label: String,
@@ -81,25 +70,7 @@ fun NavDock(
 ) {
     val tabs = NavTab.entries
     val selectedIndex = tabs.indexOf(selectedTab).coerceAtLeast(0)
-
-    // Draggable pill state
-    val dragOffset by animateFloatAsState(
-        targetValue = 0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioNoBouncy,
-            stiffness = Spring.StiffnessHigh
-        ),
-        label = "navPillDragOffset"
-    )
-
-    val pillX by animateDpAsState(
-        targetValue = 0.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "navPillX"
-    )
+    val colorScheme = MaterialTheme.colorScheme
 
     Box(
         modifier = modifier
@@ -113,34 +84,24 @@ fun NavDock(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(68.dp)
-                .clip(RepDuelsShapes.FullShape)
+                .clip(RepDuelsShapes.Full)
                 .background(
-                    color = androidx.compose.material3.LocalColorScheme.current.surface.copy(alpha = 0.6f),
-                    border = androidx.compose.foundation.BorderStroke(
+                    color = colorScheme.surface.copy(alpha = 0.6f),
+                    border = border(
                         1.dp,
-                        androidx.compose.material3.LocalColorScheme.current.outline.copy(alpha = 0.5f)
+                        colorScheme.outline.copy(alpha = 0.5f),
+                        RepDuelsShapes.Full
                     )
                 )
                 .shadow(
                     elevation = 20.dp,
-                    shape = RepDuelsShapes.FullShape,
+                    shape = RepDuelsShapes.Full,
                     ambientColor = Color.Black.copy(alpha = 0.35f),
                     spotColor = Color.Black.copy(alpha = 0.45f)
                 )
                 .then(
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Modifier.blur(16.dp) else Modifier
+                    if (Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) Modifier.blur(16.dp) else Modifier
                 )
-                .pointerInput(Unit) {
-                    detectDragGestures(
-                        onDragStart = { _, dragAmount ->
-                            // Start drag from current pill position
-                        },
-                        onDrag = { _, dragAmount ->
-                            // Horizontal drag moves the pill
-                        },
-                        onDragEnd = { }
-                    )
-                }
         ) {
             // Specular highlight rim (top edge)
             Box(
@@ -189,24 +150,24 @@ fun NavDock(
                 // Compute pill position for selected tab
                 val pillOffset = (tabWidth + gap) * selectedIndex
 
-                // Sliding active-tab pill (draggable)
+                // Sliding active-tab pill
                 Box(
                     modifier = Modifier
-                        .offset(x = pillOffset.dp + dragOffset.dp)
+                        .offset(x = pillOffset.dp)
                         .width(tabWidth)
                         .height(52.dp)
-                        .clip(RepDuelsShapes.FullShape)
+                        .clip(RepDuelsShapes.Full)
                         .background(
-                            color = androidx.compose.material3.LocalColorScheme.current.primaryContainer
+                            color = colorScheme.primaryContainer
                         )
                         .border(
                             1.dp,
-                            androidx.compose.material3.LocalColorScheme.current.outlineVariant,
-                            RepDuelsShapes.FullShape
+                            colorScheme.outlineVariant,
+                            RepDuelsShapes.Full
                         )
                         .shadow(
                             elevation = 4.dp,
-                            shape = RepDuelsShapes.FullShape,
+                            shape = RepDuelsShapes.Full,
                             ambientColor = Color.Black.copy(alpha = 0.2f),
                             spotColor = Color.Black.copy(alpha = 0.3f)
                         )
@@ -216,25 +177,12 @@ fun NavDock(
                                 stiffness = Spring.StiffnessHigh
                             )
                         )
-                        .pointerInput(Unit) {
-                            detectDragGestures(
-                                onDragStart = { _, dragAmount ->
-                                },
-                                onDrag = { _, dragAmount ->
-                                    // Pill follows drag horizontally within bounds
-                                },
-                                onDragEnd = { _, dragAmount ->
-                                    // Snap to nearest tab on release
-                                }
-                            )
-                        }
-                        .pointerIcon(SystemPointerIcon.Hand)
                 ) {
                     // Inner glow on active pill
                     Box(
                         modifier = Modifier
                             .matchParentSize()
-                            .clip(RepDuelsShapes.FullShape)
+                            .clip(RepDuelsShapes.Full)
                             .background(
                                 Brush.linearGradient(
                                     colors = listOf(
@@ -257,9 +205,9 @@ fun NavDock(
                         val isSelected = tab == selectedTab
                         val itemColor by animateColorAsState(
                             targetValue = if (isSelected) {
-                                androidx.compose.material3.LocalColorScheme.current.onPrimaryContainer
+                                colorScheme.onPrimaryContainer
                             } else {
-                                androidx.compose.material3.LocalColorScheme.current.onSurfaceVariant
+                                colorScheme.onSurfaceVariant
                             },
                             animationSpec = tween(200, easing = FastOutSlowInEasing),
                             label = "navItemColor$index"
@@ -285,22 +233,12 @@ fun NavDock(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(52.dp)
-                                .clip(RepDuelsShapes.FullShape)
+                                .clip(RepDuelsShapes.Full)
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null
                                 ) {
                                     onSelectTab(tab)
-                                }
-                                .pointerInput(Unit) {
-                                    detectDragGestures(
-                                        onDragStart = { _, dragAmount ->
-                                        },
-                                        onDrag = { change, dragAmount ->
-                                            // Allow pill to be dragged from any tab
-                                        },
-                                        onDragEnd = { _, dragAmount -> }
-                                    )
                                 },
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center

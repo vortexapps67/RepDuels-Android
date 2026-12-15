@@ -10,7 +10,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -280,12 +279,12 @@ fun AiCoachSheet(
                 AiCoachTab.entries.forEach { tab ->
                     val selected = activeTab == tab
                     val bg by animateColorAsState(
-                        targetValue = if (selected) colors.inverseSurface else Color.Transparent,
+                        targetValue = if (selected) colors.surface else Color.Transparent,
                         animationSpec = tween(180, easing = FastOutSlowInEasing),
                         label = "coachTabBg"
                     )
                     val fg by animateColorAsState(
-                        targetValue = if (selected) colors.inverseOnSurface else colors.onSurfaceVariant,
+                        targetValue = if (selected) colors.onSurface else colors.onSurfaceVariant,
                         animationSpec = tween(180, easing = FastOutSlowInEasing),
                         label = "coachTabFg"
                     )
@@ -312,10 +311,11 @@ fun AiCoachSheet(
             // Offline API key banner if NVIDIA_API_KEY is blank
             if (!apiKeyConfigured) {
                 Surface(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .border(1.dp, colors.primary, RepDuelsShapes.Medium),
                     shape = RepDuelsShapes.Medium,
-                    color = colors.surfaceVariant,
-                    border = BorderStroke(1.dp, colors.ochre)
+                    color = colors.surfaceVariant
                 ) {
                     Column(
                         modifier = Modifier.padding(12.dp),
@@ -324,7 +324,7 @@ fun AiCoachSheet(
                         Text(
                             text = "LOCAL BIOMECHANICS MODE",
                             style = MonoSmall,
-                            color = colors.ochre
+                            color = colors.primary
                         )
                         Text(
                             text = "Cloud NVIDIA NIM key is not configured. On-device coaching insights remain active.",
@@ -410,10 +410,10 @@ private fun CoachChatTabContent(
                 Surface(
                     modifier = Modifier
                         .clip(RepDuelsShapes.Full)
-                        .clickable(enabled = !isSending) { onSubmitPrompt(prompt) },
+                        .clickable(enabled = !isSending) { onSubmitPrompt(prompt) }
+                        .border(1.dp, colors.border, RepDuelsShapes.Full),
                     shape = RepDuelsShapes.Full,
-                    color = colors.surfaceVariant,
-                    border = BorderStroke(1.dp, colors.border)
+                    color = colors.surfaceVariant
                 ) {
                     Text(
                         text = prompt.uppercase(),
@@ -441,10 +441,11 @@ private fun CoachChatTabContent(
                     horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
                 ) {
                     Surface(
-                        modifier = Modifier.fillMaxWidth(0.86f),
+                        modifier = Modifier
+                            .fillMaxWidth(0.86f)
+                            .border(1.dp, colors.border, RepDuelsShapes.Medium),
                         shape = RepDuelsShapes.Medium,
-                        color = if (isUser) colors.inverseSurface else colors.surfaceVariant,
-                        border = if (isUser) null else BorderStroke(1.dp, colors.border)
+                        color = if (isUser) colors.surface else colors.surfaceVariant
                     ) {
                         Column(
                             modifier = Modifier.padding(12.dp),
@@ -458,7 +459,7 @@ private fun CoachChatTabContent(
                             Text(
                                 text = msg.content,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = if (isUser) colors.inverseOnSurface else colors.onSurface
+                                color = if (isUser) colors.onSurface else colors.onSurface
                             )
                         }
                     }
@@ -583,15 +584,15 @@ private fun ExerciseReviewerTabContent(
                 Surface(
                     modifier = Modifier
                         .clip(RepDuelsShapes.Full)
-                        .clickable { onSelectExercise(exercise) },
+                        .clickable { onSelectExercise(exercise) }
+                        .border(1.dp, if (isSelected) colors.primary else colors.border, RepDuelsShapes.Full),
                     shape = RepDuelsShapes.Full,
-                    color = if (isSelected) colors.inverseSurface else colors.surfaceVariant,
-                    border = BorderStroke(1.dp, if (isSelected) colors.primary else colors.border)
+                    color = if (isSelected) colors.surface else colors.surfaceVariant
                 ) {
                     Text(
                         text = exercise.label.uppercase(),
                         style = MonoSmall,
-                        color = if (isSelected) colors.inverseOnSurface else colors.onSurface,
+                        color = if (isSelected) colors.onSurface else colors.onSurface,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
                     )
                 }
@@ -656,10 +657,11 @@ private fun ExerciseReviewerTabContent(
                 )
                 loggedExercises.forEachIndexed { idx, entry ->
                     Surface(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .border(1.dp, colors.border, RepDuelsShapes.Medium),
                         shape = RepDuelsShapes.Medium,
-                        color = colors.surfaceVariant,
-                        border = BorderStroke(1.dp, colors.border)
+                        color = colors.surfaceVariant
                     ) {
                         Row(
                             modifier = Modifier
@@ -817,10 +819,11 @@ private fun StepperPill(
 ) {
     val colors = RepDuelsTheme.colors
     Surface(
-        modifier = modifier.height(48.dp),
+        modifier = modifier
+            .height(48.dp)
+            .border(1.dp, colors.border, RepDuelsShapes.Full),
         shape = RepDuelsShapes.Full,
-        color = colors.surfaceVariant,
-        border = BorderStroke(1.dp, colors.border)
+        color = colors.surfaceVariant
     ) {
         Row(
             modifier = Modifier

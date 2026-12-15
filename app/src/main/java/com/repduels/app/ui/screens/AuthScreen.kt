@@ -12,7 +12,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -571,11 +570,11 @@ fun AuthScreen(
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = 48.dp),
                 shape = RepDuelsShapes.Full,
-                border = BorderStroke(1.dp, colors.border),
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = colors.surfaceVariant,
                     contentColor = colors.onSurface,
+                    borderColor = colors.border,
                     disabledContainerColor = colors.surfaceVariant.copy(alpha = 0.5f),
                     disabledContentColor = colors.onSurfaceVariant.copy(alpha = 0.6f)
                 )

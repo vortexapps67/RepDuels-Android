@@ -1,6 +1,5 @@
 package com.repduels.app.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -151,11 +150,12 @@ fun PeriodFilterPill(
             .height(32.dp)
             .background(
                 if (isSelected) RepDuelsColors.Obsidian else RepDuelsColors.FrostBackground,
-                border = BorderStroke(
-                    1.dp,
-                    if (isSelected) RepDuelsColors.FrostBorder else RepDuelsColors.FrostBorder
-                ),
                 shape = RoundedCornerShape(20.dp)
+            )
+            .border(
+                1.dp,
+                RepDuelsColors.FrostBorder,
+                RoundedCornerShape(20.dp)
             )
     ) {
         Text(
@@ -197,8 +197,9 @@ fun LeaderboardEntry(
                     .height(28.dp)
                     .background(
                         if (isSelected) RepDuelsColors.Obsidian else RepDuelsColors.FrostBackground,
-                        border = BorderStroke(1.dp, RepDuelsColors.FrostBorder, RoundedCornerShape(14.dp))
+                        shape = RoundedCornerShape(14.dp)
                     )
+                    .border(1.dp, RepDuelsColors.FrostBorder, RoundedCornerShape(14.dp))
                     .align(Alignment.Center)
             ) {
                 Text(

@@ -1,6 +1,5 @@
 package com.repduels.app.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -221,10 +220,10 @@ fun DashboardScreen(
                     Surface(
                         modifier = Modifier
                             .clip(RepDuelsShapes.Full)
-                            .clickable(onClick = onOpenAiCoach),
+                            .clickable(onClick = onOpenAiCoach)
+                            .border(1.dp, colors.border, RepDuelsShapes.Full),
                         shape = RepDuelsShapes.Full,
-                        color = colors.surfaceVariant,
-                        border = BorderStroke(1.dp, colors.border)
+                        color = colors.surfaceVariant
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),

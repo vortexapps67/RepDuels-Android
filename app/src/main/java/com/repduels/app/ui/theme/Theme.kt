@@ -2,7 +2,6 @@ package com.repduels.app.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -50,9 +49,9 @@ object RepDuelsColors {
     }
 }
 
-// Theme color accessor for components
-val RepDuelsThemeColors: androidx.compose.material3.ColorScheme
-    @Composable
+// Theme color accessor for components — used inside @Composable functions
+@Composable
+val RepDuelsTheme.colors: androidx.compose.material3.ColorScheme
     get() = androidx.compose.material3.MaterialTheme.colorScheme
 
 private fun buildDarkColorScheme() = darkColorScheme(
@@ -114,6 +113,19 @@ val androidx.compose.material3.ColorScheme.inverseSurface: Color
 
 val androidx.compose.material3.ColorScheme.inverseOnSurface: Color
     get() = onSurface
+
+val androidx.compose.material3.ColorScheme.ochre: Color
+    get() = primary
+
+val androidx.compose.material3.ColorScheme.primaryPressed: Color
+    get() = primary
+
+val androidx.compose.material3.ColorScheme.isDark: Boolean
+    get() {
+        val c = background
+        val luminance = 0.299f * c.red + 0.587f * c.green + 0.114f * c.blue
+        return luminance < 0.5f
+    }
 
 private fun buildTypography(): Typography {
     return Typography(
@@ -190,16 +202,7 @@ private fun buildTypography(): Typography {
     )
 }
 
-val RepDuelsShapes = Shapes(
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(20.dp),
-    full = RoundedCornerShape(24.dp)
-)
-
 val PillShape = RoundedCornerShape(16.dp)
-val FullShape = RoundedCornerShape(9999.dp)
 
 @Composable
 fun RepDuelsTheme(
@@ -213,7 +216,7 @@ fun RepDuelsTheme(
     MaterialTheme(
         colorScheme = if (themeMode == AppThemeMode.DARK) buildDarkColorScheme() else buildLightColorScheme(),
         typography = buildTypography(),
-        shapes = RepDuelsShapes,
+        shapes = RepDuelsMaterialShapes,
         content = content
     )
 }

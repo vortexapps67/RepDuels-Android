@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import com.repduels.app.data.FirebaseRepository
 import com.repduels.app.data.PreferencesRepository
 import com.repduels.app.ui.navigation.RepDuelsNavHost
+import com.repduels.app.ui.theme.AppThemeMode
 import com.repduels.app.ui.theme.RepDuelsTheme
 
 class MainActivity : ComponentActivity() {
