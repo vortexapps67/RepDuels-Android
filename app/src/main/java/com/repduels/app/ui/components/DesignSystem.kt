@@ -52,6 +52,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
@@ -268,7 +269,8 @@ fun GlassHeader(
                     .border(1.dp, Color(0x3A2A2A2F), RoundedCornerShape(18.dp))
                     .offset(x = -4.dp)
             ) {
-                androidx.compose.material.icons.filled.Person(
+                Icon(
+                    imageVector = Icons.Filled.Person,
                     contentDescription = null,
                     tint = Color(0xFF8C9093),
                     modifier = Modifier.size(20.dp)
@@ -290,7 +292,7 @@ fun StaggeredReveal(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
-        items.forEach { index ->
+        (0 until items).forEach { index ->
             val delay = index * delayPerItem
             AnimatedVisibility(
                 visible = true,
@@ -318,10 +320,9 @@ fun PulseGlow(
     val alpha by infiniteTransition.animateFloat(
         initialValue = 0.3f,
         targetValue = 0.8f,
-        animationSpec = repeatable(
+        animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = duration.toInt()),
-            repeatMode = RepeatMode.Restart,
-            iterations = infiniteRepeatable
+            repeatMode = RepeatMode.Restart
         )
     )
     Box(
@@ -398,10 +399,9 @@ fun Shimmer(
     val shift by infiniteTransition.animateFloat(
         initialValue = -1f,
         targetValue = 2f,
-        animationSpec = repeatable(
+        animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = duration.toInt()),
-            repeatMode = RepeatMode.Restart,
-            iterations = infiniteRepeatable
+            repeatMode = RepeatMode.Restart
         )
     )
     Box(
@@ -413,18 +413,18 @@ fun Shimmer(
                         color,
                         Color.Transparent
                     ),
-                    start = androidx.compose.ui.graphics.IntOffset(0, 0),
-                    end = androidx.compose.ui.graphics.IntOffset(400, 0),
-                    tileMode = androidx.compose.ui.graphics.Shader.TileMode.Clamp
+                    start = androidx.compose.ui.geometry.Offset(0f, 0f),
+                    end = androidx.compose.ui.geometry.Offset(400f, 0f),
+                    tileMode = TileMode.Clamp
                 )
             )
-            .clip(RepDuelsShapes.medium)
+            .clip(RepDuelsShapes.Medium)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .offset(x = shift.dp)
-                .clip(RepDuelsShapes.medium)
+                .clip(RepDuelsShapes.Medium)
         )
     }
 }
@@ -448,8 +448,11 @@ fun HoverGlow(
         modifier = modifier
             .pointerInput(Unit) {
                 detectTapGestures(
-                    onPress = { isHovered = true },
-                    onRelease = { isHovered = false }
+                    onPress = {
+                        isHovered = true
+                        tryAwaitRelease()
+                        isHovered = false
+                    }
                 )
             }
             .scale(glowSize)

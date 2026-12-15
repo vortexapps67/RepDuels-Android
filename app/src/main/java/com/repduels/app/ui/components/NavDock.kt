@@ -188,8 +188,8 @@ fun NavDock(
                                         Color.White.copy(alpha = 0.3f),
                                         Color.Transparent
                                     ),
-                                    start = androidx.compose.ui.graphics.IntOffset(0, -20),
-                                    end = androidx.compose.ui.graphics.IntOffset(0, 20)
+                                    start = androidx.compose.ui.geometry.Offset(0f, -20f),
+                                    end = androidx.compose.ui.geometry.Offset(0f, 20f)
                                 )
                             )
                     )

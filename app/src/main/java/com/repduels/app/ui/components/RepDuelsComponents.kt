@@ -206,7 +206,7 @@ fun SecondaryButton(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val borderColor by animateColorAsState(
-        targetValue = if (isPressed) colors.onSurface else colors.border,
+        targetValue = if (isPressed) colors.onSurface else colors.outline,
         animationSpec = tween(SNAP_DURATION_MS, easing = FastOutSlowInEasing),
         label = "secondaryBtnBorder"
     )
@@ -308,7 +308,7 @@ fun IconCircleButton(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val borderColor by animateColorAsState(
-        targetValue = if (isPressed) colors.onSurface else colors.border,
+        targetValue = if (isPressed) colors.onSurface else colors.outline,
         animationSpec = tween(SNAP_DURATION_MS, easing = FastOutSlowInEasing),
         label = "iconCircleBorder"
     )
@@ -345,7 +345,7 @@ fun GalleryCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val borderColor by animateColorAsState(
-        targetValue = if (onClick != null && isPressed) colors.onSurface else colors.border,
+        targetValue = if (onClick != null && isPressed) colors.onSurface else colors.outline,
         animationSpec = tween(SNAP_DURATION_MS, easing = FastOutSlowInEasing),
         label = "galleryCardBorder"
     )
@@ -446,7 +446,7 @@ fun StatusPill(
     val hasOwnFill = containerColor != colors.surfaceVariant
     Surface(
         modifier = modifier
-            .then(if (!hasOwnFill) Modifier.border(1.dp, colors.border, RepDuelsShapes.Full) else Modifier),
+            .then(if (!hasOwnFill) Modifier.border(1.dp, colors.outline, RepDuelsShapes.Full) else Modifier),
         shape = RepDuelsShapes.Full,
         color = containerColor,
         contentColor = contentColor,
@@ -498,7 +498,7 @@ fun AvatarBadge(
             .size(size)
             .clip(RepDuelsShapes.Circle)
             .background(colors.surfaceVariant)
-            .border(1.dp, colors.border, RepDuelsShapes.Circle),
+            .border(1.dp, colors.outline, RepDuelsShapes.Circle),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -617,7 +617,7 @@ fun SettingToggleRow(
                 .clip(RepDuelsShapes.Full)
                 .background(pillBg)
                 .then(
-                    if (!isActive) Modifier.border(1.dp, colors.border, RepDuelsShapes.Full)
+                    if (!isActive) Modifier.border(1.dp, colors.outline, RepDuelsShapes.Full)
                     else Modifier
                 )
                 .padding(horizontal = 12.dp, vertical = 5.dp),
@@ -655,7 +655,7 @@ fun EmptyState(
                 .size(56.dp)
                 .clip(RepDuelsShapes.Circle)
                 .background(colors.surfaceVariant)
-                .border(1.dp, colors.border, RepDuelsShapes.Circle),
+                .border(1.dp, colors.outline, RepDuelsShapes.Circle),
             contentAlignment = Alignment.Center
         ) {
             Icon(
