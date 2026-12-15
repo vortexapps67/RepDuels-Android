@@ -49,7 +49,7 @@ class ThemeRenderingTest {
 
         val colors = captured
         assertNotNull(colors)
-        assertFalse(colors!!.isDark)
+        assertFalse(RepDuelsColors.isDark)
         assertEquals(Color(0xFFF2EDE4), colors.background)
         assertEquals(Color(0xFFE7E2D9), colors.surfaceVariant)
         assertEquals(Color(0xFF171412), colors.onBackground)
@@ -68,7 +68,7 @@ class ThemeRenderingTest {
 
         val colors = captured
         assertNotNull(colors)
-        assertTrue(colors!!.isDark)
+        assertTrue(RepDuelsColors.isDark)
         assertEquals(Color(0xFF171412), colors.background)
         assertEquals(Color(0xFF231F1C), colors.surfaceVariant)
         assertEquals(Color(0xFFF2EDE4), colors.onBackground)
