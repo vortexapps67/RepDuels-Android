@@ -1,12 +1,23 @@
 package com.repduels.app.ui.components
 
-import androidx.animation.core.tween
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.scaleX
 import androidx.compose.animation.core.slideIn
 import androidx.compose.animation.core.fadeIn
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tweenableInt
+import androidx.compose.animation.Animatable
+import androidx.compose.animation.animateFloatAsState
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.repeatable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +39,9 @@ import androidx.compose.foundation.text.selection
 import androidx.compose.foundation.text.ticker
 import androidx.compose.foundation.verifier.click
 import androidx.compose.foundation.verifier.isPressed
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.pointerInput.detectTapGestures
 import androidx.compose.foundation.layout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -71,6 +85,7 @@ import androidx.compose.ui.unit.pt
 import androidx.compose.ui.unit.edadp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.graphics.paint.Paint
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextStyle
 import androidx.compose.ui.text.style.ListStyle
 import androidx.compose.ui.text.style.ParagraphStyle
@@ -627,5 +642,186 @@ fun GlassHeader(
                 )
             }
         }
+    }
+}
+
+/* ===========================================
+   PREMIUM ANIMATION COMPONENTS
+   =========================================== */
+
+@Composable
+fun StaggeredReveal(
+    items: Int,
+    delayPerItem: Long = 80,
+    content: @Composable (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        items.forEach { index ->
+            val delay = index * delayPerItem
+            AnimatedVisibility(
+                visible = true,
+                enter = fadeIn(
+                    animationSpec = tween(
+                        durationMillis = 300,
+                        delayMillis = delay
+                    )
+                )
+            ) {
+                content(index)
+            }
+        }
+    }
+}
+
+@Composable
+fun PulseGlow(
+    color: Color = androidx.compose.material3.LocalColorScheme.current.primary,
+    duration: Long = 2000,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val infiniteTransition = rememberInfiniteTransition()
+    val alpha by infiniteTransition.animateFloat(
+        initialValue = 0.3f,
+        targetValue = 0.8f,
+        animationSpec = repeatable(
+            animation = tween(durationMillis = duration),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Restart,
+            iterations = infiniteRepeatable
+        )
+    )
+    Box(
+        modifier = modifier
+            .background(color.copy(alpha = alpha), shape = androidx.compose.foundation.shape.CircleShape)
+            .blur(12.dp)
+            .zIndex(-1f)
+    ) {
+        content()
+    }
+}
+
+@Composable
+fun SlideFadeEnter(
+    visible: Boolean,
+    direction: String = "up",
+    duration: Long = 350,
+    content: @Composable () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val offsetY = animateFloatAsState(
+        targetValue = if (visible) 0f else 20f,
+        animationSpec = tween(durationMillis = duration, easing = FastOutSlowInEasing),
+        label = "slideFadeY"
+    )
+    val alpha = animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = tween(durationMillis = duration, easing = FastOutSlowInEasing),
+        label = "slideFadeAlpha"
+    )
+    Box(
+        modifier = modifier
+            .offset(y = offsetY.value.dp)
+            .alpha(alpha.value)
+    ) {
+        content()
+    }
+}
+
+@Composable
+fun ScalePressed(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.95f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessHigh
+        ),
+        label = "scalePressed"
+    )
+    Box(
+        modifier = modifier
+            .scale(scale)
+            .clickable(
+                interactionSource = interactionSource,
+                onClick = onClick
+            )
+    ) {
+        content()
+    }
+}
+
+@Composable
+fun Shimmer(
+    modifier: Modifier = Modifier,
+    duration: Long = 1500,
+    color: Color = Color.White.copy(alpha = 0.1f)
+) {
+    val infiniteTransition = rememberInfiniteTransition()
+    val shift by infiniteTransition.animateFloat(
+        initialValue = -1f,
+        targetValue = 2f,
+        animationSpec = repeatable(
+            animation = tween(durationMillis = duration),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Restart,
+            iterations = infiniteRepeatable
+        )
+    )
+    Box(
+        modifier = modifier
+            .background(
+                Brush.linearGradient(
+                    colors = listOf(
+                        Color.Transparent,
+                        color,
+                        Color.Transparent
+                    ),
+                    start = androidx.compose.ui.graphics.IntOffset(0, 0),
+                    end = androidx.compose.ui.graphics.IntOffset(400, 0),
+                    tileMode = androidx.compose.ui.graphics.Shader.TileMode.Clamp
+                )
+            )
+            .clip(RepDuelsShapes.medium)
+    ) {
+        androidx.compose.foundation.layout.Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .offset(x = shift.dp)
+                .clip(RepDuelsShapes.medium)
+        )
+    }
+}
+
+@Composable
+fun HoverGlow(
+    modifier: Modifier = Modifier,
+    color: Color = Color.White.copy(alpha = 0.15f),
+    content: @Composable () -> Unit
+) {
+    var isHovered by remember { mutableStateOf(false) }
+    val glowSize by animateFloatAsState(
+        targetValue = if (isHovered) 1.2f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "hoverGlow"
+    )
+    Box(
+        modifier = modifier
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onPress = { isHovered = true },
+                    onRelease = { isHovered = false }
+                )
+            }
+            .scale(glowSize)
+    ) {
+        content()
     }
 }

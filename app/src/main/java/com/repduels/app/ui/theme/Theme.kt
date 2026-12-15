@@ -24,7 +24,7 @@ enum class AppThemeMode(val label: String) {
 }
 
 object RepDuelsColors {
-    // Premium black/white/greyish palette
+    // Premium monochrome palette — Obsidian / Snow / Slate
     val Obsidian = Color(0xFF0A0A0D)
     val Midnight = Color(0xFF050508)
     val Snow = Color(0xFFFFFAFA)
@@ -37,84 +37,83 @@ object RepDuelsColors {
 
     // Frosted glass colors
     val FrostBackground = Color(0x1A0A0A0D)
-    val FrostSurface = Color(0x1F18181B)
-    val FrostElevated = Color(0x2A212124)
-    val FrostBorder = Color(0x3A1F2F3F)
+    val FrostSurface = Color(0x1F141418)
+    val FrostElevated = Color(0x2A1E1E24)
+    val FrostBorder = Color(0x3A2A2A2F)
+    val FrostHighlight = Color(0x4AFFFFFF)
 
     var isDark by mutableStateOf(true)
         private set
 
-    var Slate by mutableStateOf(Slate)
-        private set
-    var Stone by mutableStateOf(Stone)
-        private set
-    var Grey by mutableStateOf(Grey)
-        private set
-
     fun applyMode(mode: AppThemeMode) {
-        val dark = mode == AppThemeMode.DARK
-        isDark = dark
-        if (dark) {
-            Slate = Grey
-            Stone = Color(0xFF737373)
-            Grey = Color(0xFF8C9093)
-        } else {
-            Slate = Color(0xFF6B7280)
-            Stone = Color(0xFF737373)
-            Grey = Color(0xFF8C9093)
-        }
+        isDark = mode == AppThemeMode.DARK
     }
 }
 
+// Theme color accessor for components
+val RepDuelsThemeColors: androidx.compose.material3.ColorScheme
+    @Composable
+    get() = androidx.compose.material3.MaterialTheme.colorScheme
+
 private fun buildDarkColorScheme() = darkColorScheme(
-    primary = RepDuelsColors.Obsidian.copy(alpha = 0.8f),
+    primary = RepDuelsColors.Obsidian,
     onPrimary = RepDuelsColors.Snow,
-    primaryContainer = RepDuelsColors.Obsidian.copy(alpha = 0.1f),
-    onPrimaryContainer = RepDuelsColors.Midnight,
+    primaryContainer = RepDuelsColors.Obsidian.copy(alpha = 0.15f),
+    onPrimaryContainer = RepDuelsColors.Snow,
     secondary = RepDuelsColors.Slate,
     onSecondary = RepDuelsColors.Snow,
-    secondaryContainer = RepDuelsColors.Slate.copy(alpha = 0.1f),
-    onSecondaryContainer = RepDuelsColors.Midnight,
+    secondaryContainer = RepDuelsColors.Slate.copy(alpha = 0.15f),
+    onSecondaryContainer = RepDuelsColors.Snow,
     tertiary = RepDuelsColors.Grey,
     onTertiary = RepDuelsColors.Snow,
-    tertiaryContainer = RepDuelsColors.Grey.copy(alpha = 0.1f),
-    onTertiaryContainer = RepDuelsColors.Midnight,
+    tertiaryContainer = RepDuelsColors.Grey.copy(alpha = 0.15f),
+    onTertiaryContainer = RepDuelsColors.Snow,
     background = RepDuelsColors.Obsidian,
     onBackground = RepDuelsColors.Snow,
     surface = RepDuelsColors.FrostSurface,
     onSurface = RepDuelsColors.Snow,
     surfaceVariant = RepDuelsColors.FrostElevated,
-    onSurfaceVariant = RepDuelsColors.Grey,
-    outline = RepDuelsColors.Slate,
+    onSurfaceVariant = RepDuelsColors.Slate,
+    outline = RepDuelsColors.FrostBorder,
     outlineVariant = RepDuelsColors.Grey,
     error = RepDuelsColors.ErrorColor,
     onError = RepDuelsColors.Snow
 )
 
 private fun buildLightColorScheme() = lightColorScheme(
-    primary = RepDuelsColors.Obsidian.copy(alpha = 0.8f),
-    onPrimary = RepDuelsColors.Midnight,
-    primaryContainer = RepDuelsColors.Obsidian.copy(alpha = 0.1f),
-    onPrimaryContainer = RepDuelsColors.Midnight,
+    primary = RepDuelsColors.Obsidian,
+    onPrimary = RepDuelsColors.Snow,
+    primaryContainer = RepDuelsColors.Obsidian.copy(alpha = 0.15f),
+    onPrimaryContainer = RepDuelsColors.Snow,
     secondary = RepDuelsColors.Slate,
-    onSecondary = RepDuelsColors.Midnight,
-    secondaryContainer = RepDuelsColors.Slate.copy(alpha = 0.1f),
-    onSecondaryContainer = RepDuelsColors.Midnight,
+    onSecondary = RepDuelsColors.Obsidian,
+    secondaryContainer = RepDuelsColors.Slate.copy(alpha = 0.15f),
+    onSecondaryContainer = RepDuelsColors.Obsidian,
     tertiary = RepDuelsColors.Grey,
-    onTertiary = RepDuelsColors.Midnight,
-    tertiaryContainer = RepDuelsColors.Grey.copy(alpha = 0.1f),
-    onTertiaryContainer = RepDuelsColors.Midnight,
+    onTertiary = RepDuelsColors.Obsidian,
+    tertiaryContainer = RepDuelsColors.Grey.copy(alpha = 0.15f),
+    onTertiaryContainer = RepDuelsColors.Obsidian,
     background = RepDuelsColors.Snow,
     onBackground = RepDuelsColors.Obsidian,
     surface = RepDuelsColors.FrostSurface,
     onSurface = RepDuelsColors.Obsidian,
     surfaceVariant = RepDuelsColors.FrostElevated,
     onSurfaceVariant = RepDuelsColors.Slate,
-    outline = RepDuelsColors.Slate,
+    outline = RepDuelsColors.FrostBorder,
     outlineVariant = RepDuelsColors.Grey,
     error = RepDuelsColors.ErrorColor,
-    onError = RepDuelsColors.Midnight
+    onError = RepDuelsColors.Snow
 )
+
+// Extension properties for dock-specific colors
+val androidx.compose.material3.ColorScheme.specularHighlight: Color
+    get() = surface.copy(alpha = 0.9f)
+
+val androidx.compose.material3.ColorScheme.inverseSurface: Color
+    get() = surface
+
+val androidx.compose.material3.ColorScheme.inverseOnSurface: Color
+    get() = onSurface
 
 private fun buildTypography(): Typography {
     return Typography(
@@ -195,10 +194,12 @@ val RepDuelsShapes = Shapes(
     small = RoundedCornerShape(8.dp),
     medium = RoundedCornerShape(12.dp),
     large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(20.dp)
+    extraLarge = RoundedCornerShape(20.dp),
+    full = RoundedCornerShape(24.dp)
 )
 
 val PillShape = RoundedCornerShape(16.dp)
+val FullShape = RoundedCornerShape(9999.dp)
 
 @Composable
 fun RepDuelsTheme(

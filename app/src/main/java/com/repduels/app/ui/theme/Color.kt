@@ -2,27 +2,34 @@ package com.repduels.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Stitch Fine Art Athletic Gallery Palette
-val Primary = Color(0xFFD9350B)          // Terracotta Vermilion
-val OnPrimary = Color(0xFFFFFFFF)
-val PrimaryPressed = Color(0xFFA82403)
-val PrimaryContainer = Color(0xFFFBE5DF)
-val OnPrimaryContainer = Color(0xFF3D0C00)
+// Monochrome Premium Palette — Black / White / Grey
+val Primary = Color(0xFF0A0A0D)          // Obsidian black
+val OnPrimary = Color(0xFFFFFFFF)        // Snow white
+val PrimaryPressed = Color(0xFF1A1A1D)   // Pressed black
+val PrimaryContainer = Color(0xFF1A1A1D) // Container black
+val OnPrimaryContainer = Color(0xFF0A0A0D)
 
-val Alabaster = Color(0xFFF2EDE4)        // Light ground
-val OnAlabaster = Color(0xFF171412)      // Light primary ink
-val Travertine = Color(0xFFE7E2D9)       // Light elevated card / surface
+val Alabaster = Color(0xFFFFFAFA)        // Light ground — snow
+val OnAlabaster = Color(0xFF0A0A0D)      // Light primary ink — obsidian
+val Travertine = Color(0xFFF5F5F7)       // Light elevated card — ivory
 
-val Espresso = Color(0xFF171412)         // Dark ground & Light high-contrast accent card
-val OnEspresso = Color(0xFFF2EDE4)       // Dark primary ink
-val EspressoSurface = Color(0xFF231F1C)  // Dark card / surface
-val EspressoBorder = Color(0xFF3A342F)   // Dark 1dp hairline border
+val Espresso = Color(0xFF0A0A0D)         // Dark ground — obsidian
+val OnEspresso = Color(0xFFFFFFFF)       // Dark primary ink — snow
+val EspressoSurface = Color(0xFF141418)  // Dark card / surface — midnight
+val EspressoBorder = Color(0xFF2A2A2F)   // Dark 1dp hairline border
 
-val StoneMuted = Color(0xFF615E57)       // Light muted ink
-val StoneBorder = Color(0xFFD5CEC2)      // Light 1dp border & Dark muted ink
+val StoneMuted = Color(0xFF6B7280)       // Light muted ink — slate
+val StoneBorder = Color(0xFFD4D4D4)      // Light 1dp border
 
-val Ochre = Color(0xFF9A6F28)            // Burnished Ochre accent
-val Success = Color(0xFF1F6B45)
-val OnSuccess = Color(0xFFF7F3EC)
-val ErrorColor = Color(0xFFBA1A1A)
+val Ochre = Color(0xFF0A0A0D)            // Accent — obsidian
+val Success = Color(0xFF0A0A0D)
+val OnSuccess = Color(0xFFFFFFFF)
+val ErrorColor = Color(0xFF0A0A0D)
 val OnErrorColor = Color(0xFFFFFFFF)
+
+// Frosted glass colors
+val FrostBackground = Color(0x1A0A0A0D)
+val FrostSurface = Color(0x1F141418)
+val FrostElevated = Color(0x2A1E1E24)
+val FrostBorder = Color(0x3A2A2A2F)
+val FrostHighlight = Color(0x4AFFFFFF)
