@@ -62,6 +62,7 @@ import com.repduels.app.ui.theme.Espresso
 import com.repduels.app.ui.theme.EspressoBorder
 import com.repduels.app.ui.theme.MonoSmall
 import com.repduels.app.ui.theme.OnEspresso
+import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
 import com.repduels.app.ui.theme.StoneBorder
@@ -201,7 +202,7 @@ fun QuestsScreen(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(RepDuelsShapes.Circle)
-                        .border(1.dp, colors.border, RepDuelsShapes.Circle)
+                        .border(1.dp, colors.outline, RepDuelsShapes.Circle)
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
@@ -229,7 +230,7 @@ fun QuestsScreen(
             )
         }
 
-        HorizontalDivider(thickness = 1.dp, color = colors.border)
+        HorizontalDivider(thickness = 1.dp, color = colors.outline)
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -439,7 +440,7 @@ private fun QuestCard(
                             .height(8.dp)
                             .clip(RepDuelsShapes.Full)
                             .background(colors.background)
-                            .border(1.dp, colors.border, RepDuelsShapes.Full)
+                            .border(1.dp, colors.outline, RepDuelsShapes.Full)
                     ) {
                         if (fraction > 0f) {
                             Box(

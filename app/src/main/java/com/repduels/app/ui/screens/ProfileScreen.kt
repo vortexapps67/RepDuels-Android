@@ -71,6 +71,7 @@ import com.repduels.app.ui.components.SectionHeader
 import com.repduels.app.ui.components.StatusPill
 import com.repduels.app.ui.theme.MonoMedium
 import com.repduels.app.ui.theme.MonoSmall
+import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
 import kotlinx.coroutines.launch
@@ -270,7 +271,7 @@ fun ProfileScreen(
             }
         }
 
-        HorizontalDivider(thickness = 1.dp, color = colors.border)
+        HorizontalDivider(thickness = 1.dp, color = colors.outline)
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -316,7 +317,7 @@ fun ProfileScreen(
                                             modifier = Modifier
                                                 .size(58.dp)
                                                 .clip(RepDuelsShapes.Circle)
-                                                .border(1.dp, colors.border, RepDuelsShapes.Circle)
+                                                .border(1.dp, colors.outline, RepDuelsShapes.Circle)
                                         )
                                     } else {
                                         AvatarBadge(
@@ -545,7 +546,7 @@ private fun ProfileStatCell(
         modifier = modifier
             .clip(RepDuelsShapes.Small)
             .background(colors.background)
-            .border(1.dp, colors.border, RepDuelsShapes.Small)
+            .border(1.dp, colors.outline, RepDuelsShapes.Small)
             .padding(horizontal = 8.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

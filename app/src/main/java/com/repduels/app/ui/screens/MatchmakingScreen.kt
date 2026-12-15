@@ -84,6 +84,7 @@ import com.repduels.app.ui.theme.EspressoSurface
 import com.repduels.app.ui.theme.MonoMedium
 import com.repduels.app.ui.theme.MonoSmall
 import com.repduels.app.ui.theme.OnEspresso
+import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
 import com.repduels.app.ui.theme.StoneBorder
@@ -258,7 +259,7 @@ fun MatchmakingScreen(
                     .fillMaxWidth()
                     .clip(RepDuelsShapes.Full)
                     .background(colors.surfaceVariant)
-                    .border(1.dp, colors.border, RepDuelsShapes.Full)
+                    .border(1.dp, colors.outline, RepDuelsShapes.Full)
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -330,7 +331,7 @@ fun MatchmakingScreen(
                             }
                             .border(
                                 1.dp,
-                                if (isSelected) colors.primary else colors.border,
+                                if (isSelected) colors.primary else colors.outline,
                                 RepDuelsShapes.Medium
                             ),
                         shape = RepDuelsShapes.Medium,
@@ -383,7 +384,7 @@ fun MatchmakingScreen(
                                 }
                                 .border(
                                     1.dp,
-                                    if (isSelected) colors.primary else colors.border,
+                                    if (isSelected) colors.primary else colors.outline,
                                     RepDuelsShapes.Full
                                 ),
                             shape = RepDuelsShapes.Full,

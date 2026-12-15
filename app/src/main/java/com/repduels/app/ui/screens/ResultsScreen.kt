@@ -73,6 +73,7 @@ import com.repduels.app.ui.theme.Ochre
 import com.repduels.app.ui.theme.OnAlabaster
 import com.repduels.app.ui.theme.OnEspresso
 import com.repduels.app.ui.theme.Primary
+import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
 import com.repduels.app.ui.theme.StoneBorder
@@ -270,7 +271,7 @@ fun ResultsScreen(
                         modifier = Modifier
                             .size(36.dp)
                             .clip(RepDuelsShapes.Circle)
-                            .border(1.dp, colors.border, RepDuelsShapes.Circle)
+                            .border(1.dp, colors.outline, RepDuelsShapes.Circle)
                     )
                     Text(
                         text = "MATCH #${roomId.take(6).uppercase()} · VERIFIED",

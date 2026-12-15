@@ -102,12 +102,9 @@ fun FrostedGlass(
             .background(color)
             .shadow(elevation = elevation, shape = shape)
             .border(borderWidth, borderColor, shape),
-        colors = CardDefaults.frozenCardColors(containerColor = color)
+        colors = CardDefaults.cardColors(containerColor = color)
     ) {
-        androidx.compose.foundation.layout.Box(
-            modifier = Modifier.fillMaxSize(),
-            content = androidx.compose.foundation.layout.BoxScope.content
-        )
+        Box(modifier = Modifier.fillMaxSize()) {}
     }
 }
 
@@ -117,7 +114,7 @@ fun SubtleHorizontalDivider(
     color: Color = Color(0xFF8C9093),
     thickness: Dp = 0.5.dp
 ) {
-    androidx.compose.foundation.HorizontalDivider(
+    HorizontalDivider(
         modifier = modifier
             .height(thickness)
             .background(color)
@@ -138,7 +135,6 @@ fun ScrollHint(
             fontWeight = FontWeight.Normal
         ),
         modifier = modifier
-            .align(Alignment.BottomStart)
             .padding(12.dp)
     )
 }
@@ -230,11 +226,11 @@ fun GlassHeader(
                 RoundedCornerShape(20.dp)
             ),
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(20.dp)
-                .align(Alignment.CenterVertically)
+                .padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             if (showBack) {
                 androidx.compose.material3.IconButton(
@@ -245,7 +241,8 @@ fun GlassHeader(
                         .background(Color(0x1F141418))
                         .border(1.dp, Color(0x3A2A2A2F), RoundedCornerShape(18.dp))
                 ) {
-                    androidx.compose.material.icons.filled.ArrowBack(
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = null,
                         tint = Color(0xFFFFFFFF),
                         modifier = Modifier.size(20.dp)
