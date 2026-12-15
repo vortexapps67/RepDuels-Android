@@ -17,7 +17,7 @@ import com.repduels.app.ui.components.NavDock
 import com.repduels.app.ui.components.NavTab
 import com.repduels.app.ui.components.PrimaryButton
 import com.repduels.app.ui.components.StatusPill
-import com.repduels.app.ui.theme.RepDuelsColors
+import androidx.compose.material3.ColorScheme
 import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsTheme
 import org.junit.Assert.assertEquals
@@ -39,7 +39,7 @@ class ThemeRenderingTest {
 
     @Test
     fun lightTheme_setsAlabasterPaletteTokens() {
-        var captured: RepDuelsColors? = null
+        var captured: ColorScheme? = null
         composeRule.setContent {
             RepDuelsTheme(darkTheme = false) {
                 captured = RepDuelsColors()
@@ -58,7 +58,7 @@ class ThemeRenderingTest {
 
     @Test
     fun darkTheme_setsEspressoPaletteTokens() {
-        var captured: RepDuelsColors? = null
+        var captured: ColorScheme? = null
         composeRule.setContent {
             RepDuelsTheme(darkTheme = true) {
                 captured = RepDuelsColors()
