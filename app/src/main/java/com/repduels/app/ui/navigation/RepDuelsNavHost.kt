@@ -295,6 +295,8 @@ fun RepDuelsNavHost(
 
             composable(Routes.SETTINGS) {
                 SettingsScreen(
+                    isDarkTheme = isDarkTheme,
+                    onToggleDarkTheme = onToggleDarkTheme,
                     onNavigateBack = { navController.popBackStack() },
                     onOpenAbout = { navController.navigate(Routes.ABOUT) },
                     onSignOut = {

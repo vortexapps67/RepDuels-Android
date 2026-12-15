@@ -379,7 +379,7 @@ fun ScalePressed(
     )
     Box(
         modifier = modifier
-            .scale(scale.value)
+            .scale(scale)
             .clickable(
                 interactionSource = interactionSource,
                 onClick = onClick

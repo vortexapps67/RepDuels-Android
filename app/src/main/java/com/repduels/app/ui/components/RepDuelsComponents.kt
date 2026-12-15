@@ -569,7 +569,7 @@ fun MinimalDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(
         modifier = modifier.fillMaxWidth(),
         thickness = 1.dp,
-        color = RepDuelsColors().border
+        color = RepDuelsColors().outline
     )
 }
 
