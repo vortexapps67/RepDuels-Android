@@ -382,6 +382,7 @@ fun ScalePressed(
             .scale(scale)
             .clickable(
                 interactionSource = interactionSource,
+                indication = null,
                 onClick = onClick
             )
     ) {

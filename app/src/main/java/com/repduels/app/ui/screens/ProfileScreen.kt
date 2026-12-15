@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -261,7 +262,7 @@ fun ProfileScreen(
                     text = if (prefs.onlineMode) "CALIBRATED" else "OFFLINE",
                     containerColor = colors.surfaceVariant,
                     contentColor = if (prefs.onlineMode) colors.primary else colors.onSurfaceVariant,
-                    dotColor = if (prefs.onlineMode) colors.success else colors.onSurfaceVariant
+                    dotColor = if (prefs.onlineMode) Color(0xFF22C55E) else colors.onSurfaceVariant
                 )
                 IconCircleButton(
                     onClick = onOpenSettings,
@@ -576,8 +577,8 @@ private fun ProfileMatchRow(match: MatchResult) {
     }
     val deltaPrefix = if (match.eloDelta >= 0) "+" else ""
     val outcomeColor = when {
-        match.isDraw -> colors.ochre
-        match.won -> colors.success
+        match.isDraw -> Color(0xFFF59E0B)
+        match.won -> Color(0xFF22C55E)
         else -> colors.error
     }
 

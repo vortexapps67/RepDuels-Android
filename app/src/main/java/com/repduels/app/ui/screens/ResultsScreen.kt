@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -425,7 +426,7 @@ fun ResultsScreen(
         }
 
         // Streak Card (Contrast Ground)
-        if (colors.isDark) {
+        if (RepDuelsColors.isDark) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RepDuelsShapes.Large,
@@ -549,7 +550,7 @@ fun ResultsScreen(
                         Text(
                             text = coachOfflineNote ?: "AI Coach offline — set NVIDIA_API_KEY in CI/secrets",
                             style = MonoSmall,
-                            color = colors.ochre
+                            color = Color(0xFFF59E0B)
                         )
                         val localSummary = buildString {
                             append(

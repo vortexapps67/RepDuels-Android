@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -243,7 +244,7 @@ fun MatchmakingScreen(
 
             StatusPill(
                 text = statusBadgeText,
-                dotColor = if (isSearching) colors.primary else if (!isOnlineMode) colors.ochre else colors.success
+                dotColor = if (isSearching) colors.primary else if (!isOnlineMode) Color(0xFFF59E0B) else Color(0xFF22C55E)
             )
         }
 
@@ -536,7 +537,7 @@ fun MatchmakingScreen(
                                 modifier = Modifier
                                     .size(8.dp)
                                     .clip(RepDuelsShapes.Circle)
-                                    .background(if (hasCameraPermission) colors.primary else colors.ochre)
+                                    .background(if (hasCameraPermission) colors.primary else Color(0xFFF59E0B))
                             )
                             Text(
                                 text = if (hasCameraPermission) "CAMERA CALIBRATED" else "CAMERA REQUIRED",
