@@ -54,6 +54,7 @@ import com.repduels.app.ui.theme.EspressoSurface
 import com.repduels.app.ui.theme.MonoSmall
 import com.repduels.app.ui.theme.Ochre
 import com.repduels.app.ui.theme.OnEspresso
+import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
 import com.repduels.app.ui.theme.StoneBorder
@@ -95,7 +96,7 @@ fun LandingScreen(
                         modifier = Modifier
                             .size(42.dp)
                             .clip(RepDuelsShapes.Circle)
-                            .border(1.dp, colors.border, RepDuelsShapes.Circle)
+                            .border(1.dp, colors.outline, RepDuelsShapes.Circle)
                     )
                     Text(
                         text = buildAnnotatedString {
@@ -128,7 +129,7 @@ fun LandingScreen(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .border(1.dp, colors.border, RepDuelsShapes.Large),
+                    .border(1.dp, colors.outline, RepDuelsShapes.Large),
                 shape = RepDuelsShapes.Large,
                 color = colors.surfaceVariant
             ) {

@@ -528,7 +528,7 @@ private fun SoloWorkoutRow(workout: WorkoutSession) {
             StatusPill(
                 text = if (workout.synced) "SYNCED" else "LOCAL",
                 containerColor = colors.background,
-                contentColor = if (workout.synced) colors.success else colors.ochre
+                contentColor = if (workout.synced) Color(0xFF22C55E) else Color(0xFFF59E0B)
             )
         }
     }

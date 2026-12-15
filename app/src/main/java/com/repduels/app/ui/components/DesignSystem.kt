@@ -299,7 +299,7 @@ fun StaggeredReveal(
                 enter = fadeIn(
                     animationSpec = tween(
                         durationMillis = 300,
-                        delayMillis = delay
+                        delayMillis = delay.toInt()
                     )
                 )
             ) {
@@ -379,7 +379,7 @@ fun ScalePressed(
     )
     Box(
         modifier = modifier
-            .scale(scale)
+            .scale(scale.value)
             .clickable(
                 interactionSource = interactionSource,
                 onClick = onClick

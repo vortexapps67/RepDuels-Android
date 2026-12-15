@@ -41,6 +41,7 @@ import com.repduels.app.ui.screens.ProfileScreen
 import com.repduels.app.ui.screens.QuestsScreen
 import com.repduels.app.ui.screens.ResultsScreen
 import com.repduels.app.ui.screens.SettingsScreen
+import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsTheme
 
 object Routes {
@@ -294,8 +295,6 @@ fun RepDuelsNavHost(
 
             composable(Routes.SETTINGS) {
                 SettingsScreen(
-                    isDarkTheme = isDarkTheme,
-                    onToggleDarkTheme = onToggleDarkTheme,
                     onNavigateBack = { navController.popBackStack() },
                     onOpenAbout = { navController.navigate(Routes.ABOUT) },
                     onSignOut = {

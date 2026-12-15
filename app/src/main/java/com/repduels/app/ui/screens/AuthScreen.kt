@@ -90,6 +90,7 @@ import com.repduels.app.ui.components.StatusPill
 import com.repduels.app.ui.components.TertiaryButton
 import com.repduels.app.ui.theme.MonoMedium
 import com.repduels.app.ui.theme.MonoSmall
+import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
 import kotlinx.coroutines.Dispatchers

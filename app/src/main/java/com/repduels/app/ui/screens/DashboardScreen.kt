@@ -338,7 +338,7 @@ fun DashboardScreen(
                                     }
                                     withStyle(
                                         SpanStyle(
-                                            color = if (colors.isDark) StoneBorder else colors.primary,
+                                            color = if (RepDuelsColors.isDark) StoneBorder else colors.primary,
                                             fontStyle = FontStyle.Italic
                                         )
                                     ) {
@@ -351,7 +351,7 @@ fun DashboardScreen(
 
                         StatusPill(
                             text = if (prefs.onlineMode) "LIVE SYNC" else "LOCAL CACHE",
-                            containerColor = if (colors.isDark) colors.background else EspressoSurface,
+                            containerColor = if (RepDuelsColors.isDark) colors.background else EspressoSurface,
                             contentColor = OnEspresso
                         )
                     }
@@ -676,7 +676,7 @@ private fun QuickActionTile(
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = if (colors.isDark) OnEspresso else colors.primaryPressed,
+                tint = if (RepDuelsColors.isDark) OnEspresso else colors.primary,
                 modifier = Modifier.size(20.dp)
             )
             Text(

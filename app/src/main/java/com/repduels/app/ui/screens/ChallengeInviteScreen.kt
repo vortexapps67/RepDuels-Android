@@ -442,13 +442,13 @@ fun ChallengeInviteScreen(
                                 Icon(
                                     imageVector = if (copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy,
                                     contentDescription = null,
-                                    tint = if (copied) colors.success else colors.onSurface,
+                                    tint = if (copied) Color(0xFF22C55E) else colors.onSurface,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
                                     text = if (copied) "COPIED" else "COPY",
                                     style = MonoSmall,
-                                    color = if (copied) colors.success else colors.onSurface
+                                    color = if (copied) Color(0xFF22C55E) else colors.onSurface
                                 )
                             }
                         }

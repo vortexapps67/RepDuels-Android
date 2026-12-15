@@ -54,6 +54,7 @@ import com.repduels.app.ui.components.PrimaryButton
 import com.repduels.app.ui.components.StatusPill
 import com.repduels.app.ui.theme.MonoSmall
 import com.repduels.app.ui.theme.OnEspresso
+import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
 import com.repduels.app.ui.theme.StoneBorder
@@ -99,7 +100,7 @@ fun AboutScreen(
             )
         }
 
-        HorizontalDivider(thickness = 1.dp, color = colors.border)
+        HorizontalDivider(thickness = 1.dp, color = colors.outline)
 
         Column(
             modifier = Modifier
@@ -122,7 +123,7 @@ fun AboutScreen(
                         .size(84.dp)
                         .clip(RepDuelsShapes.Circle)
                         .background(colors.surfaceVariant)
-                        .border(1.dp, colors.border, RepDuelsShapes.Circle)
+                        .border(1.dp, colors.outline, RepDuelsShapes.Circle)
                 )
 
                 Column(
