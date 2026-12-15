@@ -18,6 +18,7 @@ import com.repduels.app.ui.components.NavTab
 import com.repduels.app.ui.components.PrimaryButton
 import com.repduels.app.ui.components.StatusPill
 import com.repduels.app.ui.theme.RepDuelsColors
+import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -41,7 +42,7 @@ class ThemeRenderingTest {
         var captured: RepDuelsColors? = null
         composeRule.setContent {
             RepDuelsTheme(darkTheme = false) {
-                captured = RepDuelsTheme.colors
+                captured = RepDuelsColors()
             }
         }
         composeRule.waitForIdle()
@@ -60,7 +61,7 @@ class ThemeRenderingTest {
         var captured: RepDuelsColors? = null
         composeRule.setContent {
             RepDuelsTheme(darkTheme = true) {
-                captured = RepDuelsTheme.colors
+                captured = RepDuelsColors()
             }
         }
         composeRule.waitForIdle()
@@ -92,7 +93,7 @@ class ThemeRenderingTest {
             RepDuelsTheme(darkTheme = darkTheme) {
                 var selectedTab by remember { mutableStateOf(NavTab.Arena) }
                 Column {
-                    StatusPill(text = "EXHIBITION 01", dotColor = RepDuelsTheme.colors.primary)
+                    StatusPill(text = "EXHIBITION 01", dotColor = RepDuelsColors().primary)
                     GalleryCard {
                         Text(text = "Gallery Body")
                     }
