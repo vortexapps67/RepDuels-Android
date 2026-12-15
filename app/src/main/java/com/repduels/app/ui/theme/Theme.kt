@@ -210,14 +210,20 @@ val PillShape = RoundedCornerShape(16.dp)
 @Composable
 fun RepDuelsTheme(
     themeMode: AppThemeMode = AppThemeMode.DARK,
+    darkTheme: Boolean? = null,
     content: @Composable () -> Unit
 ) {
-    RepDuelsColors.applyMode(themeMode)
+    val resolvedMode = when (darkTheme) {
+        true -> AppThemeMode.DARK
+        false -> AppThemeMode.LIGHT
+        null -> themeMode
+    }
+    RepDuelsColors.applyMode(resolvedMode)
     SideEffect {
-        RepDuelsColors.applyMode(themeMode)
+        RepDuelsColors.applyMode(resolvedMode)
     }
     MaterialTheme(
-        colorScheme = if (themeMode == AppThemeMode.DARK) buildDarkColorScheme() else buildLightColorScheme(),
+        colorScheme = if (resolvedMode == AppThemeMode.DARK) buildDarkColorScheme() else buildLightColorScheme(),
         typography = buildTypography(),
         shapes = RepDuelsMaterialShapes,
         content = content
