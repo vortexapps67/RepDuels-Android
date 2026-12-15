@@ -47,8 +47,8 @@ class ThemeRenderingTest {
         }
         composeRule.waitForIdle()
 
-        val colors = captured
-        assertNotNull(colors)
+        assertNotNull(captured)
+        val colors = captured!!
         assertFalse(RepDuelsColors.isDark)
         assertEquals(Color(0xFFF2EDE4), colors.background)
         assertEquals(Color(0xFFE7E2D9), colors.surfaceVariant)
@@ -66,8 +66,8 @@ class ThemeRenderingTest {
         }
         composeRule.waitForIdle()
 
-        val colors = captured
-        assertNotNull(colors)
+        assertNotNull(captured)
+        val colors = captured!!
         assertTrue(RepDuelsColors.isDark)
         assertEquals(Color(0xFF171412), colors.background)
         assertEquals(Color(0xFF231F1C), colors.surfaceVariant)
