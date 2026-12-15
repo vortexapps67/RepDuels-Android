@@ -41,6 +41,9 @@ object RepDuelsColors {
     val FrostBorder = Color(0x3A2A2A2F)
     val FrostHighlight = Color(0x4AFFFFFF)
 
+    // Semantic colors
+    val ErrorColor = Color(0xFF0A0A0D)
+
     var isDark by mutableStateOf(true)
         private set
 
@@ -51,8 +54,8 @@ object RepDuelsColors {
 
 // Theme color accessor for components — used inside @Composable functions
 @Composable
-val RepDuelsTheme.colors: androidx.compose.material3.ColorScheme
-    get() = androidx.compose.material3.MaterialTheme.colorScheme
+fun RepDuelsColors(): androidx.compose.material3.ColorScheme =
+    androidx.compose.material3.MaterialTheme.colorScheme
 
 private fun buildDarkColorScheme() = darkColorScheme(
     primary = RepDuelsColors.Obsidian,

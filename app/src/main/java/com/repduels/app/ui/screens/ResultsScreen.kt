@@ -90,7 +90,7 @@ fun ResultsScreen(
     onOpenAiCoach: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val scrollState = rememberScrollState()
@@ -628,3 +628,4 @@ fun ResultsScreen(
         }
     }
 }
+

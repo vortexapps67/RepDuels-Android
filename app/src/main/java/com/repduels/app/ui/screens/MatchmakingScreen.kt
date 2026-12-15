@@ -98,7 +98,7 @@ fun MatchmakingScreen(
     onMatchFound: (roomId: String, exerciseType: ExerciseType) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
@@ -749,3 +749,4 @@ private fun CalibrationCameraPreview(
         modifier = modifier
     )
 }
+

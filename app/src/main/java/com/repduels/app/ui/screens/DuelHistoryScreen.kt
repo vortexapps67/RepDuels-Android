@@ -78,7 +78,7 @@ fun DuelHistoryScreen(
     onRematch: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val scope = rememberCoroutineScope()
     val prefs by PreferencesRepository.preferences.collectAsState()
 
@@ -382,7 +382,7 @@ fun DuelHistoryScreen(
 
 @Composable
 private fun SevenDayBarChart(bars: List<DayRepBar>) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val maxReps = remember(bars) { (bars.maxOfOrNull { it.reps } ?: 0).coerceAtLeast(1) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -440,7 +440,7 @@ private fun DuelLogRow(
     match: MatchResult,
     onRematch: () -> Unit
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val opponentHandle = remember(match.opponentName) {
         val clean = match.opponentName.trim().ifBlank { "OPPONENT" }
         if (clean.startsWith("@")) clean.uppercase() else "@${clean.uppercase()}"
@@ -503,7 +503,7 @@ private fun DuelLogRow(
 
 @Composable
 private fun SoloWorkoutRow(workout: WorkoutSession) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     GalleryCard {
         Row(
             modifier = Modifier
@@ -532,3 +532,4 @@ private fun SoloWorkoutRow(workout: WorkoutSession) {
         }
     }
 }
+

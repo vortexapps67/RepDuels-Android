@@ -88,7 +88,7 @@ fun ChallengeInviteScreen(
     onEnterLobby: (roomId: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
@@ -562,3 +562,4 @@ private fun generateLocalCodeSuffix(): String {
         repeat(4) { append(chars.random()) }
     }
 }
+

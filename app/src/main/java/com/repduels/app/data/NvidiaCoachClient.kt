@@ -421,3 +421,4 @@ object NvidiaCoachClient {
     private fun JSONObject.optStringSafe(key: String, fallback: String = ""): String =
         if (isNull(key)) fallback else optString(key, fallback)
 }
+

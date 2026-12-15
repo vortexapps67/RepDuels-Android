@@ -69,7 +69,7 @@ fun RepDuelsNavHost(
     onToggleDarkTheme: (Boolean) -> Unit = {},
     navController: NavHostController = rememberNavController()
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val prefs by PreferencesRepository.preferences.collectAsState()
 
     var lastObservedPrefDark by remember { mutableStateOf(prefs.isDarkTheme) }
@@ -341,3 +341,4 @@ fun RepDuelsNavHost(
         )
     }
 }
+

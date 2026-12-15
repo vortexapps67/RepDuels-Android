@@ -64,7 +64,7 @@ fun LandingScreen(
     onLoginClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val scrollState = rememberScrollState()
 
     Column(
@@ -362,3 +362,4 @@ fun LandingScreen(
         }
     }
 }
+

@@ -64,7 +64,7 @@ fun AboutScreen(
     onReturnToArena: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     var expandedIndex by remember { mutableStateOf<Int?>(null) }
 
     Column(
@@ -315,7 +315,7 @@ private fun AboutExpandableRow(
     onClick: () -> Unit,
     body: String
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -363,3 +363,4 @@ private fun AboutExpandableRow(
         }
     }
 }
+

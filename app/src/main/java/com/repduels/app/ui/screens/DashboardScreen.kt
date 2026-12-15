@@ -97,7 +97,7 @@ fun DashboardScreen(
     onOpenExerciseReviewer: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val prefs by PreferencesRepository.preferences.collectAsState()
 
     var profile by remember { mutableStateOf(FirebaseRepository.currentUserFallbackProfile()) }
@@ -660,7 +660,7 @@ private fun QuickActionTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     GalleryCard(
         modifier = modifier,
         onClick = onClick
@@ -691,7 +691,7 @@ private fun QuickActionTile(
 
 @Composable
 private fun DashboardMatchRow(match: MatchResult) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val oppName = match.opponentName.ifBlank { "Opponent" }.let {
         if (it.startsWith("@") || it.contains("Ghost", ignoreCase = true)) it else "@$it"
     }
@@ -814,3 +814,4 @@ private fun StreakTallyMarks(
         }
     }
 }
+

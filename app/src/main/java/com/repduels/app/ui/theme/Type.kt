@@ -158,3 +158,4 @@ val RepDuelsTypography = Typography(
     ),
     labelSmall = MonoSmall
 )
+

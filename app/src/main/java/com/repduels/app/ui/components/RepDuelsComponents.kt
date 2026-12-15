@@ -73,7 +73,7 @@ fun RepDuelsBackground(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val baseColor = colors.background
     val topGlow = Color(0xFF141418).copy(alpha = 0.85f)
     val stoneWaw = Color(0xFF0A0A0D).copy(alpha = 0.06f)
@@ -123,7 +123,7 @@ fun PrimaryButton(
     icon: ImageVector? = null,
     fullWidth: Boolean = true
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val containerColor by animateColorAsState(
@@ -201,7 +201,7 @@ fun SecondaryButton(
     icon: ImageVector? = null,
     fullWidth: Boolean = true
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val borderColor by animateColorAsState(
@@ -259,7 +259,7 @@ fun TertiaryButton(
     icon: ImageVector? = null,
     fullWidth: Boolean = false
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val widthModifier = if (fullWidth) Modifier.fillMaxWidth() else Modifier
 
     TextButton(
@@ -304,7 +304,7 @@ fun IconCircleButton(
     contentDescription: String,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val borderColor by animateColorAsState(
@@ -341,7 +341,7 @@ fun GalleryCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val borderColor by animateColorAsState(
@@ -388,7 +388,7 @@ fun InverseCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val containerColor = Color(0xFF141418)
     val contentColor = Color(0xFFFFFFFF)
     val borderColor = Color(0xFF2A2A2F)
@@ -438,11 +438,11 @@ fun InverseCard(
 fun StatusPill(
     text: String,
     modifier: Modifier = Modifier,
-    containerColor: Color = RepDuelsTheme.colors.surfaceVariant,
-    contentColor: Color = RepDuelsTheme.colors.onSurfaceVariant,
+    containerColor: Color = RepDuelsColors().surfaceVariant,
+    contentColor: Color = RepDuelsColors().onSurfaceVariant,
     dotColor: Color? = null
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val hasOwnFill = containerColor != colors.surfaceVariant
     Surface(
         modifier = modifier
@@ -483,7 +483,7 @@ fun AvatarBadge(
     size: Dp = 44.dp,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val initials = remember(name) {
         val parts = name.trim().removePrefix("@").split(Regex("\\s+")).filter { it.isNotEmpty() }
         when {
@@ -528,7 +528,7 @@ fun SectionHeader(
     onTrailingClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -569,7 +569,7 @@ fun MinimalDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(
         modifier = modifier.fillMaxWidth(),
         thickness = 1.dp,
-        color = RepDuelsTheme.colors.border
+        color = RepDuelsColors().border
     )
 }
 
@@ -581,7 +581,7 @@ fun SettingToggleRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val pillBg by animateColorAsState(
         targetValue = if (isActive) colors.primary else colors.surface,
         animationSpec = tween(SNAP_DURATION_MS, easing = FastOutSlowInEasing),
@@ -642,7 +642,7 @@ fun EmptyState(
     onActionClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -697,7 +697,7 @@ fun LoadingState(
     message: String? = null,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -721,3 +721,4 @@ fun LoadingState(
         }
     }
 }
+

@@ -33,6 +33,8 @@ import com.repduels.app.ui.theme.RepDuelsTheme
 fun SettingsScreen(
     modifier: Modifier = Modifier,
     onNavigateBack: () -> Unit = {},
+    onOpenAbout: () -> Unit = {},
+    onSignOut: () -> Unit = {},
     themeMode: AppThemeMode = AppThemeMode.DARK,
     onThemeModeChange: (AppThemeMode) -> Unit = {},
     showLogout: Boolean = false,

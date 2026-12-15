@@ -106,7 +106,7 @@ fun AiCoachSheet(
 ) {
     if (!visible) return
 
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val apiKeyConfigured = BuildConfig.NVIDIA_API_KEY.isNotBlank()
@@ -397,7 +397,7 @@ private fun CoachChatTabContent(
     isSending: Boolean,
     onSubmitPrompt: (String) -> Unit
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // Quick Prompt Chips
         Row(
@@ -559,7 +559,7 @@ private fun ExerciseReviewerTabContent(
     reviewResult: CoachResult?,
     onReviewClick: () -> Unit
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -817,7 +817,7 @@ private fun StepperPill(
     onIncrement: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     Surface(
         modifier = modifier
             .height(48.dp)
@@ -881,3 +881,4 @@ private fun buildLocalBiomechanicsTip(query: String, profile: UserProfile?): Str
         }
     }
 }
+

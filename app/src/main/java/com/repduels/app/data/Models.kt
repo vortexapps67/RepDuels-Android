@@ -248,3 +248,4 @@ data class QuestItem(
 ) {
     val isCompleted: Boolean get() = progress >= target
 }
+

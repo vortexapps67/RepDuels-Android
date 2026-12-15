@@ -92,7 +92,7 @@ fun ProfileScreen(
     onOpenAiCoach: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs by PreferencesRepository.preferences.collectAsState()
@@ -540,7 +540,7 @@ private fun ProfileStatCell(
     value: String,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     Column(
         modifier = modifier
             .clip(RepDuelsShapes.Small)
@@ -567,7 +567,7 @@ private fun ProfileStatCell(
 
 @Composable
 private fun ProfileMatchRow(match: MatchResult) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val outcomeLabel = when {
         match.isDraw -> "DRAW"
         match.won -> "WIN"
@@ -619,3 +619,4 @@ private fun formatProfileHandle(name: String): String {
     val clean = name.trim().ifBlank { "ATHLETE" }
     return if (clean.startsWith("@")) clean.uppercase() else "@${clean.uppercase()}"
 }
+

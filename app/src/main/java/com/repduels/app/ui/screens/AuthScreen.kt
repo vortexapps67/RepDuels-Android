@@ -108,7 +108,7 @@ fun AuthScreen(
     onNavigateBack: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
@@ -646,3 +646,4 @@ fun AuthScreen(
         }
     }
 }
+

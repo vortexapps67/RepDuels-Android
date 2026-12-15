@@ -81,7 +81,7 @@ fun QuestsScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val scope = rememberCoroutineScope()
     val prefs by PreferencesRepository.preferences.collectAsState()
 
@@ -357,7 +357,7 @@ private fun QuestCard(
     quest: QuestItem,
     onClaim: () -> Unit
 ) {
-    val colors = RepDuelsTheme.colors
+    val colors = RepDuelsColors()
     val fraction = if (quest.target > 0) {
         (quest.progress.toFloat() / quest.target.toFloat()).coerceIn(0f, 1f)
     } else {
@@ -498,3 +498,4 @@ private fun computeTierProgress(elo: Int): TierProgress {
         )
     }
 }
+
