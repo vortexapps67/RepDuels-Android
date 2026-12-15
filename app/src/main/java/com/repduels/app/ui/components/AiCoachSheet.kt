@@ -79,6 +79,7 @@ import com.repduels.app.data.NvidiaCoachClient
 import com.repduels.app.data.UserProfile
 import com.repduels.app.ui.theme.MonoMedium
 import com.repduels.app.ui.theme.MonoSmall
+import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
 import kotlinx.coroutines.launch
@@ -272,7 +273,7 @@ fun AiCoachSheet(
                     .fillMaxWidth()
                     .clip(RepDuelsShapes.Full)
                     .background(colors.surfaceVariant)
-                    .border(1.dp, colors.border, RepDuelsShapes.Full)
+                    .border(1.dp, colors.outline, RepDuelsShapes.Full)
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -411,7 +412,7 @@ private fun CoachChatTabContent(
                     modifier = Modifier
                         .clip(RepDuelsShapes.Full)
                         .clickable(enabled = !isSending) { onSubmitPrompt(prompt) }
-                        .border(1.dp, colors.border, RepDuelsShapes.Full),
+                        .border(1.dp, colors.outline, RepDuelsShapes.Full),
                     shape = RepDuelsShapes.Full,
                     color = colors.surfaceVariant
                 ) {
@@ -443,7 +444,7 @@ private fun CoachChatTabContent(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth(0.86f)
-                            .border(1.dp, colors.border, RepDuelsShapes.Medium),
+                            .border(1.dp, colors.outline, RepDuelsShapes.Medium),
                         shape = RepDuelsShapes.Medium,
                         color = if (isUser) colors.surface else colors.surfaceVariant
                     ) {
@@ -510,7 +511,7 @@ private fun CoachChatTabContent(
                     focusedContainerColor = colors.surfaceVariant,
                     unfocusedContainerColor = colors.surfaceVariant,
                     focusedBorderColor = colors.primary,
-                    unfocusedBorderColor = colors.border,
+                    unfocusedBorderColor = colors.outline,
                     focusedTextColor = colors.onSurface,
                     unfocusedTextColor = colors.onSurface,
                     cursorColor = colors.primary
@@ -525,7 +526,7 @@ private fun CoachChatTabContent(
                     .size(48.dp)
                     .clip(RepDuelsShapes.Circle)
                     .background(if (inputText.isNotBlank() && !isSending) colors.primary else colors.surfaceVariant)
-                    .border(1.dp, colors.border, RepDuelsShapes.Circle)
+                    .border(1.dp, colors.outline, RepDuelsShapes.Circle)
                     .clickable(enabled = inputText.isNotBlank() && !isSending) {
                         onSubmitPrompt(inputText)
                     },
@@ -585,7 +586,7 @@ private fun ExerciseReviewerTabContent(
                     modifier = Modifier
                         .clip(RepDuelsShapes.Full)
                         .clickable { onSelectExercise(exercise) }
-                        .border(1.dp, if (isSelected) colors.primary else colors.border, RepDuelsShapes.Full),
+                        .border(1.dp, if (isSelected) colors.primary else colors.outline, RepDuelsShapes.Full),
                     shape = RepDuelsShapes.Full,
                     color = if (isSelected) colors.surface else colors.surfaceVariant
                 ) {
@@ -659,7 +660,7 @@ private fun ExerciseReviewerTabContent(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .border(1.dp, colors.border, RepDuelsShapes.Medium),
+                            .border(1.dp, colors.outline, RepDuelsShapes.Medium),
                         shape = RepDuelsShapes.Medium,
                         color = colors.surfaceVariant
                     ) {
@@ -713,7 +714,7 @@ private fun ExerciseReviewerTabContent(
                 focusedContainerColor = colors.surfaceVariant,
                 unfocusedContainerColor = colors.surfaceVariant,
                 focusedBorderColor = colors.primary,
-                unfocusedBorderColor = colors.border,
+                unfocusedBorderColor = colors.outline,
                 focusedTextColor = colors.onSurface,
                 unfocusedTextColor = colors.onSurface,
                 cursorColor = colors.primary
@@ -821,7 +822,7 @@ private fun StepperPill(
     Surface(
         modifier = modifier
             .height(48.dp)
-            .border(1.dp, colors.border, RepDuelsShapes.Full),
+            .border(1.dp, colors.outline, RepDuelsShapes.Full),
         shape = RepDuelsShapes.Full,
         color = colors.surfaceVariant
     ) {

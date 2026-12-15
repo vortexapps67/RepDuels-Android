@@ -79,6 +79,7 @@ import com.repduels.app.ui.theme.MonoSmall
 import com.repduels.app.ui.theme.Ochre
 import com.repduels.app.ui.theme.OnEspresso
 import com.repduels.app.ui.theme.Primary
+import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
 import com.repduels.app.ui.theme.StoneBorder
@@ -204,7 +205,7 @@ fun DashboardScreen(
                             modifier = Modifier
                                 .size(42.dp)
                                 .clip(RepDuelsShapes.Circle)
-                                .border(1.dp, colors.border, RepDuelsShapes.Circle)
+                                .border(1.dp, colors.outline, RepDuelsShapes.Circle)
                         )
                         Text(
                             text = buildAnnotatedString {
@@ -221,7 +222,7 @@ fun DashboardScreen(
                         modifier = Modifier
                             .clip(RepDuelsShapes.Full)
                             .clickable(onClick = onOpenAiCoach)
-                            .border(1.dp, colors.border, RepDuelsShapes.Full),
+                            .border(1.dp, colors.outline, RepDuelsShapes.Full),
                         shape = RepDuelsShapes.Full,
                         color = colors.surfaceVariant
                     ) {
@@ -255,7 +256,7 @@ fun DashboardScreen(
                     .fillMaxWidth()
                     .clip(RepDuelsShapes.Full)
                     .background(colors.surfaceVariant)
-                    .border(1.dp, colors.border, RepDuelsShapes.Full)
+                    .border(1.dp, colors.outline, RepDuelsShapes.Full)
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {

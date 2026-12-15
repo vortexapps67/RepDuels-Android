@@ -56,6 +56,7 @@ import com.repduels.app.ui.components.MinimalDivider
 import com.repduels.app.ui.components.PrimaryButton
 import com.repduels.app.ui.components.StatusPill
 import com.repduels.app.ui.theme.MonoSmall
+import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
 import kotlinx.coroutines.launch
@@ -213,7 +214,7 @@ fun DuelHistoryScreen(
             )
         }
 
-        HorizontalDivider(thickness = 1.dp, color = colors.border)
+        HorizontalDivider(thickness = 1.dp, color = colors.outline)
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -399,7 +400,7 @@ private fun SevenDayBarChart(bars: List<DayRepBar>) {
             bars.forEachIndexed { index, bar ->
                 val x = index * (barWidth + gapPx)
                 val barColor = when {
-                    bar.reps == 0 -> colors.border.copy(alpha = 0.55f)
+                    bar.reps == 0 -> colors.outline.copy(alpha = 0.55f)
                     bar.isToday || bar.reps >= maxReps * 0.75f -> colors.primary
                     else -> colors.inverseSurface
                 }
@@ -485,7 +486,7 @@ private fun DuelLogRow(
                     .clip(RepDuelsShapes.Full)
                     .background(btnBg)
                     .then(
-                        if (!match.won) Modifier.border(1.dp, colors.border, RepDuelsShapes.Full)
+                        if (!match.won) Modifier.border(1.dp, colors.outline, RepDuelsShapes.Full)
                         else Modifier
                     )
                     .clickable(onClick = onRematch)

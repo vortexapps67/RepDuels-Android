@@ -136,7 +136,7 @@ fun AuthScreen(
         focusedContainerColor = colors.background,
         unfocusedContainerColor = colors.background,
         focusedBorderColor = colors.primary,
-        unfocusedBorderColor = colors.border,
+        unfocusedBorderColor = colors.outline,
         focusedTextColor = colors.onSurface,
         unfocusedTextColor = colors.onSurface,
         cursorColor = colors.primary,
@@ -173,7 +173,7 @@ fun AuthScreen(
                     modifier = Modifier
                         .size(42.dp)
                         .clip(RepDuelsShapes.Circle)
-                        .border(1.dp, colors.border, RepDuelsShapes.Circle)
+                        .border(1.dp, colors.outline, RepDuelsShapes.Circle)
                 )
                 StatusPill(text = "BETA WAVE 03")
             }
@@ -184,7 +184,7 @@ fun AuthScreen(
                     .fillMaxWidth()
                     .clip(RepDuelsShapes.Full)
                     .background(colors.surfaceVariant)
-                    .border(1.dp, colors.border, RepDuelsShapes.Full)
+                    .border(1.dp, colors.outline, RepDuelsShapes.Full)
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -574,7 +574,6 @@ fun AuthScreen(
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = colors.surfaceVariant,
                     contentColor = colors.onSurface,
-                    borderColor = colors.border,
                     disabledContainerColor = colors.surfaceVariant.copy(alpha = 0.5f),
                     disabledContentColor = colors.onSurfaceVariant.copy(alpha = 0.6f)
                 )

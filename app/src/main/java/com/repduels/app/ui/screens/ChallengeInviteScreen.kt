@@ -72,6 +72,7 @@ import com.repduels.app.ui.components.PrimaryButton
 import com.repduels.app.ui.components.SecondaryButton
 import com.repduels.app.ui.components.StatusPill
 import com.repduels.app.ui.theme.MonoSmall
+import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
 import kotlinx.coroutines.launch
@@ -204,7 +205,7 @@ fun ChallengeInviteScreen(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(RepDuelsShapes.Circle)
-                    .border(1.dp, colors.border, RepDuelsShapes.Circle)
+                    .border(1.dp, colors.outline, RepDuelsShapes.Circle)
             )
             StatusPill(
                 text = if (isOfflineRoom) "LOCAL LOBBY" else "PRIVATE LOBBY",
@@ -213,7 +214,7 @@ fun ChallengeInviteScreen(
             )
         }
 
-        HorizontalDivider(thickness = 1.dp, color = colors.border)
+        HorizontalDivider(thickness = 1.dp, color = colors.outline)
 
         Column(
             modifier = Modifier
@@ -275,7 +276,7 @@ fun ChallengeInviteScreen(
                                 .clip(RepDuelsShapes.Small)
                                 .background(bg)
                                 .then(
-                                    if (!selected) Modifier.border(1.dp, colors.border, RepDuelsShapes.Small)
+                                    if (!selected) Modifier.border(1.dp, colors.outline, RepDuelsShapes.Small)
                                     else Modifier
                                 )
                                 .clickable {
@@ -330,7 +331,7 @@ fun ChallengeInviteScreen(
                                 .clip(RepDuelsShapes.Medium)
                                 .background(bg)
                                 .then(
-                                    if (!selected) Modifier.border(1.dp, colors.border, RepDuelsShapes.Medium)
+                                    if (!selected) Modifier.border(1.dp, colors.outline, RepDuelsShapes.Medium)
                                     else Modifier
                                 )
                                 .clickable {
@@ -427,7 +428,7 @@ fun ChallengeInviteScreen(
                             modifier = Modifier
                                 .clip(RepDuelsShapes.Full)
                                 .background(colors.background)
-                                .border(1.dp, colors.border, RepDuelsShapes.Full)
+                                .border(1.dp, colors.outline, RepDuelsShapes.Full)
                                 .clickable(enabled = !isGenerating) {
                                     clipboard.setText(AnnotatedString(roomCode))
                                     copied = true
@@ -493,7 +494,7 @@ fun ChallengeInviteScreen(
                             keyboardActions = KeyboardActions(onGo = { submitJoinCode() }),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = colors.primary,
-                                unfocusedBorderColor = colors.border,
+                                unfocusedBorderColor = colors.outline,
                                 focusedTextColor = colors.onSurface,
                                 unfocusedTextColor = colors.onSurface,
                                 focusedContainerColor = colors.background,
