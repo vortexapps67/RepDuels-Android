@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.repduels.app.ui.theme.MonoSmall
+import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
 
@@ -223,7 +224,6 @@ fun SecondaryButton(
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = colors.surfaceVariant,
             contentColor = colors.onSurface,
-            borderColor = borderColor,
             disabledContainerColor = colors.surfaceVariant.copy(alpha = 0.5f),
             disabledContentColor = colors.onSurfaceVariant.copy(alpha = 0.6f)
         )

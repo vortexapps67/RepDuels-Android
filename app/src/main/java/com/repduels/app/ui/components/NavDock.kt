@@ -3,7 +3,7 @@ package com.repduels.app.ui.components
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.animateFloatAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.repduels.app.ui.theme.MonoSmall
@@ -85,13 +86,11 @@ fun NavDock(
                 .fillMaxWidth()
                 .height(68.dp)
                 .clip(RepDuelsShapes.Full)
-                .background(
-                    color = colorScheme.surface.copy(alpha = 0.6f),
-                    border = border(
-                        1.dp,
-                        colorScheme.outline.copy(alpha = 0.5f),
-                        RepDuelsShapes.Full
-                    )
+                .background(color = colorScheme.surface.copy(alpha = 0.6f))
+                .border(
+                    1.dp,
+                    colorScheme.outline.copy(alpha = 0.5f),
+                    RepDuelsShapes.Full
                 )
                 .shadow(
                     elevation = 20.dp,
@@ -153,7 +152,7 @@ fun NavDock(
                 // Sliding active-tab pill
                 Box(
                     modifier = Modifier
-                        .offset(x = pillOffset.dp)
+                        .offset(x = pillOffset)
                         .width(tabWidth)
                         .height(52.dp)
                         .clip(RepDuelsShapes.Full)
