@@ -454,7 +454,7 @@ private fun CoachChatTabContent(
                                 color = colors.onSurfaceVariant
                             )
                             OpenUIView(
-                                response = msg.content,
+                                source = msg.content,
                                 isStreaming = false,
                                 library = RepDuelsLibrary,
                                 state = openUiState,
