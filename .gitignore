@@ -1,3 +1,4 @@
 node_modules/
 apps/android/gradle/wrapper/
 .env
+.env.local

@@ -82,6 +82,11 @@ import com.repduels.app.ui.theme.MonoSmall
 import com.repduels.app.ui.theme.RepDuelsColors
 import com.repduels.app.ui.theme.RepDuelsShapes
 import com.repduels.app.ui.theme.RepDuelsTheme
+import android.util.Log
+import com.openui.compose.OpenUIActionEvent
+import com.openui.compose.OpenUIView
+import com.openui.compose.rememberOpenUIState
+import com.repduels.app.ui.openui.RepDuelsLibrary
 import kotlinx.coroutines.launch
 
 enum class AiCoachTab(val label: String) {
@@ -121,12 +126,7 @@ fun AiCoachSheet(
         mutableStateListOf(
             CoachChatMessage(
                 role = "assistant",
-                content = buildString {
-                    append("Ask me about strict 90° elbow depth, 90-second duel pacing, or plank alignment.")
-                    if (userProfile != null && userProfile.totalReps > 0) {
-                        append(" Tracking ${userProfile.totalReps} career reps (${userProfile.elo} ELO).")
-                    }
-                }
+                content = buildWelcomeCoachProgram(userProfile)
             )
         )
     }
@@ -437,13 +437,14 @@ private fun CoachChatTabContent(
         ) {
             items(items = messages, key = { it.id }) { msg ->
                 val isUser = msg.role == "user"
+                val isOpenUi = !isUser && isOpenUIProgram(msg.content)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start
                 ) {
                     Surface(
                         modifier = Modifier
-                            .fillMaxWidth(0.86f)
+                            .fillMaxWidth(if (isOpenUi) 0.96f else 0.86f)
                             .border(1.dp, colors.outline, RepDuelsShapes.Medium),
                         shape = RepDuelsShapes.Medium,
                         color = if (isUser) colors.surface else colors.surfaceVariant
@@ -457,11 +458,34 @@ private fun CoachChatTabContent(
                                 style = MonoSmall,
                                 color = if (isUser) colors.primary else colors.onSurfaceVariant
                             )
-                            Text(
-                                text = msg.content,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (isUser) colors.onSurface else colors.onSurface
-                            )
+                            if (isOpenUi) {
+                                val openUiState = rememberOpenUIState()
+                                OpenUIView(
+                                    response = msg.content,
+                                    isStreaming = false,
+                                    library = RepDuelsLibrary,
+                                    state = openUiState,
+                                    onAction = { event ->
+                                        when (event) {
+                                            is OpenUIActionEvent.ContinueConversation ->
+                                                onSubmitPrompt(event.message)
+                                            is OpenUIActionEvent.OpenUrl -> Unit
+                                            is OpenUIActionEvent.Custom -> Unit
+                                        }
+                                    },
+                                    onError = { errors ->
+                                        errors.forEach {
+                                            Log.w("OpenUI", "${it.code.wire} ${it.statementId ?: "-"}: ${it.message} ${it.hint ?: ""}")
+                                        }
+                                    }
+                                )
+                            } else {
+                                Text(
+                                    text = msg.content,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colors.onSurface
+                                )
+                            }
                         }
                     }
                 }
@@ -865,20 +889,52 @@ private fun StepperPill(
     }
 }
 
+private fun isOpenUIProgram(text: String): Boolean =
+    text.trimStart().startsWith("root =")
+
+private fun buildWelcomeCoachProgram(profile: UserProfile?): String {
+    val repsValue = profile?.totalReps ?: 0
+    val eloValue = profile?.elo ?: 1000
+    val rank = profile?.rankTitle?.ifBlank { "Silver" } ?: "Silver"
+    return """
+root = CoachScreen("Biomechanics Coach", [intro, stats, quickDrill])
+intro = CoachText("Ask about strict 90° elbow depth, 90-second duel pacing, or plank alignment.", "body")
+stats = CoachMetricRow([CoachMetric("ELO", "$eloValue", null, true), CoachMetric("RANK", "$rank", null, false), CoachMetric("REPS", "$repsValue", null, false)])
+quickDrill = DuelDrillCard("Ranked Opener", "Ranked 90s", 45, "Open with 20 smooth reps, pause 3s in high plank, then hold 1.3s/rep.", @ToAssistant("Give me a 90s duel pacing plan"))
+""".trim()
+}
+
 private fun buildLocalBiomechanicsTip(query: String, profile: UserProfile?): String {
     val q = query.lowercase()
     return when {
-        "depth" in q || "90" in q ->
-            "Tuck elbows ~45° from your torso and lower until your upper arms are parallel to the floor (<=95° elbow angle). Pause 0.2s at the bottom so the pose tracker registers full depth cleanly."
-        "pace" in q || "90s" in q || "speed" in q ->
-            "For a 90s ranked duel, split your effort into controlled clusters: open with 20 smooth reps in 25s, micro-breathe 3s in high plank, then hold 1.3s/rep cadence without sacrificing lockout."
-        "hip" in q || "sag" in q || "plank" in q ->
-            "Squeeze glutes and brace ribs down before descending. Keep shoulder-hip-ankle alignment above 150° — if hips dip below 135°, the state machine pauses rep tracking."
-        "warm" in q ->
-            "Run 20s wrist circles, 10 scapular push-ups, and 5 slow 3-second-eccentric test reps in camera preview to verify framing before locking in."
+        "depth" in q || "90" in q -> """
+root = CoachScreen("90° Depth Check", [metrics, card, nextBtn])
+metrics = CoachMetricRow([CoachMetric("ELBOW", "≤95", "deg", true), CoachMetric("TUCK", "45", "deg", false), CoachMetric("PAUSE", "0.2", "s", false)])
+card = FormCueCard("Fix Bottom Depth", ["Tuck elbows ~45° from your torso and lower until upper arms are parallel to the floor.", "Pause 0.2s at the bottom so the pose tracker registers full depth cleanly."], "tip")
+nextBtn = Button("Build warmup for depth", @ToAssistant("Warmup protocol"))
+""".trim()
+        "pace" in q || "90s" in q || "speed" in q -> """
+root = CoachScreen("90s Duel Pacing", [metrics, drill, cues])
+metrics = CoachMetricRow([CoachMetric("OPEN", "20", "reps", true), CoachMetric("CADENCE", "1.3", "s/rep", false), CoachMetric("RESET", "3", "s", false)])
+drill = DuelDrillCard("Cluster Split", "Ranked 90s", 50, "Open with 20 smooth reps in 25s, micro-breathe 3s in high plank, then hold 1.3s/rep.")
+cues = FormCueCard("Protect Lockout", ["Never cut elbow extension short under fatigue — partial reps are rejected."], "warning")
+""".trim()
+        "hip" in q || "sag" in q || "plank" in q -> """
+root = CoachScreen("Plank Alignment", [metrics, card])
+metrics = CoachMetricRow([CoachMetric("TARGET", ">150", "deg", true), CoachMetric("CUTOFF", "135", "deg", false)])
+card = FormCueCard("Prevent Hip Sag", ["Squeeze glutes and brace ribs down before descending.", "Keep shoulder-hip-ankle alignment above 150° — dipping below 135° pauses rep tracking."], "warning")
+""".trim()
+        "warm" in q -> """
+root = CoachScreen("Pre-Duel Warmup", [plan])
+plan = WorkoutPlanCard("3-Minute Calibration", "Prime wrists, scapulae, and camera framing before locking in.", [WorkoutSet("Wrist Circles", 1, 20, 15, "Slow controlled rotations"), WorkoutSet("Scapular Push-Ups", 1, 10, 20, "Keep elbows locked"), WorkoutSet("Eccentric Test Reps", 1, 5, 30, "3s lower in camera preview")])
+""".trim()
         else -> {
             val eloNote = profile?.let { " At ${it.elo} ELO (${it.rankTitle}), consistency on full elbow lockout wins close 90s duels." } ?: ""
-            "Keep hands shoulder-width, drive cleanly to full arm extension (>152°) on every rep, and maintain a rigid plank line.$eloNote"
+            """
+root = CoachScreen("Form Fundamentals", [summary, card])
+summary = CoachText("Keep hands shoulder-width, drive cleanly to full arm extension (>152°) on every rep, and maintain a rigid plank line.$eloNote", "body")
+card = FormCueCard("Key Targets", ["Lockout above 152° at the top of every rep.", "Maintain a straight shoulder-hip-ankle line throughout."], "good")
+""".trim()
         }
     }
 }
